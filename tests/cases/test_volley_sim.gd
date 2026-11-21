@@ -141,6 +141,110 @@ func test_blob_sticks_to_outer_wall_not_net() -> void:
 	expect_eq(sim.state.players[0].cling, 0, "the net never sticks")
 
 
+func test_wall_jump_grace_after_letting_go() -> void:
+	expect(not _wall_jump_after_let_go(0, 1), "no grace: a late press is not a wall jump")
+	expect(_wall_jump_after_let_go(6, 1), "grace 6: a press 2 ticks after letting go still wall-jumps")
+	expect(_wall_jump_after_let_go(6, 5), "grace 6: the 6th tick still counts")
+	expect(not _wall_jump_after_let_go(6, 6), "grace 6: the 7th tick is too late")
+
+	var sim := _new_sim()
+	sim.cfg["physics"]["wall_jump_grace_ticks"] = 6
+	var player := sim.state.players[0]
+	player.wall_grace = 6
+	player.wall_grace_side = -1
+	sim.step(_idle(sim))
+	expect_eq(sim.state.players[0].wall_grace, 0, "standing on the floor clears the wall grace")
+
+
+## Sticks to the back wall, lets go, waits `wait` more ticks, then presses jump: wall jump?
+func _wall_jump_after_let_go(grace: int, wait: int) -> bool:
+	var sim := _new_sim()
+	sim.cfg["physics"]["wall_jump_grace_ticks"] = grace
+	var player := sim.state.players[0]
+	player.x = float(sim.player_limits(0)[0])
+	player.y = 3.5
+	player.vy = 0.0
+	sim.step([{"x": -100, "j": 0, "a": 0}, VolleySim.neutral_input()])
+	expect_eq(sim.state.players[0].cling, -1, "sticks before letting go")
+	for _t in wait + 1:
+		sim.step([{"x": 100, "j": 0, "a": 0}, VolleySim.neutral_input()])
+	sim.step([{"x": 100, "j": 1, "a": 0}, VolleySim.neutral_input()])
+	return sim.state.players[0].vy > 0.0
+
+
+func test_fall_gravity_and_fall_cap() -> void:
+	var plain := _air_ticks(_new_sim(), 90)
+	var heavy := _new_sim()
+	heavy.cfg["physics"]["fall_gravity_mult"] = 2.0
+	var heavy_ticks := _air_ticks(heavy, 90)
+	expect(heavy_ticks < plain, "heavier fall lands sooner (%d vs %d ticks)" % [heavy_ticks, plain])
+
+	var sim := _new_sim()
+	sim.cfg["physics"]["fall_speed_max"] = 3.0
+	sim.state.players[0].y = 4.0
+	var fastest := 0.0
+	for _t in 40:
+		sim.step(_idle(sim))
+		fastest = minf(fastest, sim.state.players[0].vy)
+	expect(fastest >= -3.0 - 0.0001, "fall speed capped at fall_speed_max (got %.2f)" % fastest)
+	expect(fastest < -2.9, "the cap is actually reached")
+
+
+func test_jump_hang_only_while_held() -> void:
+	var plain_held := _air_ticks(_new_sim(), 90)
+	var plain_tap := _air_ticks(_new_sim(), 1)
+	var held := _air_ticks(_hang_sim(), 90)
+	expect(held > plain_held + 5, "held jump floats at the top (%d vs %d ticks)" % [held, plain_held])
+	expect_eq(_air_ticks(_hang_sim(), 1), plain_tap, "a tapped jump does not hang")
+
+	var sim := _hang_sim()
+	sim.cfg["physics"]["jump_hang_accel_mult"] = 0.0
+	var player := sim.state.players[0]
+	player.y = 3.0
+	player.vy = 0.0
+	player.jump_held = true
+	sim.step([{"x": 100, "j": 1, "a": 0}, VolleySim.neutral_input()])
+	expect_eq(sim.state.players[0].vx, 0.0, "jump_hang_accel_mult scales the air steering at the top")
+
+
+func _hang_sim() -> VolleySim:
+	var sim := _new_sim()
+	sim.cfg["physics"]["jump_hang_speed"] = 3.0
+	sim.cfg["physics"]["jump_hang_gravity_mult"] = 0.3
+	return sim
+
+
+## Ticks from the jump to landing, jump held for `hold_ticks`.
+func _air_ticks(sim: VolleySim, hold_ticks: int) -> int:
+	for t in 300:
+		sim.step([{"x": 0, "j": 1 if t < hold_ticks else 0, "a": 0}, VolleySim.neutral_input()])
+		if t > 0 and sim.is_on_floor(0):
+			return t
+	return 300
+
+
+func test_run_accel_decel_friction() -> void:
+	var sim := _new_sim()
+	sim.cfg["physics"]["ground_decel"] = 600.0
+	sim.cfg["physics"]["ground_friction"] = 6.0
+	sim.state.players[0].vx = 6.0
+	sim.step(_idle(sim))
+	expect(absf(sim.state.players[0].vx - 5.9) < 0.001, "released stick brakes with ground_friction")
+	sim.state.players[0].vx = 6.0
+	sim.step([{"x": -100, "j": 0, "a": 0}, VolleySim.neutral_input()])
+	expect(absf(sim.state.players[0].vx + 4.0) < 0.001, "stick against the motion brakes with ground_decel")
+
+	var air := _new_sim()
+	air.cfg["physics"]["air_max_speed"] = 2.0
+	var player := air.state.players[0]
+	player.y = 3.0
+	player.vy = 5.0
+	player.jump_held = true
+	for _t in 20:
+		air.step([{"x": 100, "j": 1, "a": 0}, VolleySim.neutral_input()])
+	expect(absf(air.state.players[0].vx - 2.0) < 0.001, "air steering tops out at air_max_speed")
+
+
 func test_three_team_geometry() -> void:
 	var sim := _new_sim([1, 1, 1])
 	expect_eq(sim.state.zones.size(), 3, "three zones")

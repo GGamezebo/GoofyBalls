@@ -34,6 +34,7 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 			player.vx = 0.0
 			player.vy = 0.0
 			player.cling = 0
+			player.wall_grace = 0
 			index += 1
 
 	var server := _first_player_of(state, state.serving_team)
