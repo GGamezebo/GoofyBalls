@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/server_debug/server_debug_tab.gd" id="1_tab"]
+
+[node name="ServerDebugTab" type="VBoxContainer" node_paths=PackedStringArray("current_label", "address_edit", "save_button", "reset_button", "status_label")]
+theme_override_constants/separation = 10
+script = ExtResource("1_tab")
+current_label = NodePath("Current")
+address_edit = NodePath("Address")
+save_button = NodePath("Buttons/Save")
+reset_button = NodePath("Buttons/Reset")
+status_label = NodePath("Status")
+
+[node name="Current" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Сейчас: —"
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 20
+text = "Адрес Nakama для этого устройства (только debug-сборки). Пусто + «Сохранить» = адрес сборки."
+autowrap_mode = 3
+
+[node name="Address" type="LineEdit" parent="."]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+placeholder_text = "192.168.1.10:7350"
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Save" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 22
+text = "Сохранить"
+
+[node name="Reset" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 22
+text = "Адрес сборки"
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3

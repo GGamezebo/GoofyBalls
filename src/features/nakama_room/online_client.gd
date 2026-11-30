@@ -28,7 +28,7 @@ func sign_in_async(profile: String) -> bool:
 		return true
 	var result: NakamaSession = await nakama.authenticate_device_async(device_id(profile), null, true)
 	if result == null or result.is_exception():
-		last_error = str(result.get_exception().message) if result != null else "no response"
+		last_error = _error_text(result)
 		session = null
 		return false
 	session = result
@@ -41,7 +41,7 @@ func rpc_async(rpc_id: String, payload: Dictionary) -> Dictionary:
 		return {}
 	var result = await nakama.rpc_async(session, rpc_id, JSON.stringify(payload))
 	if result == null or result.is_exception():
-		last_error = str(result.get_exception().message) if result != null else "no response"
+		last_error = _error_text(result)
 		return {}
 	var parsed: Variant = JSON.parse_string(str(result.payload)) if result.payload != null else null
 	if parsed is Dictionary:
@@ -61,3 +61,12 @@ static func device_id(profile: String) -> String:
 	if file != null:
 		file.store_string(id)
 	return id
+
+
+## Message + code: for an HTTP failure the code is the `HTTPRequest.Result` (e.g. 4 = can't
+## connect, 13 = timeout), otherwise the HTTP status.
+static func _error_text(result: NakamaAsyncResult) -> String:
+	if result == null:
+		return "no response"
+	var exception := result.get_exception()
+	return "%s (code %d)" % [exception.message, exception.status_code]
