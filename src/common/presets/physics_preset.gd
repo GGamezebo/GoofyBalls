@@ -44,15 +44,12 @@ extends Resource
 @export var jump_peak_time: float = 0.0
 ## Blob gravity (m/s²).
 @export var gravity: float = 22.0
-## Gravity multiplier while rising with the jump released: tap = short hop, hold = full jump.
-@export var jump_cut_gravity: float = 2.2
 ## Gravity multiplier while falling: above 1 = quicker, heavier landing (1 = off).
 @export var fall_gravity_mult: float = 1.0
 ## Fastest fall (m/s); the default is too high to ever be reached.
 @export var fall_speed_max: float = 100.0
 ## Soft hang near the top: while the vertical speed is below this (m/s, both ways), held or not,
-## the `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit; a jump
-## released while rising is cut short instead (`jump_cut_gravity`). 0 = off.
+## the `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit. 0 = off.
 @export var jump_hang_speed_threshold: float = 0.0
 ## Soft hang: gravity multiplier (below 1 = floatier top of the jump).
 @export var jump_hang_gravity_mult: float = 1.0
@@ -135,7 +132,7 @@ func to_dict() -> Dictionary:
 		"air_max_speed": air_max_speed, "air_accel": air_accel, "air_decel": air_decel,
 		"air_friction": air_friction,
 		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,
-		"jump_peak_time": jump_peak_time, "gravity": gravity, "jump_cut_gravity": jump_cut_gravity,
+		"jump_peak_time": jump_peak_time, "gravity": gravity,
 		"fall_gravity_mult": fall_gravity_mult, "fall_speed_max": fall_speed_max,
 		"jump_hang_speed_threshold": jump_hang_speed_threshold, "jump_hang_gravity_mult": jump_hang_gravity_mult,
 		"jump_hang_accel_mult": jump_hang_accel_mult, "jump_buffer_time": jump_buffer_time,

@@ -59,7 +59,7 @@ func decide(state: SimState, physics: Dictionary, arena: Dictionary) -> Dictiona
 	var in_reach := ball.y > profile.jump_height_min and ball.y < profile.jump_height_max
 	var on_floor := player.y <= blob_radius + 0.001
 	var jump := ball_u > 0.0 and near_x and descending and in_reach and on_floor and not ball.frozen
-	# Keep holding while rising: a released jump is cut short (tap = hop).
+	# Keep holding while rising: the held rise (`jump_hold_time`) gives the full jump.
 	var rising := not on_floor and player.vy > 0.0
 	return {"x": roundi(_axis * 100.0), "j": 1 if jump or rising else 0, "a": 0}
 

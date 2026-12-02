@@ -184,7 +184,7 @@ func _step_run(player: SimPlayer, axis: float, on_floor: bool, jump_held: bool) 
 		player.vx = _run_step(player.vx, axis * param("move_speed"),
 			param("ground_accel"), param("ground_decel"), param("ground_friction"))
 	else:
-		var at_top := (player.peak_hold > 0 and jump_held) or _in_jump_hang(player.vy, jump_held)
+		var at_top := (player.peak_hold > 0 and jump_held) or _in_jump_hang(player.vy)
 		var steer := param("jump_hang_accel_mult") if at_top else 1.0
 		player.vx = _run_step(player.vx, axis * param("air_max_speed"),
 			param("air_accel") * steer, param("air_decel") * steer, param("air_friction") * steer)
@@ -262,7 +262,7 @@ func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
 			return
 		player.peak_hold = 0
 	var rising := player.vy > 0.0
-	player.vy = maxf(player.vy - _blob_gravity(player.vy, jump_held) * DT, -param("fall_speed_max"))
+	player.vy = maxf(player.vy - _blob_gravity(player.vy) * DT, -param("fall_speed_max"))
 	var peak := _ticks("jump_peak_time")
 	if rising and player.vy <= 0.0 and jump_held and peak > 0:
 		player.vy = 0.0
@@ -331,18 +331,16 @@ func _run_step(vx: float, target: float, accel: float, decel: float, friction: f
 
 
 ## Airborne near the top of the arc (`jump_hang_speed_threshold` both ways), held or not, as in the
-## designer's code; a jump released while rising is cut short instead (`jump_cut_gravity`).
-func _in_jump_hang(vy: float, jump_held: bool) -> bool:
-	return absf(vy) < param("jump_hang_speed_threshold") and not (vy > 0.0 and not jump_held)
+## designer's code.
+func _in_jump_hang(vy: float) -> bool:
+	return absf(vy) < param("jump_hang_speed_threshold")
 
 
-## Blob gravity this tick: jump cut while rising with the jump released, soft hang while it is
-## held near the top, `fall_gravity_mult` while falling.
-func _blob_gravity(vy: float, jump_held: bool) -> float:
+## Blob gravity this tick: soft hang near the top, `fall_gravity_mult` while falling. Jump height
+## comes from how long the jump is held (`jump_hold_time`), as in the designer's code.
+func _blob_gravity(vy: float) -> float:
 	var gravity := param("gravity")
-	if vy > 0.0 and not jump_held:
-		return gravity * param("jump_cut_gravity")
-	if _in_jump_hang(vy, jump_held):
+	if _in_jump_hang(vy):
 		return gravity * param("jump_hang_gravity_mult")
 	if vy < 0.0:
 		return gravity * param("fall_gravity_mult")
