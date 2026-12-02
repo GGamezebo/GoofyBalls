@@ -330,9 +330,10 @@ func _run_step(vx: float, target: float, accel: float, decel: float, friction: f
 	return move_toward(vx, target, rate * DT)
 
 
-## Airborne with the jump held near the top of the arc (`jump_hang_speed` both ways).
+## Airborne near the top of the arc (`jump_hang_speed_threshold` both ways), held or not, as in the
+## designer's code; a jump released while rising is cut short instead (`jump_cut_gravity`).
 func _in_jump_hang(vy: float, jump_held: bool) -> bool:
-	return jump_held and absf(vy) < param("jump_hang_speed")
+	return absf(vy) < param("jump_hang_speed_threshold") and not (vy > 0.0 and not jump_held)
 
 
 ## Blob gravity this tick: jump cut while rising with the jump released, soft hang while it is

@@ -516,12 +516,15 @@ func test_fall_gravity_and_fall_cap() -> void:
 	expect(fastest < -2.9, "the cap is actually reached")
 
 
-func test_jump_hang_only_while_held() -> void:
+func test_jump_hang_near_the_top() -> void:
 	var plain_held := _air_ticks(_new_sim(), 90)
-	var plain_tap := _air_ticks(_new_sim(), 1)
 	var held := _air_ticks(_hang_sim(), 90)
 	expect(held > plain_held + 5, "held jump floats at the top (%d vs %d ticks)" % [held, plain_held])
-	expect_eq(_air_ticks(_hang_sim(), 1), plain_tap, "a tapped jump does not hang")
+	# Released right at the top (default jump: apex after ~32 ticks): still floats, held or not.
+	var plain_top := _air_ticks(_new_sim(), 32)
+	var released_top := _air_ticks(_hang_sim(), 32)
+	expect(released_top > plain_top + 5,
+		"released at the top still floats (%d vs %d ticks)" % [released_top, plain_top])
 
 	var sim := _hang_sim()
 	sim.cfg["physics"]["jump_hang_accel_mult"] = 0.0
@@ -535,7 +538,7 @@ func test_jump_hang_only_while_held() -> void:
 
 func _hang_sim() -> VolleySim:
 	var sim := _new_sim()
-	sim.cfg["physics"]["jump_hang_speed"] = 3.0
+	sim.cfg["physics"]["jump_hang_speed_threshold"] = 3.0
 	sim.cfg["physics"]["jump_hang_gravity_mult"] = 0.3
 	return sim
 

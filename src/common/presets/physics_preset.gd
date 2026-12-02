@@ -50,10 +50,10 @@ extends Resource
 @export var fall_gravity_mult: float = 1.0
 ## Fastest fall (m/s); the default is too high to ever be reached.
 @export var fall_speed_max: float = 100.0
-## Soft hang near the top: while the jump is held and the vertical speed is below this (m/s,
-## both ways), the `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit
-## (0 = off).
-@export var jump_hang_speed: float = 0.0
+## Soft hang near the top: while the vertical speed is below this (m/s, both ways), held or not,
+## the `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit; a jump
+## released while rising is cut short instead (`jump_cut_gravity`). 0 = off.
+@export var jump_hang_speed_threshold: float = 0.0
 ## Soft hang: gravity multiplier (below 1 = floatier top of the jump).
 @export var jump_hang_gravity_mult: float = 1.0
 ## Soft hang and apex stop (`jump_peak_time`): multiplier on the air steering (`air_accel`,
@@ -137,7 +137,7 @@ func to_dict() -> Dictionary:
 		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,
 		"jump_peak_time": jump_peak_time, "gravity": gravity, "jump_cut_gravity": jump_cut_gravity,
 		"fall_gravity_mult": fall_gravity_mult, "fall_speed_max": fall_speed_max,
-		"jump_hang_speed": jump_hang_speed, "jump_hang_gravity_mult": jump_hang_gravity_mult,
+		"jump_hang_speed_threshold": jump_hang_speed_threshold, "jump_hang_gravity_mult": jump_hang_gravity_mult,
 		"jump_hang_accel_mult": jump_hang_accel_mult, "jump_buffer_time": jump_buffer_time,
 		"wall_stick_axis": wall_stick_axis, "wall_decel": wall_decel,
 		"wall_hang_time": wall_hang_time, "wall_accel": wall_accel,
