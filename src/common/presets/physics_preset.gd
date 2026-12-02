@@ -29,8 +29,15 @@ extends Resource
 @export var air_friction: float = 28.6
 
 @export_group("Blob jump")
-## Upward speed at the jump (m/s): jump height = v² / (2 × gravity).
+## Upward speed at the jump (m/s): jump height = v² / (2 × gravity) + v × `jump_hold_time`.
 @export var jump_velocity: float = 11.6
+## Held rise (s), floor jumps only: while the jump stays held, the blob keeps rising at
+## `jump_velocity` this long before gravity slows it; letting go ends it at once (0 = off:
+## gravity from the take-off).
+@export var jump_hold_time: float = 0.0
+## Apex stop (s): with the jump still held at the top, the blob stops there this long before it
+## falls; letting go drops it at once. Floor and wall jumps (0 = off).
+@export var jump_peak_time: float = 0.0
 ## Blob gravity (m/s²).
 @export var gravity: float = 22.0
 ## Gravity multiplier while rising with the jump released: tap = short hop, hold = full jump.
@@ -39,24 +46,44 @@ extends Resource
 @export var fall_gravity_mult: float = 1.0
 ## Fastest fall (m/s); the default is too high to ever be reached.
 @export var fall_speed_max: float = 100.0
-## Apex hang: while the jump is held and the vertical speed is below this (m/s, both ways), the
-## `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit (0 = off).
+## Soft hang near the top: while the jump is held and the vertical speed is below this (m/s,
+## both ways), the `jump_hang_*` multipliers apply, so the blob floats at the top to aim a hit
+## (0 = off).
 @export var jump_hang_speed: float = 0.0
-## Apex hang: gravity multiplier (below 1 = floatier top of the jump).
+## Soft hang: gravity multiplier (below 1 = floatier top of the jump).
 @export var jump_hang_gravity_mult: float = 1.0
-## Apex hang: multiplier on the air steering (`air_accel`, `air_decel`, `air_friction`).
+## Soft hang and apex stop (`jump_peak_time`): multiplier on the air steering (`air_accel`,
+## `air_decel`, `air_friction`).
 @export var jump_hang_accel_mult: float = 1.0
+## Jump buffer (s): a jump pressed this long before the blob touches the floor or sticks to a
+## wall still jumps on touch (0 = off: only a press on the touch itself counts).
+@export var jump_buffer_time: float = 0.0
 
 @export_group("Blob wall")
-## Outer walls (never nets): pushing into one in the air sticks to it and slides down this slow.
-@export var wall_slide_speed: float = 1.4
-## Upward speed of a wall jump (m/s).
-@export var wall_jump_velocity: float = 10.5
-## Sideways push away from the wall on a wall jump (m/s).
-@export var wall_jump_push: float = 5.5
-## Ticks after letting go of the wall in which a new jump press is still a wall jump (60 = 1 s;
-## 0 = only while stuck or on the very tick it lets go).
-@export var wall_jump_grace_ticks: int = 0
+## Outer walls only (nets never stick). An airborne blob stays stuck while
+## stick × wall side > this (−1..1): 0.3 = push into the wall to stick; −0.3 = sticks on touch
+## and lets go when the stick is pushed away from the wall.
+@export_range(-1.0, 1.0) var wall_stick_axis: float = 0.3
+## Touching a wall keeps the vertical speed (up or down) and brakes it to a stop at this rate
+## (m/s²), then the blob hangs and slides. 0 = no brake or hang: slides from the first touch.
+@export var wall_decel: float = 0.0
+## Wall hang (s): stopped on the wall this long before it starts to slide.
+@export var wall_hang_time: float = 0.0
+## Speeding up while sliding down a wall (m/s²); 0 = blob gravity.
+@export var wall_accel: float = 0.0
+## Fastest slide down a wall (m/s).
+@export var wall_slide_max_speed: float = 1.4
+## Wall jump with the stick released: sideways speed away from the wall (m/s).
+@export var wall_jump_base_x: float = 5.5
+## Wall jump with the stick released: upward speed (m/s).
+@export var wall_jump_base_y: float = 10.5
+## Wall jump: sideways speed added along the stick (m/s): pushing away from the wall jumps
+## further, toward it shorter. Keep it below `wall_jump_base_x`, or a jump toward the wall
+## sticks again and the blob climbs.
+@export var wall_jump_force: float = 0.0
+## Seconds after letting go of the wall in which a new jump press is still a wall jump
+## (0 = only while stuck or on the very tick it lets go).
+@export var wall_jump_grace_time: float = 0.0
 
 @export_group("Hit")
 ## Base speed the ball gets from a touch (m/s), multiplied by `hit_push`.
@@ -102,12 +129,16 @@ func to_dict() -> Dictionary:
 		"ground_decel": ground_decel, "ground_friction": ground_friction, "snap_move": snap_move,
 		"air_max_speed": air_max_speed, "air_accel": air_accel, "air_decel": air_decel,
 		"air_friction": air_friction,
-		"jump_velocity": jump_velocity, "gravity": gravity, "jump_cut_gravity": jump_cut_gravity,
+		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,
+		"jump_peak_time": jump_peak_time, "gravity": gravity, "jump_cut_gravity": jump_cut_gravity,
 		"fall_gravity_mult": fall_gravity_mult, "fall_speed_max": fall_speed_max,
 		"jump_hang_speed": jump_hang_speed, "jump_hang_gravity_mult": jump_hang_gravity_mult,
-		"jump_hang_accel_mult": jump_hang_accel_mult,
-		"wall_slide_speed": wall_slide_speed, "wall_jump_velocity": wall_jump_velocity,
-		"wall_jump_push": wall_jump_push, "wall_jump_grace_ticks": wall_jump_grace_ticks,
+		"jump_hang_accel_mult": jump_hang_accel_mult, "jump_buffer_time": jump_buffer_time,
+		"wall_stick_axis": wall_stick_axis, "wall_decel": wall_decel,
+		"wall_hang_time": wall_hang_time, "wall_accel": wall_accel,
+		"wall_slide_max_speed": wall_slide_max_speed, "wall_jump_base_x": wall_jump_base_x,
+		"wall_jump_base_y": wall_jump_base_y, "wall_jump_force": wall_jump_force,
+		"wall_jump_grace_time": wall_jump_grace_time,
 		"hit_speed": hit_speed, "hit_min_up": hit_min_up,
 		"hit_reflect": hit_reflect, "hit_push": hit_push, "hit_floor_vy": hit_floor_vy,
 		"hit_carry_x": hit_carry_x, "hit_carry_y": hit_carry_y, "hit_loft_min": hit_loft_min,

@@ -35,6 +35,11 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 			player.vy = 0.0
 			player.cling = 0
 			player.wall_grace = 0
+			player.jump_buffer = 0
+			player.jump_hold = 0
+			player.peak_hold = 0
+			player.wall_phase = SimPlayer.WallPhase.DECEL
+			player.wall_timer = 0
 			index += 1
 
 	var server := _first_player_of(state, state.serving_team)

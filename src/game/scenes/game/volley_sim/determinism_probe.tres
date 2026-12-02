@@ -6,4 +6,4 @@
 [resource]
 script = ExtResource("1_s")
 setup = ExtResource("2_setup")
-expected_hash = 3816202088
+expected_hash = 526198113
