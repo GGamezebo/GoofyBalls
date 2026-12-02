@@ -194,8 +194,8 @@ func _step_run(player: SimPlayer, axis: float, on_floor: bool, jump_held: bool) 
 
 
 ## Wall jump off the wall the blob sticks to, or let go of within `wall_jump_grace_time`
-## (the grace runs down here). Away from the wall at `wall_jump_base_x`, plus the stick times
-## `wall_jump_force` (pushing away = further); up at `wall_jump_base_y`. Returns true when it
+## (the grace runs down here). Away from the wall at `wall_jump_force_base_x`, plus the stick times
+## `wall_jump_force_x` (pushing away = further); up at `wall_jump_force_base_y`. Returns true when it
 ## jumped; the blob is off the wall then.
 func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request: bool) -> bool:
 	var wall_side := player.cling
@@ -204,8 +204,8 @@ func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request
 		player.wall_grace -= 1
 	if wall_side == 0 or on_floor or not jump_request:
 		return false
-	player.vy = param("wall_jump_base_y")
-	player.vx = -float(wall_side) * param("wall_jump_base_x") + axis * param("wall_jump_force")
+	player.vy = param("wall_jump_force_base_y")
+	player.vx = -float(wall_side) * param("wall_jump_force_base_x") + axis * param("wall_jump_force_x")
 	player.cling = 0
 	player.wall_grace = 0
 	player.jump_hold = 0

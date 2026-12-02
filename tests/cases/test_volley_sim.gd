@@ -282,7 +282,7 @@ func _rise_onto_back_wall(sim: VolleySim) -> void:
 func test_wall_jump_force_follows_the_stick() -> void:
 	var base := 5.5
 	var force := 3.0
-	expect_eq(_wall_jump_vx(0, base, force), base, "stick released: wall_jump_base_x away from the wall")
+	expect_eq(_wall_jump_vx(0, base, force), base, "stick released: wall_jump_force_base_x away from the wall")
 	expect_eq(_wall_jump_vx(100, base, force), base + force, "pushing away: further")
 	expect_eq(_wall_jump_vx(-100, base, force), base - force, "pushing toward the wall: shorter")
 
@@ -290,8 +290,8 @@ func test_wall_jump_force_follows_the_stick() -> void:
 ## Sideways speed right after a wall jump off the back (left) wall with the stick at `x`.
 func _wall_jump_vx(x: int, base: float, force: float) -> float:
 	var sim := _stuck_hanging()
-	sim.cfg["physics"]["wall_jump_base_x"] = base
-	sim.cfg["physics"]["wall_jump_force"] = force
+	sim.cfg["physics"]["wall_jump_force_base_x"] = base
+	sim.cfg["physics"]["wall_jump_force_x"] = force
 	sim.step([{"x": x, "j": 1, "a": 0}, VolleySim.neutral_input()])
 	expect(sim.state.players[0].vy > 0.0, "wall jump goes up")
 	return sim.state.players[0].vx

@@ -21,7 +21,7 @@
 
 ## Итог
 **Сделано**
-- `PhysicsPreset`: новые ручки `jump_hold_time`, `jump_peak_time`, `jump_buffer_time`, `wall_stick_axis`, `wall_decel`, `wall_hang_time`, `wall_accel`, `wall_jump_force`; переименованы `wall_slide_max_speed`, `wall_jump_base_x/_y`, `wall_jump_grace_time` (секунды). Значения по умолчанию = старое поведение (хеш без новых ключей совпадает со старым эталоном).
+- `PhysicsPreset`: новые ручки `jump_hold_time`, `jump_peak_time`, `jump_buffer_time`, `wall_stick_axis`, `wall_decel`, `wall_hang_time`, `wall_accel`, `wall_jump_force_x`; переименованы `wall_slide_max_speed`, `wall_jump_force_base_x/_y`, `wall_jump_grace_time` (секунды). Значения по умолчанию = старое поведение (хеш без новых ключей совпадает со старым эталоном).
 - `VolleySim._step_player` разложен на методы; подъём с удержанием, остановка на вершине, буфер прыжка, стена DECEL → HANG → SLIDE, прыжок от стены по стику. Состояние — 5 новых int-полей `SimPlayer` в конце `to_dict()`.
 - `physics_classic.tres`: стартовые значения всех механик. Эталон хеша `526198113`.
 - Тесты: 457 проверок (было 388), механики проверяются на значениях по умолчанию, Classic — только общая высота прыжка и боты. e2e ENet `lag=bad` — `mismatches=0`. Бот перебивает 79 % бросков (`ball_gravity` 7, `aim_behind` 0.6), как на старой физике.

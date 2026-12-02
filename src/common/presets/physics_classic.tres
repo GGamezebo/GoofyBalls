@@ -21,5 +21,5 @@ wall_decel = 30.0
 wall_hang_time = 0.25
 wall_accel = 6.0
 wall_slide_max_speed = 2.0
-wall_jump_force = 3.0
+wall_jump_force_x = 3.0
 wall_jump_grace_time = 0.1

@@ -75,13 +75,13 @@ extends Resource
 ## Fastest slide down a wall (m/s).
 @export var wall_slide_max_speed: float = 1.4
 ## Wall jump with the stick released: sideways speed away from the wall (m/s).
-@export var wall_jump_base_x: float = 5.5
+@export var wall_jump_force_base_x: float = 5.5
 ## Wall jump with the stick released: upward speed (m/s).
-@export var wall_jump_base_y: float = 10.5
+@export var wall_jump_force_base_y: float = 10.5
 ## Wall jump: sideways speed added along the stick (m/s): pushing away from the wall jumps
-## further, toward it shorter. Keep it below `wall_jump_base_x`, or a jump toward the wall
+## further, toward it shorter. Keep it below `wall_jump_force_base_x`, or a jump toward the wall
 ## sticks again and the blob climbs.
-@export var wall_jump_force: float = 0.0
+@export var wall_jump_force_x: float = 0.0
 ## Seconds after letting go of the wall in which a new jump press is still a wall jump
 ## (0 = only while stuck or on the very tick it lets go).
 @export var wall_jump_grace_time: float = 0.0
@@ -138,8 +138,8 @@ func to_dict() -> Dictionary:
 		"jump_hang_accel_mult": jump_hang_accel_mult, "jump_buffer_time": jump_buffer_time,
 		"wall_stick_axis": wall_stick_axis, "wall_decel": wall_decel,
 		"wall_hang_time": wall_hang_time, "wall_accel": wall_accel,
-		"wall_slide_max_speed": wall_slide_max_speed, "wall_jump_base_x": wall_jump_base_x,
-		"wall_jump_base_y": wall_jump_base_y, "wall_jump_force": wall_jump_force,
+		"wall_slide_max_speed": wall_slide_max_speed, "wall_jump_force_base_x": wall_jump_force_base_x,
+		"wall_jump_force_base_y": wall_jump_force_base_y, "wall_jump_force_x": wall_jump_force_x,
 		"wall_jump_grace_time": wall_jump_grace_time,
 		"hit_speed": hit_speed, "hit_min_up": hit_min_up,
 		"hit_reflect": hit_reflect, "hit_push": hit_push, "hit_floor_vy": hit_floor_vy,
