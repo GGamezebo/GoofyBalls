@@ -218,6 +218,12 @@ func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request
 ## `wall_slide_max_speed`. With `wall_decel` 0 it slides from the first touch, and a blob still
 ## rising there slows down by plain gravity.
 func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
+	if player.jump_hold > 0: # the held rise of a floor jump goes on along the wall; brake after it
+		if jump_held:
+			player.jump_hold -= 1
+			player.vy = param("jump_velocity")
+			return
+		player.jump_hold = 0
 	if player.wall_phase == SimPlayer.WallPhase.DECEL and param("wall_decel") <= 0.0:
 		player.wall_phase = SimPlayer.WallPhase.SLIDE # turned off mid-touch (live tuning, buffs)
 	if player.wall_phase == SimPlayer.WallPhase.DECEL:
@@ -301,7 +307,6 @@ func _update_wall_contact(player: SimPlayer, axis: float, wall: int) -> void:
 		cling = wall
 		if player.cling == 0:
 			player.wall_phase = SimPlayer.WallPhase.DECEL if param("wall_decel") > 0.0 else SimPlayer.WallPhase.SLIDE
-			player.jump_hold = 0
 			player.peak_hold = 0
 		if player.wall_phase == SimPlayer.WallPhase.SLIDE:
 			player.vy = maxf(player.vy, -param("wall_slide_max_speed"))
@@ -314,13 +319,14 @@ func _update_wall_contact(player: SimPlayer, axis: float, wall: int) -> void:
 
 
 ## Horizontal speed one tick closer to `target` (m/s): speeding up along the stick uses `accel`,
-## pushing against the motion `decel`, a released stick `friction` (all m/s²).
+## pushing against the motion `decel`, a released stick `friction` (all m/s²). With
+## `friction_always` the friction also brakes first while the stick is held.
 func _run_step(vx: float, target: float, accel: float, decel: float, friction: float) -> float:
-	var rate := accel
 	if absf(target) <= 0.01:
-		rate = friction
-	elif target * vx < 0.0:
-		rate = decel
+		return move_toward(vx, 0.0, friction * DT)
+	if bool(cfg["physics"]["friction_always"]):
+		vx = move_toward(vx, 0.0, friction * DT)
+	var rate := decel if target * vx < 0.0 else accel
 	return move_toward(vx, target, rate * DT)
 
 

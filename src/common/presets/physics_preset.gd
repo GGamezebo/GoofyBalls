@@ -19,6 +19,10 @@ extends Resource
 @export var ground_friction: float = 65.0
 ## Snap horizontal speed to the stick on the floor (crisp control) instead of accelerating.
 @export var snap_move: bool = false
+## Friction brakes whenever the blob moves, stick held or not (designer's model); off = only with
+## the stick released. On: the stick speeds up by `*_accel` − `*_friction`, so keep accel above
+## friction; friction comes first in the tick, so the blob still reaches the top speed.
+@export var friction_always: bool = false
 ## Top steering speed in the air (m/s).
 @export var air_max_speed: float = 6.5
 ## Air: speeding up along the stick (m/s²).
@@ -107,7 +111,7 @@ extends Resource
 @export_group("Ball")
 @export var ball_radius: float = 0.35
 ## Ball gravity (m/s²): lower = floatier ball. Tar ball (Gish) is heavier than a beach ball.
-@export var ball_gravity: float = 5.0
+@export var ball_gravity: float = 7.0
 ## Air drag per second (share of speed lost).
 @export_range(0.0, 1.0) var ball_damp: float = 0.115
 ## Share of speed kept after hitting a wall or the net (soft tar loses energy).
@@ -127,6 +131,7 @@ func to_dict() -> Dictionary:
 	return {
 		"blob_radius": blob_radius, "move_speed": move_speed, "ground_accel": ground_accel,
 		"ground_decel": ground_decel, "ground_friction": ground_friction, "snap_move": snap_move,
+		"friction_always": friction_always,
 		"air_max_speed": air_max_speed, "air_accel": air_accel, "air_decel": air_decel,
 		"air_friction": air_friction,
 		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,

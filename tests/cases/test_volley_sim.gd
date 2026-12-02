@@ -115,6 +115,26 @@ func test_players_stay_in_their_zone() -> void:
 	expect(float(limits0[1]) < 0.0 and float(limits1[0]) > 0.0, "net gap on both sides")
 
 
+func test_friction_always_still_reaches_top_speed() -> void:
+	var top := PhysicsPreset.new().move_speed
+	expect(absf(_run_speed(true, 110.0, 65.0) - top) < 0.0001, "accel above friction reaches top speed")
+	expect(_run_speed(true, 45.0, 65.0) <= 45.0 * VolleySim.DT + 0.0001,
+		"friction above accel: speed never builds past one tick of accel")
+	expect(absf(_run_speed(false, 45.0, 65.0) - top) < 0.0001, "off: friction only with the stick released")
+
+
+## Floor speed of player 0 after half a second of holding right (stays clear of the net).
+func _run_speed(always: bool, accel: float, friction: float) -> float:
+	var sim := _new_sim()
+	sim.cfg["physics"]["friction_always"] = always
+	sim.cfg["physics"]["ground_accel"] = accel
+	sim.cfg["physics"]["ground_friction"] = friction
+	sim.state.players[0].x = float(sim.player_limits(0)[0])
+	for _t in 30:
+		sim.step([{"x": 100, "j": 0, "a": 0}, VolleySim.neutral_input()])
+	return sim.state.players[0].vx
+
+
 func test_jump_apex() -> void:
 	var held := _jump_top(90)
 	var tap := _jump_top(1)

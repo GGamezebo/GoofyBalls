@@ -4,6 +4,9 @@
 
 [resource]
 script = ExtResource("1_s")
+ground_accel = 110.0
+friction_always = true
+air_accel = 57.2
 jump_velocity = 9.5
 jump_hold_time = 0.1
 jump_peak_time = 0.08
