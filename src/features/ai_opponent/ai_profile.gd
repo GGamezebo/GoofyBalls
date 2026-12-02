@@ -14,7 +14,7 @@ extends Resource
 
 @export_group("Positioning")
 ## Stand this far behind the landing point (away from the net) so the hit sends the ball over.
-@export var aim_behind: float = 0.38
+@export var aim_behind: float = 0.6
 ## Where to wait while the ball is on the other side (share of the zone depth from the net).
 @export_range(0.0, 1.0) var home_fraction: float = 0.45
 ## Keep at least this far from the net (on top of the blob radius).
