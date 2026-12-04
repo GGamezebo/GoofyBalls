@@ -10,6 +10,6 @@
 script = ExtResource("1_list")
 presets = Dictionary[String, ExtResource("2_gp")]({
 "classic": ExtResource("3_classic"),
-"fast": ExtResource("4_fast"),
-"cringe": ExtResource("5_cringe")
+"cringe": ExtResource("5_cringe"),
+"fast": ExtResource("4_fast")
 })
