@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" format=3]
 
 [sub_resource type="StyleBoxFlat" id="tab_selected"]
 content_margin_left = 16.0
@@ -68,7 +68,43 @@ corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxEmpty" id="tabbar_bg"]
 
+[sub_resource type="StyleBoxFlat" id="edit_compact"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.0392, 0.0627, 0.1333, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4784, 0.5451, 0.7098, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="edit_compact_focus"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.0392, 0.0627, 0.1333, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8235, 0.0392, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [resource]
+LineEdit/font_sizes/font_size = 20
+LineEdit/styles/focus = SubResource("edit_compact_focus")
+LineEdit/styles/normal = SubResource("edit_compact")
+LineEdit/styles/read_only = SubResource("edit_compact")
 TabContainer/colors/font_hovered_color = Color(1, 1, 1, 1)
 TabContainer/colors/font_outline_color = Color(0.0196, 0.0314, 0.0784, 1)
 TabContainer/colors/font_selected_color = Color(1, 0.8235, 0.0392, 1)

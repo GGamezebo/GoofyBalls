@@ -4,7 +4,7 @@ extends IScene
 ## App/Debug context: the debug window above every scene. AppRoot opens this HFSM state
 ## (`ev.open_debug`) only in non-release builds, before the menu.
 ## An always-visible button (works on touch) or F3 (`toggle_debug_panel`) opens the window; drag
-## it by its title (mouse or finger), × closes it.
+## it by its title (mouse or finger), resize it by the corner grip, × closes it.
 ## All debug code lives here: the panel watches the scene tree itself and, when a scene listed as
 ## a tab's `target_scene` enters it (e.g. the battle), creates that tab and hands it the scene;
 ## `always_open` tabs live all the time and only hear their target come and go.
@@ -16,6 +16,10 @@ extends IScene
 @export var window: Control
 ## Drag handle of the window.
 @export var title_bar: Control
+## Resize handle in the window's bottom-right corner.
+@export var resize_grip: Control
+## The window never gets smaller than this by the grip (px).
+@export var min_window_size: Vector2 = Vector2(480.0, 360.0)
 @export var close_button: Button
 @export var tabs: TabContainer
 ## Shown instead of the tabs while there are none.
@@ -43,6 +47,7 @@ func initialize(_data: Dictionary) -> void:
 	_listener.add(open_button.pressed, _toggle)
 	_listener.add(close_button.pressed, _toggle)
 	_listener.add(title_bar.gui_input, _on_title_input)
+	_listener.add(resize_grip.gui_input, _on_grip_input)
 	_listener.add(get_tree().node_added, _on_node_added)
 	for def in tab_defs:
 		if def != null and (def.target_path().is_empty() or def.always_open):
@@ -83,6 +88,18 @@ func _on_title_input(event: InputEvent) -> void:
 	var limit := (area - window.size).max(Vector2.ZERO)
 	window.position = (window.position + motion.relative).clamp(Vector2.ZERO, limit)
 	title_bar.accept_event()
+
+
+
+## Resize by the corner grip, within the screen.
+func _on_grip_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null or not (motion.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		return
+	var area := (window.get_parent() as Control).size
+	var room := (area - window.position).max(min_window_size)
+	window.size = (window.size + motion.relative).clamp(min_window_size, room)
+	resize_grip.accept_event()
 
 
 # --- targets ----------------------------------------------------------------------------

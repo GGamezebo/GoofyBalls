@@ -12,13 +12,14 @@
 [ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="4_th"]
 [ext_resource type="Theme" path="res://src/game/scenes/debug_panel/debug_theme.tres" id="11_dth"]
 
-[node name="DebugPanel" type="Node" node_paths=PackedStringArray("open_button", "window", "title_bar", "close_button", "tabs", "empty_label")]
+[node name="DebugPanel" type="Node" node_paths=PackedStringArray("open_button", "window", "title_bar", "resize_grip", "close_button", "tabs", "empty_label")]
 script = ExtResource("1_dbg")
 tab_defs = Array[ExtResource("2_def")]([ExtResource("5_cfg"), ExtResource("8_abil"), ExtResource("12_oabil"), ExtResource("9_net"), ExtResource("10_sim"), ExtResource("13_srv")])
 log_settings = ExtResource("3_log")
 open_button = NodePath("Layer/Root/OpenButton")
 window = NodePath("Layer/Root/Window")
 title_bar = NodePath("Layer/Root/Window/Box/TitleBar/Title")
+resize_grip = NodePath("Layer/Root/Window/Box/Footer/Grip")
 close_button = NodePath("Layer/Root/Window/Box/TitleBar/Close")
 tabs = NodePath("Layer/Root/Window/Box/Tabs")
 empty_label = NodePath("Layer/Root/Window/Box/Empty")
@@ -55,9 +56,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -724.0
-offset_top = 110.0
+offset_top = 16.0
 offset_right = -24.0
-offset_bottom = 860.0
+offset_bottom = 884.0
 grow_horizontal = 0
 theme = ExtResource("11_dth")
 theme_type_variation = &"PillPanel"
@@ -97,3 +98,19 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 22
+
+[node name="Footer" type="HBoxContainer" parent="Layer/Root/Window/Box"]
+layout_mode = 2
+alignment = 2
+
+[node name="Grip" type="Label" parent="Layer/Root/Window/Box/Footer"]
+custom_minimum_size = Vector2(44, 32)
+layout_mode = 2
+tooltip_text = "Потяни, чтобы поменять размер окна"
+mouse_filter = 0
+mouse_default_cursor_shape = 12
+theme_override_colors/font_color = Color(0.6, 0.66, 0.8, 0.8)
+theme_override_font_sizes/font_size = 26
+text = "//"
+horizontal_alignment = 2
+vertical_alignment = 2
