@@ -9,4 +9,4 @@ extends Resource
 ## Preset name (= its folder and file names) → GamePreset.
 @export var presets: Dictionary[String, GamePreset] = {}
 ## The default preset: picked first and never deleted.
-@export var default_name: String = "classic"
+@export var default_name: String = "goo"

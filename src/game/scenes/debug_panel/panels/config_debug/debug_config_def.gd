@@ -13,5 +13,11 @@ extends Resource
 ## "rules"): "Включено" then writes into the running battle's copy. "" = the game reads the
 ## Resource itself, so "Включено" changes the loaded Resource in memory.
 @export var sim_section: String = ""
+## GamePreset property that replaces `config` when the picked preset has it ("" = `sim_section`),
+## e.g. "jelly" for the blob's jelly.
+@export var preset_field: String = ""
+## Plain configs only: live values go into this Resource instead of `config` (set for a preset's
+## own copy of a game config, so the game still reads its usual file). null = `config`.
+var apply_to: Resource
 ## Extra line for the save confirmation (what else changes when this default changes).
 @export_multiline var save_note: String = ""

@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="GamePreset" format=3]
+[gd_resource type="Resource" script_class="GamePreset" format=3 uid="uid://dnixdicxvouf4"]
 
-[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="1_gp"]
+[ext_resource type="Script" uid="uid://qo1x1b7lw1ow" path="res://src/common/presets/game_preset.gd" id="1_gp"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/cringe/physics_cringe.tres" id="2_ph"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/cringe/arena_cringe.tres" id="3_ar"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/cringe/rules_cringe.tres" id="4_ru"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/cringe/jelly_cringe.tres" id="5_je"]
 
 [resource]
 script = ExtResource("1_gp")
@@ -11,3 +12,4 @@ title = "Медленный и кринжовый"
 physics = ExtResource("2_ph")
 arena = ExtResource("3_ar")
 rules = ExtResource("4_ru")
+jelly = ExtResource("5_je")

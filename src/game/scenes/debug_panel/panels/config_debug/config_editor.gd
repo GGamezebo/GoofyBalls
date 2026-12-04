@@ -212,8 +212,9 @@ func _applies_to_battle() -> bool:
 ## does it) and the view's court and blob / ball sizes.
 func _apply(values: Dictionary) -> void:
 	if _def.sim_section.is_empty():
+		var target: Resource = _def.apply_to if _def.apply_to != null else _config
 		for key in values:
-			_config.set(key, values[key])
+			target.set(key, values[key])
 		return
 	if not _applies_to_battle():
 		return

@@ -7,7 +7,10 @@ extends RefCounted
 ## the editor (exported builds can't write res://). Each call returns "" on success, else a
 ## reason for the designer.
 
+## Configs every preset has.
 const SECTIONS: Array[String] = ["physics", "arena", "rules"]
+## Every config file a preset may have (`jelly` is optional), file = `{field}_{name}.tres`.
+const FILES: Array[String] = ["physics", "arena", "rules", "jelly"]
 
 
 static func can_write() -> bool:
@@ -45,10 +48,12 @@ static func clone(list: GamePresetList, source: GamePreset, preset_name: String,
 		return "Не удалось создать папку: %s" % error_string(err)
 	var preset := GamePreset.new()
 	preset.title = preset_name
-	for section in SECTIONS:
+	for section in FILES:
 		var config: Resource = source.get(section)
 		if config == null:
-			return "У исходного пресета нет %s." % section
+			if SECTIONS.has(section):
+				return "У исходного пресета нет %s." % section
+			continue
 		var copy := config.duplicate()
 		_set_values(copy, values.get(section, {}))
 		copy.take_over_path(dir.path_join("%s_%s.tres" % [section, preset_name]))
@@ -76,7 +81,7 @@ static func save(list: GamePresetList, preset_name: String, values: Dictionary) 
 	var preset: GamePreset = list.presets.get(preset_name)
 	if preset == null:
 		return "Нет пресета «%s»." % preset_name
-	for section in SECTIONS:
+	for section in FILES:
 		var config: Resource = preset.get(section)
 		if config == null or config.resource_path.is_empty():
 			continue

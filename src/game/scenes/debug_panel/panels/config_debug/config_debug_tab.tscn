@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/config_debug/config_debug_tab.gd" id="1_tab"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/config_debug/config_editor.tscn" id="2_ed"]
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/config_debug/debug_config_def.gd" id="3_def"]
-[ext_resource type="Resource" uid="uid://bws6072ermmkq" path="res://src/common/presets/presets/classic/physics_classic.tres" id="4_ph"]
-[ext_resource type="Resource" uid="uid://by1xnjm054asw" path="res://src/common/presets/presets/classic/arena_classic.tres" id="5_ar"]
-[ext_resource type="Resource" path="res://src/common/presets/presets/classic/rules_classic.tres" id="6_ru"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/physics_goo.tres" id="4_ph"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/arena_goo.tres" id="5_ar"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/rules_goo.tres" id="6_ru"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/game_presets.tres" id="9_presets"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob.tres" id="7_blob"]
 [ext_resource type="Resource" path="res://src/entities/ball/ball_squish.tres" id="8_ball"]
@@ -35,6 +35,7 @@ save_note = "На этом конфиге стоит тест детермини
 script = ExtResource("3_def")
 title = "Блоб: обычный"
 config = ExtResource("7_blob")
+preset_field = "jelly"
 save_note = "Это желейность персонажа «blob» (character_id): у других персонажей свои файлы в src/entities/blob/jelly/."
 
 [sub_resource type="Resource" id="Resource_ball_squish"]

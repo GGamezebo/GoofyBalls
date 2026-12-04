@@ -6,7 +6,7 @@ extends DebugTab
 ## apply their values to it. A new designer config = one more DebugConfigDef in `configs`.
 ## The picker on top chooses a whole GamePreset: every config with a `sim_section` ("physics",
 ## "arena", "rules") is then that preset's one, switched on, so the whole preset goes into the
-## running offline battle and the next ones. The game itself keeps the setups' presets (Classic).
+## running offline battle and the next ones. The game itself keeps the setups' presets (the default preset, Goo for now).
 ## Preset name field (folder and file names): a new name → «Клонировать» saves the picked preset,
 ## with the values the editors show now, as a new preset (own folder next to `game_presets.tres`
 ## and an entry there); an existing name → «Сохранить» writes the values into that preset's
@@ -120,7 +120,7 @@ func _values_of(preset: GamePreset) -> Dictionary:
 	var out := {}
 	if preset == null:
 		return out
-	for section in GamePresetSaver.SECTIONS:
+	for section in GamePresetSaver.FILES:
 		var config: Resource = preset.get(section)
 		if config != null:
 			out[section] = (_memory.get(config.resource_path, {}) as Dictionary).get("values", {})
@@ -159,7 +159,7 @@ func _on_delete_pressed() -> void:
 	log_channel.info("preset_deleted", {"preset": preset_name})
 	preset_status.text = "Удалён: %s" % preset_name
 	if preset != null:
-		for section in GamePresetSaver.SECTIONS:
+		for section in GamePresetSaver.FILES:
 			var config: Resource = preset.get(section)
 			if config != null:
 				_memory.erase(config.resource_path)
@@ -183,9 +183,12 @@ func _build_editors(switch_on: bool) -> void:
 	var preset := _preset()
 	for def in configs:
 		var shown := def
-		if def != null and preset != null and not def.sim_section.is_empty() and preset.get(def.sim_section) != null:
+		var field := "" if def == null else (def.preset_field if not def.preset_field.is_empty() else def.sim_section)
+		if not field.is_empty() and preset != null and preset.get(field) != null:
 			shown = def.duplicate() as DebugConfigDef
-			shown.config = preset.get(def.sim_section)
+			shown.config = preset.get(field)
+			if def.sim_section.is_empty():
+				shown.apply_to = def.config
 		if shown == null or shown.config == null or shown.config.resource_path.is_empty():
 			log_channel.warn("config_without_file", {"title": def.title if def != null else ""})
 			continue
@@ -195,7 +198,7 @@ func _build_editors(switch_on: bool) -> void:
 		var key := shown.config.resource_path
 		if not _memory.has(key):
 			_memory[key] = {}
-		if switch_on and not shown.sim_section.is_empty() and (_memory[key] as Dictionary).has("enabled"):
+		if switch_on and not field.is_empty() and (_memory[key] as Dictionary).has("enabled"):
 			_memory[key]["enabled"] = true
 		editor.setup(shown, _memory[key], log_channel)
 		_editors.append(editor)

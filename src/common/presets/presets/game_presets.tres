@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="GamePresetList" format=3]
+[gd_resource type="Resource" script_class="GamePresetList" format=3 uid="uid://cpfvjlbkuhp8l"]
 
-[ext_resource type="Script" path="res://src/common/presets/presets/game_preset_list.gd" id="1_list"]
-[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="2_gp"]
-[ext_resource type="Resource" path="res://src/common/presets/presets/classic/classic.tres" id="3_classic"]
-[ext_resource type="Resource" path="res://src/common/presets/presets/fast/fast.tres" id="4_fast"]
-[ext_resource type="Resource" path="res://src/common/presets/presets/cringe/cringe.tres" id="5_cringe"]
+[ext_resource type="Script" uid="uid://b4e0oytvgb5gr" path="res://src/common/presets/presets/game_preset_list.gd" id="1_list"]
+[ext_resource type="Script" uid="uid://qo1x1b7lw1ow" path="res://src/common/presets/game_preset.gd" id="2_gp"]
+[ext_resource type="Resource" uid="uid://bjg8ijxotgeu1" path="res://src/common/presets/presets/classic/classic.tres" id="3_classic"]
+[ext_resource type="Resource" uid="uid://crn2vmood4ib2" path="res://src/common/presets/presets/fast/fast.tres" id="4_fast"]
+[ext_resource type="Resource" uid="uid://dnixdicxvouf4" path="res://src/common/presets/presets/cringe/cringe.tres" id="5_cringe"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/goo.tres" id="6_goo"]
 
 [resource]
 script = ExtResource("1_list")
 presets = Dictionary[String, ExtResource("2_gp")]({
 "classic": ExtResource("3_classic"),
 "cringe": ExtResource("5_cringe"),
-"fast": ExtResource("4_fast")
+"fast": ExtResource("4_fast"),
+"goo": ExtResource("6_goo")
 })
+default_name = "goo"
