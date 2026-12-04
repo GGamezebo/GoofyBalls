@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GamePresetList" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/presets/game_preset_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="2_gp"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic/classic.tres" id="3_classic"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/fast/fast.tres" id="4_fast"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/cringe/cringe.tres" id="5_cringe"]
+
+[resource]
+script = ExtResource("1_list")
+presets = Dictionary[String, ExtResource("2_gp")]({
+"classic": ExtResource("3_classic"),
+"fast": ExtResource("4_fast"),
+"cringe": ExtResource("5_cringe")
+})

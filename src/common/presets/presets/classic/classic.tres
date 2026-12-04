@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GamePreset" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="1_gp"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic/physics_classic.tres" id="2_ph"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic/arena_classic.tres" id="3_ar"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic/rules_classic.tres" id="4_ru"]
+
+[resource]
+script = ExtResource("1_gp")
+title = "Классический"
+physics = ExtResource("2_ph")
+arena = ExtResource("3_ar")
+rules = ExtResource("4_ru")

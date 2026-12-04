@@ -198,12 +198,13 @@ func _save() -> void:
 
 # --- live values ------------------------------------------------------------------------
 
-## Sim configs apply to an offline battle whose setup uses this very config.
+## Sim configs apply to any offline battle: its setup's config of the same kind (e.g. Classic
+## physics) is replaced by this one's values, so a debug preset can be played in the battle.
 func _applies_to_battle() -> bool:
 	if _def.sim_section.is_empty() or not is_instance_valid(_battle) or bool(_battle.get("_online")):
 		return false
 	var match_setup := _battle.get("_setup") as MatchSetup
-	return match_setup != null and match_setup.get(_def.sim_section) == _config
+	return match_setup != null and match_setup.get(_def.sim_section) != null
 
 
 ## Plain configs: into the loaded Resource. Sim configs: into the battle's live sim config, then

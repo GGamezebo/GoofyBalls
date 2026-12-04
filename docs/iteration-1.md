@@ -202,12 +202,12 @@ godot --headless --path . --script res://tests/e2e/nakama_peer.gd -- role=guest 
 
 | Что | Файл |
 |---|---|
-| Физика: бег, прыжок, управление в воздухе, удар (сила, отскок, перенос скорости блоба в мяч), мяч | `src/common/presets/physics_classic.tres` |
+| Физика: бег, прыжок, управление в воздухе, удар (сила, отскок, перенос скорости блоба в мяч), мяч | `src/common/presets/presets/classic/physics_classic.tres` |
 | Бот: где стоит, как быстро бегает, когда прыгает | `src/features/ai_opponent/ai_normal.tres` (бой берёт его из `Game.ai_profile`) |
 | Вид мяча, блоба, корта и сетки | `src/entities/ball/`, `src/entities/blob/`, `src/features/court_view/` (`.tscn`, ноды); общее кольцо — `core/lib/soft_ring/`; желейность — конфиги `src/entities/blob/jelly/*.tres` (свой у каждого персонажа) и `src/entities/ball/ball_squish.tres`; тень — `src/entities/components/floor_shadow/` |
 | Сглаживание после отката | `MatchView` в `src/game/scenes/game/game.tscn` |
-| Корт (ширина, сетка, высота подачи) | `src/common/presets/arena_s.tres` |
-| Правила (до скольких очков, касания, паузы) | `src/common/presets/rules_points_7.tres` |
+| Корт (ширина, сетка, высота подачи) | `src/common/presets/presets/classic/arena_classic.tres` |
+| Правила (до скольких очков, касания, паузы) | `src/common/presets/presets/classic/rules_classic.tres` |
 | Задержка ввода и буфер отката; через сколько мс тишины прямой канал отдаёт матч relay (`p2p_silence_ms`) | `src/features/match_session/net_tuning.tres` |
 | Пресеты эмуляции сети | `src/features/match_session/lag_profiles/` |
 | Адрес и ключ сервера по умолчанию | `src/features/nakama_room/online_config.tres` |
