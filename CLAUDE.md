@@ -25,6 +25,7 @@ Godot 4.7.1 (CI pins `4.7.1-stable`). Locally `godot` = `D:\Godot\Godot_v4.7.1-s
 - e2e through a real Nakama (`server/` running): `tests/e2e/nakama_peer.gd -- role=host|guest code_file=<path> --profile=e2e_host|e2e_guest`; `GOOFY_P2P=0` on the host forces relay. A stale `user://online.cfg` in an e2e profile can beat `online_local.tres`; set `GOOFY_NAKAMA_HOST` / `GOOFY_NAKAMA_PORT` to pick the server explicitly.
 - Local server: `cd server && docker compose up -d` (needs `server/.env` from `.env.example`).
 - Exports (CI `export` job): `godot --headless --path . --export-debug "Windows Desktop" bin/windows/GoofyBall.exe`, `--export-debug "Android" bin/android/GoofyBall.apk`.
+- Web (not in CI, uploaded to the VPS by hand): `--export-debug "Web" bin/web/index.html`. Debug on purpose for now, so the browser build has the debug panel; switch to `--export-release` for the public web build (roadmap iteration 5).
 
 ## Server address in builds
 `OnlineConfig` (`src/features/nakama_room/online_config.gd`): defaults → `res://online_local.tres` (git-ignored, the developer's server host/port/`server_key`, baked into every build; template `online_local.tres.example`) = the build's address. Release builds use only that. Debug builds also apply `user://online.cfg` (written by the debug panel «Сервер» tab) and then env `GOOFY_NAKAMA_HOST` / `_PORT` / `_KEY`. `server_key` must equal `NAKAMA_SERVER_KEY` in the server's `.env`.
