@@ -4,11 +4,16 @@
 
 [resource]
 script = ExtResource("1_s")
-ground_accel = 110.0
+blob_radius = 0.6
+move_speed = 7.5
+ground_accel = 130.0
+ground_decel = 110.0
 friction_always = true
-air_accel = 57.2
-jump_velocity = 6.5
-jump_hold_time = 0.3
+air_max_speed = 7.5
+air_accel = 75.0
+air_decel = 60.0
+jump_velocity = 8.5
+jump_hold_time = 0.15
 jump_peak_time = 0.08
 fall_gravity_mult = 1.5
 fall_speed_max = 14.0
@@ -23,3 +28,6 @@ wall_accel = 6.0
 wall_slide_max_speed = 2.0
 wall_jump_force_x = 3.0
 wall_jump_grace_time = 0.1
+hit_min_up = 5.5
+ball_gravity = 5.5
+ball_max_speed = 32.0
