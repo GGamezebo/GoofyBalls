@@ -20,8 +20,14 @@ const DT := 1.0 / 60.0
 ## Static per match: physics, arena, rules, team sizes (see MatchSetup.to_sim_config()).
 var cfg: Dictionary = {}
 var state := SimState.new()
+## Soft body ring directions (unit x / y per point, counter-clockwise from +x), empty while
+## `soft_points` is 0. Built from the config, never stored in the state.
+var ring_xs := PackedFloat64Array()
+var ring_ys := PackedFloat64Array()
 
 var _fsm: FSM
+## `soft_points` the ring directions were built for.
+var _ring_wanted := 0
 
 
 static func neutral_input() -> Dictionary:
@@ -58,6 +64,7 @@ func reset(config: Dictionary) -> void:
 		rng = 0x9E3779B9
 	state = SimState.create(rng, scores, zones, nets, players)
 	state.serving_team = _next_random() % teams
+	_sync_soft_body()
 	_build_phases() # enters SERVE
 
 
@@ -89,6 +96,7 @@ func is_match_over() -> bool:
 ## One tick. `inputs[i]` belongs to player i (MatchSetup slot order); missing = neutral.
 func step(inputs: Array) -> void:
 	state.tick += 1
+	_sync_soft_body()
 	for i in state.players.size():
 		var input: Dictionary = inputs[i] if i < inputs.size() and inputs[i] is Dictionary else {}
 		_step_player(state.players[i], input)
@@ -145,6 +153,8 @@ func zone_of(x: float) -> int:
 
 func _step_player(player: SimPlayer, input: Dictionary) -> void:
 	var radius := param("blob_radius")
+	var was_on_floor := _on_floor(player)
+	var was_cling := player.cling
 	var axis := clampf(float(int(input.get("x", 0))) / 100.0, -1.0, 1.0)
 	var jump_held := int(input.get("j", 0)) != 0
 	var jump_pressed := jump_held and not player.jump_held
@@ -168,11 +178,47 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 
 	player.x = player.x + player.vx * DT
 	player.y = player.y + player.vy * DT
+	var landing_speed := 0.0
 	if player.y <= radius:
 		player.y = radius
 		if player.vy < 0.0:
+			landing_speed = -player.vy
 			player.vy = 0.0
 	_update_wall_contact(player, axis, _clamp_to_zone(player))
+	if not player.ring_off.is_empty():
+		_step_soft_body(player, not was_on_floor and _on_floor(player), landing_speed, was_cling)
+
+
+## Soft body: splat on landing and on sticking to a wall, then one spring tick toward the rest shape.
+func _step_soft_body(player: SimPlayer, landed: bool, landing_speed: float, was_cling: int) -> void:
+	if landed:
+		var land := landing_speed * param("soft_land_per_mps")
+		SimSoftBody.kick(self, player, 0.0, -1.0, land, param("soft_land_bulge"))
+		SimSoftBody.kick(self, player, 0.0, 1.0, land * param("soft_land_top_share"), 0.0)
+	if player.cling != 0 and was_cling == 0:
+		SimSoftBody.kick(self, player, float(player.cling), 0.0, param("soft_cling_kick"), param("soft_cling_bulge"))
+	SimSoftBody.step(self, player, _on_floor(player))
+
+
+## Ring directions and every player's ring follow `soft_points` (also when tuned mid-match).
+func _sync_soft_body() -> void:
+	var wanted := int(cfg["physics"].get("soft_points", 0))
+	if wanted <= 0:
+		if not ring_xs.is_empty():
+			ring_xs = PackedFloat64Array()
+			ring_ys = PackedFloat64Array()
+			_ring_wanted = 0
+		for player in state.players:
+			if not player.ring_off.is_empty():
+				SimSoftBody.ensure(player, 0)
+		return
+	if wanted != _ring_wanted or ring_xs.is_empty():
+		var dirs := SimSoftBody.ring_dirs(wanted)
+		ring_xs = dirs[0]
+		ring_ys = dirs[1]
+		_ring_wanted = wanted
+	for player in state.players:
+		SimSoftBody.ensure(player, ring_xs.size())
 
 
 ## Horizontal speed from the stick: floor or air (steering scaled at the top of the jump). A blob

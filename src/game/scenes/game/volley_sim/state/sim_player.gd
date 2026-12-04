@@ -29,6 +29,11 @@ var peak_hold: int = 0
 var wall_phase: int = WallPhase.DECEL
 ## Ticks left of the wall hang.
 var wall_timer: int = 0
+## Soft body (`soft_points` > 0, else empty): radius offset of each ring point (share of the
+## radius, 0 = on the circle) and its speed (radius / s). Point i lies along `VolleySim`'s ring
+## direction i (counter-clockwise from +x, y up).
+var ring_off := PackedFloat64Array()
+var ring_vel := PackedFloat64Array()
 
 
 ## Standing still at height `p_y`; the serve phase lines players up.
@@ -40,12 +45,18 @@ static func create(p_team: int, p_y: float) -> SimPlayer:
 
 
 ## Snapshot form (rollback / hash). Keys and order are part of the determinism hash.
+## The soft ring is only there when it is on, so rigid-blob snapshots (and their hash) stay as
+## they were.
 func to_dict() -> Dictionary:
-	return {
+	var d := {
 		"team": team, "x": x, "y": y, "vx": vx, "vy": vy, "jh": 1 if jump_held else 0, "cling": cling,
 		"wg": wall_grace, "wgs": wall_grace_side, "jb": jump_buffer, "jhd": jump_hold, "pk": peak_hold,
 		"wp": wall_phase, "wt": wall_timer,
 	}
+	if not ring_off.is_empty():
+		d["ro"] = ring_off.duplicate()
+		d["rv"] = ring_vel.duplicate()
+	return d
 
 
 static func from_dict(d: Dictionary) -> SimPlayer:
@@ -64,4 +75,7 @@ static func from_dict(d: Dictionary) -> SimPlayer:
 	player.peak_hold = d["pk"]
 	player.wall_phase = d["wp"]
 	player.wall_timer = d["wt"]
+	if d.has("ro"):
+		player.ring_off = PackedFloat64Array(Array(d["ro"]))
+		player.ring_vel = PackedFloat64Array(Array(d["rv"]))
 	return player

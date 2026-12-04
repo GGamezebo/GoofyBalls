@@ -94,7 +94,9 @@ func capture(tick: int) -> void:
 	var vy := PackedFloat32Array()
 	var vx := PackedFloat32Array()
 	var cling := PackedInt32Array()
+	var bodies: Array[PackedFloat32Array] = []
 	for player in state.players:
+		bodies.append(PackedFloat32Array(Array(player.ring_off)))
 		p.append(Vector2(player.x, player.y))
 		vy.append(player.vy)
 		vx.append(player.vx)
@@ -107,7 +109,7 @@ func capture(tick: int) -> void:
 		ball_v = Vector2.ZERO
 		press = Vector2(ball.stick_dx, -ball.stick_dy).normalized()
 	_ring[tick % RING] = {
-		"tick": tick, "serve": _serve_number(state), "p": p, "vy": vy, "vx": vx, "cl": cling,
+		"tick": tick, "serve": _serve_number(state), "p": p, "vy": vy, "vx": vx, "cl": cling, "ro": bodies,
 		"b": Vector2(ball.x, ball.y), "bv": ball_v, "bp": press, "bf": ball.frozen,
 	}
 	_latest = tick
@@ -145,6 +147,7 @@ func _process(delta: float) -> void:
 	for i in _blobs.size():
 		var pos_m := _lerp_m(prev["p"][i], cur["p"][i], frac) + _smoother.offset(i)
 		var on_floor := pos_m.y <= _sim.param("blob_radius") + 0.01
+		_blobs[i].set_body(cur["ro"][i])
 		_blobs[i].apply(to_px(pos_m), float(cur["vy"][i]), on_floor, floor_y, ball_px, delta, float(cur["vx"][i]), int(cur["cl"][i]))
 	ball_view.apply(ball_px, cur["bv"], bool(cur["bf"]), cur["bp"], floor_y, px_per_m, delta)
 	_smoother.step(delta)
