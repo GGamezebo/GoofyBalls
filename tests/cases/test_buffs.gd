@@ -397,3 +397,30 @@ func test_editor_lists_every_block() -> void:
 			if file.ends_with(".gd"):
 				expect(listed.has(root + folder + "/" + file), "buff editor knows block %s/%s" % [folder, file])
 
+
+## Cost of one tick + snapshot / restore (what a rollback pays per re-simulated tick) with 6 world
+## objects and 4 buffs. Reported in the test log; fails only when far off the 16.6 ms frame.
+## Alone it is ≈ 0.5 ms; inside the whole suite the same loop measures ≈ 2 ms (earlier cases leave
+## the process heavier), hence the loose limit.
+func test_tick_cost_with_chaos() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	(sim.cfg["rules"] as Dictionary)["env_enabled"] = false
+	(sim.cfg["rules"] as Dictionary)["win_score"] = 99
+	sim.buffs.activate(11, 0) # 2 portal rings
+	sim.buffs.activate(12, 1) # leg
+	sim.buffs.start_event(24) # UFO
+	sim.buffs.activate(10, 0) # giant
+	sim.buffs.spawn_hazard(100, -2.0, 2.0, -1, -1).a = 10
+	sim.buffs.spawn_hazard(100, 2.0, 2.0, -1, -1).a = 10
+	var objects := sim.state.hazards.size()
+	var buffs := sim.state.buffs.size()
+	var ticks := 600
+	var start := Time.get_ticks_usec()
+	for t in ticks:
+		sim.step([DeterminismProbe.scripted_input(t, 0), DeterminismProbe.scripted_input(t, 1)])
+		sim.load_state(sim.save_state())
+	var per_tick := float(Time.get_ticks_usec() - start) / float(ticks)
+	print("[buffs] tick + save/load with %d objects, %d buffs: %.0f us" % [objects, buffs, per_tick])
+	expect(objects >= 6 and buffs >= 4, "benchmark set up (%d objects, %d buffs)" % [objects, buffs])
+	expect(per_tick < 5000.0, "tick stays cheap for rollbacks (%.0f us)" % per_tick)
+

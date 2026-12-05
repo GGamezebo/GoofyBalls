@@ -35,6 +35,8 @@ var _over_released: bool = false
 var _buffs: Dictionary = {}
 var _pickups: Dictionary = {}
 var _env_def: int = -1
+## Which players are out (a self-destruct buff lives 0 ticks: the player going out is what shows).
+var _out: Array[bool] = []
 ## Buff lines seen but not confirmed yet, oldest first: {tick, event, data}.
 var _buff_pending: Array[Dictionary] = []
 
@@ -109,6 +111,9 @@ func _snapshot_buffs() -> void:
 		if _is_pickup(hazard):
 			_pickups[hazard.uid] = true
 	_env_def = state.env_def
+	_out.clear()
+	for player in state.players:
+		_out.append(player.out)
 
 
 func _diff_buffs(tick: int) -> void:
@@ -150,6 +155,11 @@ func _diff_buffs(tick: int) -> void:
 			_add_line(tick, EV_PICKUP_SPAWN, {"uid": hazard.uid, "buff": hazard.a,
 				"x": snappedf(hazard.x, 0.01), "y": snappedf(hazard.y, 0.01)})
 	_pickups = pickups
+	for i in mini(_out.size(), state.players.size()):
+		var out := state.players[i].out
+		if out and not _out[i]:
+			_add_line(tick, EV_SELF_DESTRUCT, {"player": i})
+		_out[i] = out
 	if state.env_def != _env_def:
 		if state.env_def >= 0:
 			_add_line(tick, EV_ENV_WARN, {"buff": state.env_def, "ticks": state.env_warn})

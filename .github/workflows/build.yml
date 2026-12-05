@@ -39,7 +39,7 @@ jobs:
           fi
           exit $status
 
-      - name: Online end-to-end (two processes, ENet, 4G emulation, forced rollbacks)
+      - name: Online end-to-end (two processes, ENet, 4G emulation, forced rollbacks, chaos + «Действие» presses)
         run: |
           set +e
           godot --headless --path . --script res://tests/e2e/online_peer.gd -- role=host port=24777 > host.log 2>&1 &
@@ -50,6 +50,7 @@ jobs:
           wait $host_pid
           host_status=$?
           grep -hE "^\[e2e\]" host.log guest.log
+          grep -hcE "INFO match (pickup_spawn|env_|self_destruct|buff_)" host.log || true
           grep -hE "^(SCRIPT ERROR|ERROR):" host.log guest.log | sort | uniq -c | head -10
           echo "host=$host_status guest=$guest_status"
           [ $host_status -eq 0 ] && [ $guest_status -eq 0 ]

@@ -9,25 +9,47 @@ const TOTAL_TICKS := 400
 const REMOTE_DELAY := 5
 
 
+const CATALOG_PATH := "res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres"
+
+## With `chaos` the scripted players also press «Действие» now and then.
+var _chaos := false
+
+
 func _scripted(tick: int, salt: int) -> Dictionary:
 	var a := ((tick + salt) * 1103515245 + 12345) & 0x7fffffff
-	return {"x": ((a >> 8) % 201) - 100, "j": (a >> 4) & 1, "a": 0}
+	var action := 1 if _chaos and (a >> 12) % 47 == 0 else 0
+	return {"x": ((a >> 8) % 201) - 100, "j": (a >> 4) & 1, "a": action}
 
 
 func test_late_remote_input_rolls_back_to_identical_state() -> void:
+	_chaos = false
+	await _check_rollback(null, {})
+
+
+## The same with buffs: pickups and world events come quickly, players press «Действие».
+func test_rollback_with_chaos() -> void:
+	_chaos = true
+	await _check_rollback(load(CATALOG_PATH) as BuffCatalog, {
+		"pickup_interval_min_time": 0.5, "pickup_interval_max_time": 1.0,
+		"env_interval_min_time": 3.0, "env_interval_max_time": 3.0, "env_warning_time": 0.2,
+	})
+
+
+func _check_rollback(catalog: BuffCatalog, rules: Dictionary) -> void:
 	var setup := (load(SETUP_PATH) as MatchSetup).duplicate(true) as MatchSetup
 	setup.match_seed = 31337
 	var config := setup.to_sim_config()
+	(config["rules"] as Dictionary).merge(rules, true)
 
 	var ref := VolleySim.new()
-	ref.reset(config)
+	ref.reset(config, catalog)
 	var ref_states := {0: ref.save_state()}
 	for t in range(1, TOTAL_TICKS + 1):
 		ref.step([_scripted(t, 0), _scripted(t, 7)])
 		ref_states[t] = ref.save_state()
 
 	var live := VolleySim.new()
-	live.reset(config)
+	live.reset(config, catalog)
 	await tree.process_frame
 	var session := RollbackSession.new()
 	session.name = "RollbackSessionTest"
@@ -108,3 +130,7 @@ func test_late_remote_input_rolls_back_to_identical_state() -> void:
 	for child in session.get_children():
 		child.remove_from_group("network_sync")
 	session.queue_free()
+	if catalog != null:
+		expect(not ref.state.hazards.is_empty() or not ref.state.buffs.is_empty() or ref.state.env_last >= 0,
+			"chaos happened in the run (objects %d, buffs %d)" % [ref.state.hazards.size(), ref.state.buffs.size()])
+

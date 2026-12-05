@@ -27,7 +27,10 @@ func run() -> Dictionary:
 	for tick in ticks:
 		var inputs: Array = []
 		for player in count:
-			inputs.append(scripted_input(tick, player))
+			var input := scripted_input(tick, player)
+			if chaos:
+				input["a"] = scripted_action(tick, player)
+			inputs.append(input)
 		sim.step(inputs)
 	var value := sim.state_hash()
 	return {
@@ -37,6 +40,13 @@ func run() -> Dictionary:
 		"tick": sim.state.tick,
 		"scores": sim.state.scores.duplicate(),
 	}
+
+
+## «Действие» now and then (chaos probe only): pickups get used, empty slots blow up.
+static func scripted_action(tick: int, player: int) -> int:
+	@warning_ignore("integer_division")
+	var block := tick / 7
+	return 1 if ((block * 2654435761 + player * 40503) & 0x7FFFFFFF) % 41 == 0 else 0
 
 
 ## Integer LCG: the stick changes every 20 ticks, jumps come in short bursts.
