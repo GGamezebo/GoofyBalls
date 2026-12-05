@@ -19,9 +19,14 @@ signal ev_match_over(winner_team: int)
 ## (an empty slot shows the self-destruct sign; an empty `letter` = nothing to show).
 @warning_ignore("unused_signal")
 signal ev_slot_changed(local_index: int, info: Dictionary)
-## World event banner: `text` ("" hides it), `color`, `warning` (announced, not started yet).
+## World event banner: `text` ("" hides it), `color`, `warning` (announced, not started yet),
+## `share` (0..1 of the running event's time left; 0 while announced).
 @warning_ignore("unused_signal")
 signal ev_env_changed(info: Dictionary)
+## The buff on local player `local_index` that ends soonest: `text` ("" = none), `color`,
+## `share` (0..1 of its time left).
+@warning_ignore("unused_signal")
+signal ev_buff_timer(local_index: int, info: Dictionary)
 ## Short status line ("" hides it).
 @warning_ignore("unused_signal")
 signal ev_status(text: String)

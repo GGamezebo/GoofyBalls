@@ -6,8 +6,9 @@
 [ext_resource type="PackedScene" path="res://src/features/virtual_controls/virtual_controls.tscn" id="4_vc"]
 [ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="6_th"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_slot.tscn" id="7_slot"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_timer.tscn" id="8_timer"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots", "env_label")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots", "env_label", "env_timer", "buff_timers")]
 script = ExtResource("1_hud")
 game_events = ExtResource("2_ev")
 palette = ExtResource("3_pal")
@@ -24,6 +25,8 @@ pause_note = NodePath("Root/PauseOverlay/Center/Panel/Box/Note")
 virtual_controls = NodePath("Root/VirtualControls")
 slots = [NodePath("Root/SlotA"), NodePath("Root/SlotB")]
 env_label = NodePath("Root/EnvBanner")
+env_timer = NodePath("Root/EnvTimer")
+buff_timers = [NodePath("Root/BuffTimerA"), NodePath("Root/BuffTimerB")]
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -82,6 +85,45 @@ theme_override_font_sizes/font_size = 34
 text = "⚠ Луна через 1.5 с"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="EnvTimer" parent="Root" instance=ExtResource("8_timer")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BuffTimerA" parent="Root" instance=ExtResource("8_timer")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -164.0
+offset_right = 284.0
+offset_bottom = -108.0
+grow_vertical = 0
+
+[node name="BuffTimerB" parent="Root" instance=ExtResource("8_timer")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -284.0
+offset_top = -164.0
+offset_right = -24.0
+offset_bottom = -108.0
+grow_horizontal = 0
+grow_vertical = 0
 
 [node name="ScorePanel" type="PanelContainer" parent="Root"]
 layout_mode = 1

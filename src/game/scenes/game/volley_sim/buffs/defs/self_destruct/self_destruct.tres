@@ -6,10 +6,23 @@
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/explode_effect.gd" id="4_explode"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/knock_out_effect.gd" id="5_out"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/blast/blast.tres" id="6_blast"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="7_spawn"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/blast/slime_splash.tres" id="8_splash"]
 
 [sub_resource type="Resource" id="Resource_explode"]
 script = ExtResource("4_explode")
+radius = 4.0
+ball_push = 22.0
+player_push = 9.0
+edge_share = 0.7
+own_zone_only = true
+ball_replace = true
 flash = ExtResource("6_blast")
+
+[sub_resource type="Resource" id="Resource_splash"]
+script = ExtResource("7_spawn")
+hazard = ExtResource("8_splash")
+detached = true
 
 [sub_resource type="Resource" id="Resource_out"]
 script = ExtResource("5_out")
@@ -17,7 +30,7 @@ script = ExtResource("5_out")
 [sub_resource type="Resource" id="Resource_activate"]
 script = ExtResource("2_hook")
 hook = 1
-effects = Array[ExtResource("3_effect")]([SubResource("Resource_explode"), SubResource("Resource_out")])
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_explode"), SubResource("Resource_splash"), SubResource("Resource_out")])
 
 [resource]
 script = ExtResource("1_def")

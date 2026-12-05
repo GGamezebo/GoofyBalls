@@ -24,7 +24,7 @@ enum Kind { TWO_TEAM_POINTS }
 ## At most this many pickups lie on the court at once.
 @export_range(0, 10) var pickups_max: int = 2
 ## Seconds a pickup lies on the court before it goes.
-@export_range(1.0, 60.0, 0.5) var pickup_life_time: float = 12.0
+@export_range(1.0, 60.0, 0.5) var pickup_life_time: float = 15.0
 ## A pickup touched with a full slot replaces the one in it (off = it stays on the court).
 @export var pickup_replace_full_slot: bool = false
 ## World events happen (`EnvDirector`).

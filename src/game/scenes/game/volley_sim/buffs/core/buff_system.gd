@@ -329,11 +329,13 @@ func apply_impulse(body: RefCounted, vx: float, vy: float) -> void:
 ## Blast at (x, y): the ball (unless frozen) and the blobs in play within `radius` get speed away
 ## from the centre: `ball_push` / `player_push` (× the blob's `knockback_mult`) at the centre,
 ## `edge_share` of it at the edge. `by_player` is never pushed; with `counts_as_touch` a ball in
-## the blast counts as its touch.
-func explode(x: float, y: float, radius: float, ball_push: float, player_push: float, edge_share: float, by_player: int, counts_as_touch: bool) -> void:
+## the blast counts as its touch. `zone` >= 0 = only bodies inside that team's zone are hit;
+## `ball_replace` = the ball's old speed is dropped (it flies off along the blast, however fast
+## it was coming).
+func explode(x: float, y: float, radius: float, ball_push: float, player_push: float, edge_share: float, by_player: int, counts_as_touch: bool, zone: int = -1, ball_replace: bool = false) -> void:
 	var state := sim.state
 	for ball in state.balls:
-		if ball.frozen:
+		if ball.frozen or (zone >= 0 and sim.zone_of(ball.x) != zone):
 			continue
 		var blast := _blast(ball.x - x, ball.y - y, radius, edge_share)
 		if blast.is_empty():
@@ -341,13 +343,16 @@ func explode(x: float, y: float, radius: float, ball_push: float, player_push: f
 		ball.stick = 0
 		ball.stick_player = -1
 		var speed: float = ball_push * float(blast[2])
+		if ball_replace:
+			ball.vx = 0.0
+			ball.vy = 0.0
 		apply_impulse(ball, float(blast[0]) * speed, float(blast[1]) * speed)
 		PlayPhase.impact(ball, blast[0], blast[1], speed)
 		if counts_as_touch and by_player >= 0:
 			touch_ball(ball, by_player)
 	for i in state.players.size():
 		var player := state.players[i]
-		if i == by_player or player.out:
+		if i == by_player or player.out or (zone >= 0 and sim.zone_of(player.x) != zone):
 			continue
 		var blast := _blast(player.x - x, player.y - y, radius, edge_share)
 		if blast.is_empty():

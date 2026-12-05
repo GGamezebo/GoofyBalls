@@ -108,6 +108,11 @@ func set_out(out: bool) -> void:
 		modulate.a = alpha
 
 
+## The body's color: the character's own, else the team color.
+func body_color() -> Color:
+	return jelly.body_color if jelly != null and jelly.body_color.a > 0.0 else color
+
+
 ## `p_jelly` = this character's jelly feel (null keeps the scene's `jelly`).
 func setup(p_color: Color, p_radius_px: float, display_name: String, is_local: bool, p_jelly: BlobJellyConfig = null) -> void:
 	if p_jelly != null and p_jelly != jelly:
@@ -119,9 +124,8 @@ func setup(p_color: Color, p_radius_px: float, display_name: String, is_local: b
 		part.self_modulate = Color(color, part.self_modulate.a)
 	for part in tinted_light:
 		part.self_modulate = Color(light_color, part.self_modulate.a)
-	var body_color := jelly.body_color if jelly.body_color.a > 0.0 else color
 	for part in tinted_body:
-		part.self_modulate = Color(body_color, part.self_modulate.a)
+		part.self_modulate = Color(body_color(), part.self_modulate.a)
 	if name_label != null:
 		name_label.text = ("ТЫ" if is_local else display_name)
 		name_label.add_theme_color_override("font_color", light_color)

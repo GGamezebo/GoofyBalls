@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HazardDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hazard_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = 106
+title = "Брызги слизи"
+w = 0.5
+life_time = 0.9

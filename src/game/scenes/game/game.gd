@@ -34,7 +34,9 @@ var _finished: bool = false
 var _gate: MatchEventGate
 ## Last [slot, out] sent to the HUD per local player.
 var _slot_shown: Array = []
-var _env_shown: String = ""
+var _env_shown: Array = []
+## Last [text, share %] of each local player's buff timer.
+var _timer_shown: Array = []
 
 
 func initialize(data: Dictionary) -> void:
@@ -74,8 +76,10 @@ func initialize(data: Dictionary) -> void:
 	game_events.ev_match_started.emit(_match_info(local_slots))
 	_slot_shown.clear()
 	_update_slots()
-	_env_shown = ""
+	_env_shown = []
 	_update_env()
+	_timer_shown.clear()
+	_update_buff_timers()
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
@@ -108,6 +112,7 @@ func _process(_delta: float) -> void:
 	_gate.release(_session.confirmed_tick())
 	_update_slots()
 	_update_env()
+	_update_buff_timers()
 	if _gate.is_over_confirmed() and _sim.state.phase_ticks >= end_linger_ticks:
 		_finish(false, MatchSession.AbortReason.NONE)
 
@@ -131,6 +136,7 @@ func _update_env() -> void:
 	var text := ""
 	var color := Color.WHITE
 	var warning := false
+	var share := 0.0
 	if state.env_def >= 0:
 		var def := buff_catalog.buff(state.env_def)
 		if def != null:
@@ -143,10 +149,46 @@ func _update_env() -> void:
 			var def := buff_catalog.buff(event.def)
 			text = "%s %s · %d с" % [def.letter, def.title, ceili(float(event.left) / float(VolleySim.TICK_RATE))]
 			color = def.color
-	if text == _env_shown:
+			share = _share_left(event)
+	var shown := [text, roundi(share * 100.0)]
+	if shown == _env_shown:
 		return
-	_env_shown = text
-	game_events.ev_env_changed.emit({"text": text, "color": color, "warning": warning})
+	_env_shown = shown
+	game_events.ev_env_changed.emit({"text": text, "color": color, "warning": warning, "share": share})
+
+
+## Each local player's buff that ends soonest (pickup buffs on it or its team), as a time bar.
+func _update_buff_timers() -> void:
+	var local_slots := _inputs.local_slots()
+	_timer_shown.resize(local_slots.size())
+	for k in local_slots.size():
+		var i := local_slots[k]
+		var team := _sim.state.players[i].team
+		var soonest: SimBuff = null
+		for buff in _sim.state.buffs:
+			if buff.left <= 0:
+				continue
+			var mine := (buff.target_kind == SimBuff.Target.PLAYER and buff.target == i) \
+				or (buff.target_kind == SimBuff.Target.TEAM and buff.target == team)
+			var def := buff_catalog.buff(buff.def)
+			if not mine or def == null or def.kind != BuffDef.Kind.PICKUP:
+				continue
+			if soonest == null or buff.left < soonest.left:
+				soonest = buff
+		var info := {"text": ""}
+		if soonest != null:
+			var def := buff_catalog.buff(soonest.def)
+			info = {"text": "%s %s" % [def.letter, def.title], "color": def.color, "share": _share_left(soonest)}
+		var shown := [info["text"], roundi(float(info.get("share", 0.0)) * 100.0)]
+		if _timer_shown[k] == shown:
+			continue
+		_timer_shown[k] = shown
+		game_events.ev_buff_timer.emit(k, info)
+
+
+static func _share_left(buff: SimBuff) -> float:
+	var total := buff.age + buff.left
+	return float(buff.left) / float(total) if total > 0 else 0.0
 
 
 func _slot_info(player: SimPlayer) -> Dictionary:

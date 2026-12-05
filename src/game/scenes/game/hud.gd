@@ -24,6 +24,10 @@ extends CanvasLayer
 @export var slots: Array[HudSlot] = []
 ## World event banner (bottom centre).
 @export var env_label: Label
+## Time bar of the running world event (under the banner).
+@export var env_timer: HudTimer
+## Per local player: time bar of the buff on it that ends soonest.
+@export var buff_timers: Array[HudTimer] = []
 
 var _listener := EventListener.new()
 var _info: Dictionary = {}
@@ -38,6 +42,7 @@ func _ready() -> void:
 	_listener.add(game_events.ev_status, _on_status)
 	_listener.add(game_events.ev_slot_changed, _on_slot_changed)
 	_listener.add(game_events.ev_env_changed, _on_env_changed)
+	_listener.add(game_events.ev_buff_timer, _on_buff_timer)
 	_listener.add(pause_button.pressed, _open_pause)
 	_listener.add(resume_button.pressed, _close_pause)
 	_listener.add(exit_button.pressed, func() -> void: game_events.ev_exit_requested.emit())
@@ -48,6 +53,9 @@ func _ready() -> void:
 	for slot in slots:
 		slot.visible = false
 	env_label.visible = false
+	env_timer.visible = false
+	for timer in buff_timers:
+		timer.visible = false
 
 
 func _exit_tree() -> void:
@@ -132,6 +140,13 @@ func _on_env_changed(info: Dictionary) -> void:
 	env_label.visible = not text.is_empty()
 	env_label.text = text
 	env_label.add_theme_color_override("font_color", info.get("color", Color.WHITE))
+	var running := not text.is_empty() and not bool(info.get("warning", false))
+	env_timer.show_timer({"text": " " if running else "", "color": info.get("color", Color.WHITE), "share": info.get("share", 0.0)})
+
+
+func _on_buff_timer(local_index: int, info: Dictionary) -> void:
+	if local_index < buff_timers.size():
+		buff_timers[local_index].show_timer(info)
 
 
 func _on_status(text: String) -> void:

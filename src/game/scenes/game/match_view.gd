@@ -40,6 +40,8 @@ var origin := Vector2(800, 760)
 var _sim: VolleySim
 var _log: LogChannel
 var _blobs: Array[BlobView] = []
+## uid → the most ticks left seen for a world object whose life its spawner sets (view only).
+var _spawn_left: Dictionary = {}
 var _ring: Array = []
 var _latest: int = -1
 var _smoother := CorrectionSmoother.new()
@@ -238,14 +240,19 @@ func _update_fx() -> void:
 func _capture_hazards(state: SimState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if state.hazards.is_empty():
+		_spawn_left.clear()
 		return out
 	var catalog := _sim.buffs.catalog
 	for hazard in state.hazards:
 		var def := catalog.hazard(hazard.def)
-		var life := _sim.buffs.ticks(def.life_time) if def != null else -1
+		var life := _sim.buffs.ticks(def.life_time) if def != null and def.life_time > 0.0 else -1
+		if life < 0 and hazard.left >= 0:
+			# Set by its spawner (pickups: rules): the longest time left seen is its whole life.
+			life = maxi(int(_spawn_left.get(hazard.uid, 0)), hazard.left)
+			_spawn_left[hazard.uid] = life
 		var item := {
 			"uid": hazard.uid, "def": hazard.def, "m": Vector2(hazard.x, hazard.y), "rm": hazard.w,
-			"left": hazard.left, "life": life,
+			"left": hazard.left, "life": life, "owner": hazard.owner,
 		}
 		var carried := catalog.buff(hazard.a)
 		if carried != null:
@@ -267,6 +274,9 @@ func _update_buff_fx(hazards: Array[Dictionary]) -> void:
 		item["r"] = float(hazard["rm"]) * px_per_m
 		item["left_s"] = float(left) / float(VolleySim.TICK_RATE) if left >= 0 else -1.0
 		item["k"] = 1.0 - float(left) / float(life) if left >= 0 and life > 0 else 0.0
+		var owner := int(hazard["owner"])
+		if owner >= 0 and owner < _blobs.size():
+			item["owner_color"] = _blobs[owner].body_color()
 		_fx_items.append(item)
 	buff_fx.apply(_fx_items)
 

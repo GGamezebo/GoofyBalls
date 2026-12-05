@@ -13,9 +13,9 @@ script = ExtResource("6_linear")
 
 [sub_resource type="Resource" id="Resource_explode"]
 script = ExtResource("4_explode")
-radius = 1.2
-ball_push = 8.0
-player_push = 8.0
+radius = 1.8
+ball_push = 16.0
+player_push = 13.0
 counts_as_touch = false
 flash = ExtResource("7_blast")
 
