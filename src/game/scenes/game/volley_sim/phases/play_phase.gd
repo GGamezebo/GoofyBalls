@@ -5,7 +5,8 @@ extends SimPhase
 ## Ball on the floor or one touch too many → RALLY_LOST (→ POINT).
 ##
 ## Tar ball (Gish feel): heavy, soft bounces that grip walls and nets, and a short stick to the
-## blob on a touch (it rides along, then launches). Hitbox stays a circle; squish is view-only,
+## blob on a touch (it rides along, then launches). The blob hitbox is a circle, or the jelly
+## outline with a soft body (`SimSoftBody`, `soft_points` > 0); ball squish is view-only,
 ## driven by `impact_serial` + `impact_nx/ny` (direction the ball was pushed) + `impact_power`.
 
 
@@ -88,7 +89,17 @@ func _step_stuck(sim: VolleySim, ball: SimBall) -> void:
 	if dist > 0.001:
 		nx = dx / dist
 		ny = dy / dist
+	var surface_speed := 0.0
+	if sim.soft_body:
+		# Launch off the jelly outline where the ball sits now (a dent or a splat tilts the shot);
+		# the wide reach finds the edge even if the jelly sagged away from the riding ball.
+		var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(ball.stick_player), ball.x, ball.y, sim.param("ball_radius") + sim.param("blob_radius"))
+		if not hit.is_empty():
+			nx = hit[0]
+			ny = hit[1]
+			surface_speed = hit[3]
 	_apply_hit(sim, player, ball, nx, ny)
+	_fling(sim, ball, nx, ny, surface_speed)
 	ball.stick_player = -1
 	ball.cooldown = int(sim.cfg["physics"]["touch_cooldown_ticks"])
 	_impact(ball, nx, ny, sqrt(ball.vx * ball.vx + ball.vy * ball.vy))
@@ -176,41 +187,62 @@ func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 	var state := sim.state
 	var physics: Dictionary = sim.cfg["physics"]
 	var reach := sim.param("blob_radius") + sim.param("ball_radius")
+	var soft := sim.soft_body
 	for i in state.players.size():
 		var player := state.players[i]
-		var dx := ball.x - player.x
-		var dy := ball.y - player.y
-		var d2 := dx * dx + dy * dy
-		if d2 >= reach * reach:
-			continue
-		var dist := sqrt(d2)
 		var nx: float
 		var ny: float
-		if dist < 0.001:
-			nx = 0.0
-			ny = 1.0
-			dist = 0.0
+		var surface_speed := 0.0
+		if soft:
+			# Soft body: the ball meets the jelly outline, not a circle.
+			var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(i), ball.x, ball.y, sim.param("ball_radius"))
+			if hit.is_empty():
+				continue
+			nx = hit[0]
+			ny = hit[1]
+			ball.x = ball.x + nx * float(hit[2])
+			ball.y = ball.y + ny * float(hit[2])
+			surface_speed = hit[3]
 		else:
-			nx = dx / dist
-			ny = dy / dist
-		# Blobs are kinematic: always separate the ball.
-		var push := reach - dist
-		ball.x = ball.x + nx * push
-		ball.y = ball.y + ny * push
+			var dx := ball.x - player.x
+			var dy := ball.y - player.y
+			var d2 := dx * dx + dy * dy
+			if d2 >= reach * reach:
+				continue
+			var dist := sqrt(d2)
+			if dist < 0.001:
+				nx = 0.0
+				ny = 1.0
+				dist = 0.0
+			else:
+				nx = dx / dist
+				ny = dy / dist
+			# Blobs are kinematic: always separate the ball.
+			var push := reach - dist
+			ball.x = ball.x + nx * push
+			ball.y = ball.y + ny * push
 
 		if ball.last_toucher == i and ball.cooldown > 0:
 			continue
 		var stick_ticks := int(physics["ball_stick_ticks"])
+		var rel_vn := (ball.vx - player.vx) * nx + (ball.vy - player.vy) * ny
+		if soft:
+			# The ball dents the jelly where it hits; the far side bulges.
+			SimSoftBody.kick(sim, player, nx, ny, maxf(-rel_vn, 0.0) * sim.param("soft_hit_dent"), sim.param("soft_hit_bulge"))
 		if stick_ticks > 0:
 			# Tar: glue to the blob now, launch in `_step_stuck` once the stick runs out.
-			var rel_vn := (ball.vx - player.vx) * nx + (ball.vy - player.vy) * ny
 			_impact(ball, nx, ny, -rel_vn)
 			ball.stick = stick_ticks
 			ball.stick_player = i
-			ball.stick_dx = nx * reach
-			ball.stick_dy = ny * reach
+			if soft:
+				ball.stick_dx = ball.x - player.x
+				ball.stick_dy = ball.y - player.y
+			else:
+				ball.stick_dx = nx * reach
+				ball.stick_dy = ny * reach
 		else:
 			_apply_hit(sim, player, ball, nx, ny)
+			_fling(sim, ball, nx, ny, surface_speed)
 			ball.cooldown = int(physics["touch_cooldown_ticks"])
 		ball.last_toucher = i
 		state.touch_serial += 1
@@ -239,6 +271,15 @@ func _apply_hit(sim: VolleySim, player: SimPlayer, ball: SimBall, nx: float, ny:
 		nvy = maxf(nvy, sim.param("hit_floor_vy"))
 	ball.vx = nvx
 	ball.vy = nvy
+
+
+## Soft body: an outline springing outward at the touch (m/s) flings the ball along the normal.
+func _fling(sim: VolleySim, ball: SimBall, nx: float, ny: float, surface_speed: float) -> void:
+	if surface_speed <= 0.0:
+		return
+	var extra := surface_speed * sim.param("soft_surface_carry")
+	ball.vx = ball.vx + nx * extra
+	ball.vy = ball.vy + ny * extra
 
 
 ## Returns true when this touch is one too many for the team (rally lost).

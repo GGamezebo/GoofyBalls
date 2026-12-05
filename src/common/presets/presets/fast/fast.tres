@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GamePreset" format=3 uid="uid://crn2vmood4ib2"]
+
+[ext_resource type="Script" uid="uid://qo1x1b7lw1ow" path="res://src/common/presets/game_preset.gd" id="1_gp"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/fast/physics_fast.tres" id="2_ph"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/fast/arena_fast.tres" id="3_ar"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/fast/rules_fast.tres" id="4_ru"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/fast/jelly_fast.tres" id="5_je"]
+
+[resource]
+script = ExtResource("1_gp")
+title = "Быстрый"
+physics = ExtResource("2_ph")
+arena = ExtResource("3_ar")
+rules = ExtResource("4_ru")
+jelly = ExtResource("5_je")

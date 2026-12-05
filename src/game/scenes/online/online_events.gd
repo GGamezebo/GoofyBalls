@@ -15,9 +15,6 @@ signal ev_join_room(code: String)
 signal ev_leave_room
 @warning_ignore("unused_signal")
 signal ev_rematch_request
-## "host:port" typed by the player; saved to user://online.cfg.
-@warning_ignore("unused_signal")
-signal ev_set_server(address: String)
 
 # --- answers (online → UI) ---
 @warning_ignore("unused_signal")
@@ -27,9 +24,6 @@ signal ev_room_created(code: String)
 signal ev_room_status(status: RoomFlow.RoomStatus)
 @warning_ignore("unused_signal")
 signal ev_room_error(error: RoomFlow.RoomError)
-## The address from `ev_set_server` was rejected; the previous server stays.
-@warning_ignore("unused_signal")
-signal ev_server_address_invalid(address: String)
 ## Results screen: rematch progress.
 @warning_ignore("unused_signal")
 signal ev_rematch_status(status: RoomFlow.RematchStatus)

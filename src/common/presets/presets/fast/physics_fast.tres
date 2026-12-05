@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PhysicsPreset" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+soft_body = false
+blob_radius = 0.55
+move_speed = 9.5
+ground_accel = 170.0
+ground_decel = 160.0
+ground_friction = 80.0
+friction_always = true
+air_max_speed = 9.5
+air_accel = 100.0
+air_decel = 90.0
+air_friction = 30.0
+jump_velocity = 11.0
+jump_hold_time = 0.1
+jump_peak_time = 0.04
+gravity = 32.0
+fall_gravity_mult = 1.6
+fall_speed_max = 20.0
+jump_hang_speed_threshold = 1.0
+jump_hang_gravity_mult = 0.6
+jump_hang_accel_mult = 1.2
+jump_buffer_time = 0.07
+wall_stick_axis = -0.3
+wall_decel = 45.0
+wall_hang_time = 0.12
+wall_accel = 10.0
+wall_slide_max_speed = 3.0
+wall_jump_force_base_x = 7.0
+wall_jump_force_base_y = 12.0
+wall_jump_force_x = 4.0
+wall_jump_grace_time = 0.1
+hit_speed = 10.5
+hit_min_up = 6.5
+touch_cooldown_ticks = 10
+ball_gravity = 10.0
+ball_max_speed = 42.0

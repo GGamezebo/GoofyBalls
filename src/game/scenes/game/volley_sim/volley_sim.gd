@@ -20,8 +20,17 @@ const DT := 1.0 / 60.0
 ## Static per match: physics, arena, rules, team sizes (see MatchSetup.to_sim_config()).
 var cfg: Dictionary = {}
 var state := SimState.new()
+## Jelly physics on (`soft_body` with `soft_points` > 0): players step through
+## `_step_soft_player` and the ball meets their outline. Off = none of the soft code runs.
+var soft_body := false
+## Soft body ring directions (unit x / y per point, counter-clockwise from +x), empty while it is
+## off. Built from the config, never stored in the state.
+var ring_xs := PackedFloat64Array()
+var ring_ys := PackedFloat64Array()
 
 var _fsm: FSM
+## Ring points the soft body was set up for (0 = off, -1 = not set up yet).
+var _ring_wanted := -1
 
 
 static func neutral_input() -> Dictionary:
@@ -58,6 +67,8 @@ func reset(config: Dictionary) -> void:
 		rng = 0x9E3779B9
 	state = SimState.create(rng, scores, zones, nets, players)
 	state.serving_team = _next_random() % teams
+	_ring_wanted = -1
+	_sync_soft_body()
 	_build_phases() # enters SERVE
 
 
@@ -68,6 +79,9 @@ func save_state() -> Dictionary:
 
 func load_state(saved: Dictionary) -> void:
 	state = SimState.from_dict(saved)
+	if soft_body: # a snapshot from before jelly was switched on has no rings yet
+		for player in state.players:
+			SimSoftBody.ensure(player, ring_xs.size())
 
 
 func state_hash() -> int:
@@ -89,9 +103,13 @@ func is_match_over() -> bool:
 ## One tick. `inputs[i]` belongs to player i (MatchSetup slot order); missing = neutral.
 func step(inputs: Array) -> void:
 	state.tick += 1
+	_sync_soft_body()
 	for i in state.players.size():
 		var input: Dictionary = inputs[i] if i < inputs.size() and inputs[i] is Dictionary else {}
-		_step_player(state.players[i], input)
+		if soft_body:
+			_step_soft_player(state.players[i], input)
+		else:
+			_step_player(state.players[i], input)
 
 	# The state may come from `load_state` (rollback) or be edited directly: follow it.
 	if _fsm.get_current_state_id() != state.phase:
@@ -105,8 +123,17 @@ func param(name: String, _target: RefCounted = null) -> float:
 	return float(cfg["physics"][name])
 
 
+## A time knob in seconds as whole ticks (the same on every device).
+func _ticks(name: String) -> int:
+	return roundi(param(name) * TICK_RATE)
+
+
 func is_on_floor(player_index: int) -> bool:
-	return state.players[player_index].y <= param("blob_radius") + 0.001
+	return _on_floor(state.players[player_index])
+
+
+func _on_floor(player: SimPlayer) -> bool:
+	return player.y <= param("blob_radius") + 0.001
 
 
 ## Horizontal limits [lo, hi] for a player center inside its team zone (walls and nets).
@@ -130,43 +157,32 @@ func zone_of(x: float) -> int:
 
 # --- players ----------------------------------------------------------------------------
 # Tar blobs (Gish feel): a little inertia on the floor, short hop when the jump is released
-# early, and they stick to the outer arena walls (slow slide + wall jump). Nets never stick.
+# early, a float at the top while it is held, and they stick to the outer arena walls (slow
+# slide + wall jump, still allowed a little after letting go). Nets never stick. A jump pressed
+# a little before touching the floor or a wall is kept (`jump_buffer_time`).
 
 func _step_player(player: SimPlayer, input: Dictionary) -> void:
-	var physics: Dictionary = cfg["physics"]
 	var radius := param("blob_radius")
-	var move_speed := param("move_speed")
 	var axis := clampf(float(int(input.get("x", 0))) / 100.0, -1.0, 1.0)
 	var jump_held := int(input.get("j", 0)) != 0
 	var jump_pressed := jump_held and not player.jump_held
 	player.jump_held = jump_held
-	var on_floor := player.y <= radius + 0.001
-	var target_vx := axis * move_speed
-	var vx := player.vx
-	if bool(physics["snap_move"]) and on_floor:
-		player.vx = target_vx
-	elif on_floor:
-		# Speeding up along the stick uses `ground_accel`; stopping and turning bite harder.
-		var speeding_up := absf(target_vx) > 0.01 and target_vx * vx >= 0.0
-		var accel := param("ground_accel") if speeding_up else param("ground_friction")
-		player.vx = move_toward(vx, target_vx, accel * DT)
-	else:
-		player.vx = move_toward(vx, target_vx, move_speed * param("air_control") * param("air_accel_scale") * DT)
+	var jump_request := jump_pressed or player.jump_buffer > 0
+	var on_floor := _on_floor(player)
+	_step_run(player, axis, on_floor, jump_held)
 
-	var cling := player.cling
-	if cling != 0 and jump_pressed and not on_floor:
-		# Wall jump: peel off the wall, away from it.
-		player.vy = param("wall_jump_velocity")
-		player.vx = -float(cling) * param("wall_jump_push")
-		cling = 0
-	elif jump_held and on_floor:
+	var jumped := _try_wall_jump(player, axis, on_floor, jump_request)
+	if not jumped and on_floor and (jump_held or jump_request):
 		player.vy = param("jump_velocity")
+		player.jump_hold = _ticks("jump_hold_time")
+		player.peak_hold = 0
 		on_floor = false
-	if not on_floor:
-		var gravity := param("gravity")
-		if not jump_held and player.vy > 0.0:
-			gravity *= param("jump_cut_gravity")
-		player.vy = player.vy - gravity * DT
+		jumped = true
+	_update_jump_buffer(player, jump_pressed, jumped)
+	if player.cling != 0:
+		_step_wall_vertical(player, jump_held)
+	elif not on_floor:
+		_step_air_vertical(player, jump_held)
 
 	player.x = player.x + player.vx * DT
 	player.y = player.y + player.vy * DT
@@ -174,29 +190,212 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 		player.y = radius
 		if player.vy < 0.0:
 			player.vy = 0.0
+	_update_wall_contact(player, axis, _clamp_to_zone(player))
 
+
+## Jelly physics: the usual blob step, then a splat on landing (from the fall speed it had) and
+## on sticking to a wall, and one spring tick of the ring toward its rest shape.
+func _step_soft_player(player: SimPlayer, input: Dictionary) -> void:
+	var was_on_floor := _on_floor(player)
+	var was_cling := player.cling
+	var fall_speed := maxf(-player.vy, 0.0)
+	_step_player(player, input)
+	var on_floor := _on_floor(player)
+	if on_floor and not was_on_floor:
+		var land := fall_speed * param("soft_land_per_mps")
+		SimSoftBody.kick(self, player, 0.0, -1.0, land, param("soft_land_bulge"))
+		SimSoftBody.kick(self, player, 0.0, 1.0, land * param("soft_land_top_share"), 0.0)
+	if player.cling != 0 and was_cling == 0:
+		SimSoftBody.kick(self, player, float(player.cling), 0.0, param("soft_cling_kick"), param("soft_cling_bulge"))
+	SimSoftBody.step(self, player, on_floor)
+
+
+## Soft body on / off and its ring size follow `soft_body` / `soft_points` (also when tuned
+## mid-match); a no-op while they stay the same.
+func _sync_soft_body() -> void:
+	var physics: Dictionary = cfg["physics"]
+	var wanted := int(physics.get("soft_points", 0)) if bool(physics.get("soft_body", false)) else 0
+	if wanted == _ring_wanted:
+		return
+	_ring_wanted = wanted
+	var dirs := SimSoftBody.ring_dirs(wanted)
+	ring_xs = dirs[0]
+	ring_ys = dirs[1]
+	soft_body = not ring_xs.is_empty()
+	for player in state.players:
+		SimSoftBody.ensure(player, ring_xs.size())
+
+
+## Horizontal speed from the stick: floor or air (steering scaled at the top of the jump). A blob
+## stuck to a wall, with the stick still inside `wall_stick_axis`, never drifts off it.
+func _step_run(player: SimPlayer, axis: float, on_floor: bool, jump_held: bool) -> void:
+	if bool(cfg["physics"]["snap_move"]) and on_floor:
+		player.vx = axis * param("move_speed")
+	elif on_floor:
+		player.vx = _run_step(player.vx, axis * param("move_speed"),
+			param("ground_accel"), param("ground_decel"), param("ground_friction"))
+	else:
+		var at_top := (player.peak_hold > 0 and jump_held) or _in_jump_hang(player.vy)
+		var steer := param("jump_hang_accel_mult") if at_top else 1.0
+		player.vx = _run_step(player.vx, axis * param("air_max_speed"),
+			param("air_accel") * steer, param("air_decel") * steer, param("air_friction") * steer)
+		var side := float(player.cling)
+		if side != 0.0 and axis * side > param("wall_stick_axis") and player.vx * side < 0.0:
+			player.vx = 0.0
+
+
+## Wall jump off the wall the blob sticks to, or let go of within `wall_jump_grace_time`
+## (the grace runs down here). Away from the wall at `wall_jump_force_base_x`, plus the stick times
+## `wall_jump_force_x` (pushing away = further); up at `wall_jump_force_base_y`. Returns true when it
+## jumped; the blob is off the wall then.
+func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request: bool) -> bool:
+	var wall_side := player.cling
+	if wall_side == 0 and player.wall_grace > 0:
+		wall_side = player.wall_grace_side
+		player.wall_grace -= 1
+	if wall_side == 0 or on_floor or not jump_request:
+		return false
+	player.vy = param("wall_jump_force_base_y")
+	player.vx = -float(wall_side) * param("wall_jump_force_base_x") + axis * param("wall_jump_force_x")
+	player.cling = 0
+	player.wall_grace = 0
+	player.jump_hold = 0
+	player.peak_hold = 0
+	return true
+
+
+## Vertical speed while stuck to a wall: brakes to a stop (`wall_decel`), hangs
+## (`wall_hang_time`), then slides down speeding up (`wall_accel`, 0 = blob gravity) to
+## `wall_slide_max_speed`. With `wall_decel` 0 it slides from the first touch, and a blob still
+## rising there slows down by plain gravity.
+func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
+	if player.jump_hold > 0: # the held rise of a floor jump goes on along the wall; brake after it
+		if jump_held:
+			player.jump_hold -= 1
+			player.vy = param("jump_velocity")
+			return
+		player.jump_hold = 0
+	if player.wall_phase == SimPlayer.WallPhase.DECEL and param("wall_decel") <= 0.0:
+		player.wall_phase = SimPlayer.WallPhase.SLIDE # turned off mid-touch (live tuning, buffs)
+	if player.wall_phase == SimPlayer.WallPhase.DECEL:
+		player.vy = move_toward(player.vy, 0.0, param("wall_decel") * DT)
+		if player.vy == 0.0:
+			player.wall_timer = _ticks("wall_hang_time") - 1 # this tick is the first one stopped
+			player.wall_phase = SimPlayer.WallPhase.HANG if player.wall_timer > 0 else SimPlayer.WallPhase.SLIDE
+		return
+	if player.wall_phase == SimPlayer.WallPhase.HANG:
+		player.vy = 0.0
+		player.wall_timer -= 1
+		if player.wall_timer <= 0:
+			player.wall_phase = SimPlayer.WallPhase.SLIDE
+		return
+	var accel := param("wall_accel")
+	if accel > 0.0 and player.vy <= 0.0:
+		player.vy = maxf(player.vy - accel * DT, -param("wall_slide_max_speed"))
+	else:
+		_step_air_vertical(player, jump_held)
+
+
+## Vertical speed in the air: the held rise at `jump_velocity` (`jump_hold_time`), the apex stop
+## (`jump_peak_time`), else gravity. Reaching the top with the jump held starts the apex stop;
+## letting go of the jump ends either at once.
+func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
+	if player.jump_hold > 0:
+		if jump_held:
+			player.jump_hold -= 1
+			player.vy = param("jump_velocity")
+			return
+		player.jump_hold = 0
+	if player.peak_hold > 0:
+		if jump_held:
+			player.peak_hold -= 1
+			player.vy = 0.0
+			return
+		player.peak_hold = 0
+	var rising := player.vy > 0.0
+	player.vy = maxf(player.vy - _blob_gravity(player.vy) * DT, -param("fall_speed_max"))
+	var peak := _ticks("jump_peak_time")
+	if rising and player.vy <= 0.0 and jump_held and peak > 0:
+		player.vy = 0.0
+		player.peak_hold = peak - 1 # this tick is the first one at the top
+
+
+## A press that did not jump is kept `jump_buffer_time`; a jump uses it up.
+func _update_jump_buffer(player: SimPlayer, jump_pressed: bool, jumped: bool) -> void:
+	if jumped:
+		player.jump_buffer = 0
+	elif jump_pressed:
+		player.jump_buffer = _ticks("jump_buffer_time")
+	elif player.jump_buffer > 0:
+		player.jump_buffer -= 1
+
+
+## Keeps the blob inside its team zone; returns the side it is pressed against (-1 / 1, 0 = none).
+func _clamp_to_zone(player: SimPlayer) -> int:
 	var limits := player_limits(player.team)
-	var x := player.x
-	var wall := 0
-	if x <= float(limits[0]):
+	if player.x <= float(limits[0]):
 		player.x = float(limits[0])
-		wall = -1
 		if player.vx < 0.0:
 			player.vx = 0.0
-	elif x >= float(limits[1]):
+		return -1
+	if player.x >= float(limits[1]):
 		player.x = float(limits[1])
-		wall = 1
 		if player.vx > 0.0:
 			player.vx = 0.0
+		return 1
+	return 0
 
-	# Stick while airborne and pushing into an outer wall: slide down slowly.
+
+## Stick while airborne at an outer wall (the stick decides, `wall_stick_axis`). A new touch
+## starts the wall phases over (no brake and hang with `wall_decel` 0); sliding never goes past
+## `wall_slide_max_speed`. The wall-jump grace starts over while stuck and ends on the floor.
+func _update_wall_contact(player: SimPlayer, axis: float, wall: int) -> void:
+	var radius := param("blob_radius")
 	var half_width := float(cfg["arena"]["half_width"])
 	var outer := absf(player.x + float(wall) * radius) >= half_width - 0.001
-	cling = 0
-	if wall != 0 and outer and axis * float(wall) > 0.3 and player.y > radius + 0.001:
+	var cling := 0
+	if wall != 0 and outer and axis * float(wall) > param("wall_stick_axis") and not _on_floor(player):
 		cling = wall
-		player.vy = maxf(player.vy, -param("wall_slide_speed"))
+		if player.cling == 0:
+			player.wall_phase = SimPlayer.WallPhase.DECEL if param("wall_decel") > 0.0 else SimPlayer.WallPhase.SLIDE
+			player.peak_hold = 0
+		if player.wall_phase == SimPlayer.WallPhase.SLIDE:
+			player.vy = maxf(player.vy, -param("wall_slide_max_speed"))
 	player.cling = cling
+	if cling != 0:
+		player.wall_grace = _ticks("wall_jump_grace_time")
+		player.wall_grace_side = cling
+	elif _on_floor(player):
+		player.wall_grace = 0 # landed: no wall jump off the floor
+
+
+## Horizontal speed one tick closer to `target` (m/s): speeding up along the stick uses `accel`,
+## pushing against the motion `decel`, a released stick `friction` (all m/s²). With
+## `friction_always` the friction also brakes first while the stick is held.
+func _run_step(vx: float, target: float, accel: float, decel: float, friction: float) -> float:
+	if absf(target) <= 0.01:
+		return move_toward(vx, 0.0, friction * DT)
+	if bool(cfg["physics"]["friction_always"]):
+		vx = move_toward(vx, 0.0, friction * DT)
+	var rate := decel if target * vx < 0.0 else accel
+	return move_toward(vx, target, rate * DT)
+
+
+## Airborne near the top of the arc (`jump_hang_speed_threshold` both ways), held or not, as in the
+## designer's code.
+func _in_jump_hang(vy: float) -> bool:
+	return absf(vy) < param("jump_hang_speed_threshold")
+
+
+## Blob gravity this tick: soft hang near the top, `fall_gravity_mult` while falling. Jump height
+## comes from how long the jump is held (`jump_hold_time`), as in the designer's code.
+func _blob_gravity(vy: float) -> float:
+	var gravity := param("gravity")
+	if _in_jump_hang(vy):
+		return gravity * param("jump_hang_gravity_mult")
+	if vy < 0.0:
+		return gravity * param("fall_gravity_mult")
+	return gravity
 
 
 # --- phases ----------------------------------------------------------------------------

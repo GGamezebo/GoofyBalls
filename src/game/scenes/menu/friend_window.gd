@@ -2,14 +2,14 @@ class_name FriendWindow
 extends Control
 
 ## "Играть с другом" window (concept/ui-home, friend modal): create a room and show its code,
-## or join with a friend's 4-letter code; server address row. Talks to App/Online only through
-## OnlineEvents. Opened / closed by the menu WindowStackManager; the menu calls
+## or join with a friend's 4-letter code. Talks to App/Online only through OnlineEvents. The
+## server address is never shown to players (debug panel «Сервер» tab only). Opened / closed
+## by the menu WindowStackManager; the menu calls
 ## `initialize()` / `deinit()`.
 
 const CODE_LENGTH := 4
 
 @export var online_events: OnlineEvents
-@export var online_config: OnlineConfig
 @export var create_button: Button
 @export var code_box: Control
 @export var code_label: Label
@@ -17,8 +17,6 @@ const CODE_LENGTH := 4
 @export var code_edit: LineEdit
 @export var join_button: Button
 @export var status_label: Label
-@export var server_edit: LineEdit
-@export var server_button: Button
 
 var _listener := EventListener.new()
 var _busy: bool = false
@@ -32,12 +30,9 @@ func initialize() -> void:
 	_listener.add(code_edit.text_submitted, func(_text: String) -> void: _submit_join())
 	_listener.add(code_edit.text_changed, _on_code_changed)
 	_listener.add(copy_button.pressed, func() -> void: DisplayServer.clipboard_set(code_label.text))
-	_listener.add(server_button.pressed, _on_server_submitted)
 	_listener.add(online_events.ev_room_created, _on_room_created)
 	_listener.add(online_events.ev_room_status, func(status: RoomFlow.RoomStatus) -> void: _set_status(_status_text(status), false))
 	_listener.add(online_events.ev_room_error, _on_room_error)
-	_listener.add(online_events.ev_server_address_invalid, _on_server_address_invalid)
-	server_edit.text = online_config.address()
 
 
 func deinit() -> void:
@@ -89,16 +84,6 @@ func _on_room_error(error: RoomFlow.RoomError) -> void:
 	_set_status(_error_text(error), true)
 
 
-func _on_server_address_invalid(_address: String) -> void:
-	_set_status("Адрес вида 192.168.1.10:7350", true)
-
-
-func _on_server_submitted() -> void:
-	online_events.ev_set_server.emit(server_edit.text.strip_edges())
-	server_edit.text = online_config.address()
-	_set_status("Сервер: %s" % online_config.address(), false)
-
-
 func _on_code_changed(text: String) -> void:
 	var clean := text.to_upper().strip_edges()
 	if clean != text:
@@ -130,7 +115,7 @@ func _status_text(status: RoomFlow.RoomStatus) -> String:
 func _error_text(error: RoomFlow.RoomError) -> String:
 	match error:
 		RoomFlow.RoomError.NO_SERVER:
-			return _no_server_text()
+			return "Нет связи с сервером. Проверь интернет и попробуй ещё раз"
 		RoomFlow.RoomError.CREATE_FAILED:
 			return "Не удалось создать комнату"
 		RoomFlow.RoomError.ROOM_NOT_FOUND:
@@ -145,14 +130,6 @@ func _error_text(error: RoomFlow.RoomError) -> String:
 			return "Комната занята: в ней уже двое"
 	return "Не удалось войти в комнату"
 
-
-## 127.0.0.1 only works when the server runs on this same device (PC); on a phone it points
-## at the phone itself, so say what to type instead.
-func _no_server_text() -> String:
-	var text := "Нет связи с сервером %s" % online_config.address()
-	if online_config.host == "127.0.0.1" or online_config.host == "localhost":
-		text += ".\n127.0.0.1 — это само устройство. Впиши в «Сервер» IP компьютера с сервером, например 192.168.1.10:7350"
-	return text
 
 
 func _set_busy(busy: bool) -> void:

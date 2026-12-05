@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_s")
+half_width = 6.5

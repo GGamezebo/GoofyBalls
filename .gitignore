@@ -40,3 +40,4 @@ Thumbs.db
 /online_local.tres
 # Editor hot-reload copies of GDExtension libraries
 addons/*/lib/~*
+.claude/launch.json

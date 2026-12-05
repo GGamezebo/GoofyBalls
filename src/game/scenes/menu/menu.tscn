@@ -4,7 +4,6 @@
 [ext_resource type="Resource" path="res://src/game/scenes/app_root/root_events.tres" id="2_root_ev"]
 [ext_resource type="Resource" path="res://src/game/scenes/online/online_events.tres" id="3_online_ev"]
 [ext_resource type="Resource" path="res://src/common/platform/platform_caps.tres" id="4_caps"]
-[ext_resource type="Resource" path="res://src/features/nakama_room/online_config.tres" id="5_cfg"]
 [ext_resource type="Resource" uid="uid://bi16sukxauin2" path="res://src/common/setups/vs_ai.tres" id="6_ai"]
 [ext_resource type="Resource" uid="uid://dax5wiveoxyef" path="res://src/common/setups/local_2p.tres" id="7_2p"]
 [ext_resource type="Resource" path="res://src/common/log/log_settings.tres" id="8_log"]
@@ -158,7 +157,7 @@ F3 — сетевой оверлей"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FriendWindow" type="Control" parent="Windows" unique_id=619543014 node_paths=PackedStringArray("create_button", "code_box", "code_label", "copy_button", "code_edit", "join_button", "status_label", "server_edit", "server_button")]
+[node name="FriendWindow" type="Control" parent="Windows" unique_id=619543014 node_paths=PackedStringArray("create_button", "code_box", "code_label", "copy_button", "code_edit", "join_button", "status_label")]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -168,7 +167,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("13_fw")
 online_events = ExtResource("3_online_ev")
-online_config = ExtResource("5_cfg")
 create_button = NodePath("Center/Panel/Box/Cards/Create/Box/CreateButton")
 code_box = NodePath("Center/Panel/Box/Cards/Create/Box/CodeBox")
 code_label = NodePath("Center/Panel/Box/Cards/Create/Box/CodeBox/Code")
@@ -176,8 +174,6 @@ copy_button = NodePath("Center/Panel/Box/Cards/Create/Box/CodeBox/Copy")
 code_edit = NodePath("Center/Panel/Box/Cards/Join/Box/CodeEdit")
 join_button = NodePath("Center/Panel/Box/Cards/Join/Box/JoinButton")
 status_label = NodePath("Center/Panel/Box/Status")
-server_edit = NodePath("Center/Panel/Box/Server/Address")
-server_button = NodePath("Center/Panel/Box/Server/Save")
 
 [node name="Dim" type="ColorRect" parent="Windows/FriendWindow" unique_id=675636568]
 layout_mode = 1
@@ -322,29 +318,6 @@ theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 autowrap_mode = 3
-
-[node name="Server" type="HBoxContainer" parent="Windows/FriendWindow/Center/Panel/Box" unique_id=971240190]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Caption" type="Label" parent="Windows/FriendWindow/Center/Panel/Box/Server" unique_id=1481826383]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "Сервер:"
-
-[node name="Address" type="LineEdit" parent="Windows/FriendWindow/Center/Panel/Box/Server" unique_id=1331574171]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-placeholder_text = "192.168.1.10:7350"
-
-[node name="Save" type="Button" parent="Windows/FriendWindow/Center/Panel/Box/Server" unique_id=2066126578]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 26
-text = "Сохранить"
 
 [node name="StackManager" type="Node" parent="." unique_id=864102258 node_paths=PackedStringArray("default_window")]
 script = ExtResource("14_wsm")

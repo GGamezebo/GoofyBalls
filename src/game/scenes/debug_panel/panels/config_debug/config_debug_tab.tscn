@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/config_debug/config_debug_tab.gd" id="1_tab"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/config_debug/config_editor.tscn" id="2_ed"]
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/config_debug/debug_config_def.gd" id="3_def"]
-[ext_resource type="Resource" uid="uid://bws6072ermmkq" path="res://src/common/presets/physics_classic.tres" id="4_ph"]
-[ext_resource type="Resource" path="res://src/common/presets/arena_s.tres" id="5_ar"]
-[ext_resource type="Resource" path="res://src/common/presets/rules_points_7.tres" id="6_ru"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/physics_goo.tres" id="4_ph"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/arena_goo.tres" id="5_ar"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/rules_goo.tres" id="6_ru"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/game_presets.tres" id="9_presets"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob.tres" id="7_blob"]
 [ext_resource type="Resource" path="res://src/entities/ball/ball_squish.tres" id="8_ball"]
 
@@ -34,6 +35,7 @@ save_note = "На этом конфиге стоит тест детермини
 script = ExtResource("3_def")
 title = "Блоб: обычный"
 config = ExtResource("7_blob")
+preset_field = "jelly"
 save_note = "Это желейность персонажа «blob» (character_id): у других персонажей свои файлы в src/entities/blob/jelly/."
 
 [sub_resource type="Resource" id="Resource_ball_squish"]
@@ -41,18 +43,62 @@ script = ExtResource("3_def")
 title = "Мяч"
 config = ExtResource("8_ball")
 
-[node name="ConfigDebugTab" type="VBoxContainer" node_paths=PackedStringArray("config_tabs")]
+[node name="ConfigDebugTab" type="VBoxContainer" node_paths=PackedStringArray("preset_picker", "name_edit", "save_button", "delete_button", "preset_status", "config_tabs")]
 theme_override_constants/separation = 8
 script = ExtResource("1_tab")
 configs = Array[ExtResource("3_def")]([SubResource("Resource_physics"), SubResource("Resource_arena"), SubResource("Resource_rules"), SubResource("Resource_blob_jelly"), SubResource("Resource_ball_squish")])
+preset_list = ExtResource("9_presets")
+preset_picker = NodePath("PresetRow/Picker")
+name_edit = NodePath("PresetFileRow/Name")
+save_button = NodePath("PresetFileRow/Save")
+delete_button = NodePath("PresetFileRow/Delete")
+preset_status = NodePath("PresetStatus")
 config_tabs = NodePath("Configs")
 editor_template = ExtResource("2_ed")
 
-[node name="Hint" type="Label" parent="."]
+[node name="PresetRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="PresetRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Пресет игры:"
+
+[node name="Picker" type="OptionButton" parent="PresetRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+tooltip_text = "Весь пресет (физика, арена, правила) сразу идёт в текущий офлайн-бой и следующие. Сама игра всегда на классическом."
+
+[node name="PresetFileRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="LineEdit" parent="PresetFileRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+placeholder_text = "preset name"
+tooltip_text = "Имя пресета = имя его папки и файлов: латиница, цифры, «_». Новое имя — «Клонировать» выбранный пресет, имя существующего — «Сохранить» его. Название в списке (title) задаётся в самом пресете: {name}/{name}.tres."
+
+[node name="Save" type="Button" parent="PresetFileRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Клонировать"
+tooltip_text = "Новое имя: выбранный пресет с текущими значениями во вкладках сохраняется как новый (папка и строка в game_presets.tres). Имя существующего: значения вкладок записываются во все его .tres."
+
+[node name="Delete" type="Button" parent="PresetFileRow"]
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 18
+text = "Удалить"
+tooltip_text = "Удаляет пресет с этим именем отовсюду: из game_presets.tres и его папку с файлами. Пресет по умолчанию (classic) удалить нельзя."
+
+[node name="PresetStatus" type="Label" parent="."]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-theme_override_font_sizes/font_size = 18
-text = "Конфиги игры — значения по умолчанию из .tres. «Включено» — попробовать в игре, «Сохранить» — сделать новым дефолтом."
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
 [node name="Configs" type="TabContainer" parent="."]

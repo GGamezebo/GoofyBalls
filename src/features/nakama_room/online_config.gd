@@ -2,13 +2,16 @@ class_name OnlineConfig
 extends Resource
 
 ## Where the Nakama server is. Defaults below → `res://online_local.tres` (an OnlineConfig with the
-## developer's own server: git-ignored, exported with every build like any resource) →
-## `user://online.cfg` (written when the player saves an address; an empty address removes it)
-## → env vars GOOFY_NAKAMA_HOST / _PORT / _KEY.
+## developer's own server: git-ignored, exported with every build like any resource) = the
+## build's address. Debug builds only, on top: `user://online.cfg` (written by the debug panel
+## «Сервер» tab; dropped by itself once the build's address changes) → env vars
+## GOOFY_NAKAMA_HOST / _PORT / _KEY. Release builds use the build's address only: players never
+## see or change it.
 ## The server key must match NAKAMA_SERVER_KEY in server/.env.
 
 const LOCAL_DEFAULTS_PATH := "res://online_local.tres"
 const OVERRIDE_PATH := "user://online.cfg"
+const HTTPS_PORT := 443
 
 @export var host: String = "127.0.0.1"
 @export var port: int = 7350
@@ -40,6 +43,7 @@ func scheme() -> String:
 var _build_host: String = ""
 var _build_port: int = 0
 var _build_key: String = ""
+var _build_ssl: bool = false
 
 
 func load_overrides() -> void:
@@ -49,10 +53,14 @@ func load_overrides() -> void:
 			host = local.host
 			port = local.port
 			server_key = local.server_key
+			use_ssl = local.use_ssl
 			p2p_enabled = local.p2p_enabled
 	_build_host = host
 	_build_port = port
 	_build_key = server_key
+	_build_ssl = use_ssl
+	if not OS.is_debug_build():
+		return
 	_apply_file(OVERRIDE_PATH)
 	if not OS.get_environment("GOOFY_NAKAMA_HOST").is_empty():
 		host = OS.get_environment("GOOFY_NAKAMA_HOST")
@@ -64,17 +72,31 @@ func load_overrides() -> void:
 		p2p_enabled = false
 
 
+func _build_address() -> String:
+	return "%s:%d" % [_build_host, _build_port]
+
+
+## A saved address belongs to the build it was saved in: a newer build with another address
+## (a new server) wins, and the stale one is forgotten.
 func _apply_file(path: String) -> void:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
 		return
+	p2p_enabled = bool(file.get_value("p2p", "enabled", p2p_enabled))
+	if not file.has_section("nakama"):
+		return
+	if str(file.get_value("nakama", "build_address", "")) != _build_address():
+		file.erase_section("nakama")
+		file.save(path)
+		return
 	host = str(file.get_value("nakama", "host", host))
 	port = int(file.get_value("nakama", "port", port))
 	server_key = str(file.get_value("nakama", "server_key", server_key))
-	p2p_enabled = bool(file.get_value("p2p", "enabled", p2p_enabled))
+	use_ssl = bool(file.get_value("nakama", "use_ssl", use_ssl))
 
 
 ## Parses "host[:port]" and saves it; returns false when the text is not an address.
+## Port 443 means HTTPS / WSS (a server behind Caddy), any other port plain HTTP.
 ## An empty text forgets the saved address and goes back to the build's default.
 func set_address(text: String) -> bool:
 	var clean := text.strip_edges()
@@ -92,10 +114,13 @@ func set_address(text: String) -> bool:
 		return false
 	host = new_host
 	port = new_port
+	use_ssl = port == HTTPS_PORT
 	var file := ConfigFile.new()
 	file.load(OVERRIDE_PATH)
 	file.set_value("nakama", "host", host)
 	file.set_value("nakama", "port", port)
+	file.set_value("nakama", "use_ssl", use_ssl)
+	file.set_value("nakama", "build_address", _build_address())
 	file.save(OVERRIDE_PATH)
 	return true
 
@@ -105,9 +130,11 @@ func reset_address() -> void:
 		_build_host = host
 		_build_port = port
 		_build_key = server_key
+		_build_ssl = use_ssl
 	host = _build_host
 	port = _build_port
 	server_key = _build_key
+	use_ssl = _build_ssl
 	var file := ConfigFile.new()
 	if file.load(OVERRIDE_PATH) == OK and file.has_section("nakama"):
 		file.erase_section("nakama")

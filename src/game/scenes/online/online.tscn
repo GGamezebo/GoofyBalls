@@ -12,7 +12,7 @@ online_events = ExtResource("3_online_ev")
 online_config = ExtResource("4_cfg")
 log_settings = ExtResource("6_log")
 
-[node name="FriendWindow" type="Control" parent="." unique_id=920259825 node_paths=PackedStringArray("create_button", "code_box", "code_label", "copy_button", "code_edit", "join_button", "status_label", "server_edit", "server_button")]
+[node name="FriendWindow" type="Control" parent="." unique_id=920259825 node_paths=PackedStringArray("create_button", "code_box", "code_label", "copy_button", "code_edit", "join_button", "status_label")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -28,8 +28,6 @@ copy_button = NodePath("Center/Panel/Box/Cards/Create/Box/CodeBox/Copy")
 code_edit = NodePath("Center/Panel/Box/Cards/Join/Box/CodeEdit")
 join_button = NodePath("Center/Panel/Box/Cards/Join/Box/JoinButton")
 status_label = NodePath("Center/Panel/Box/Status")
-server_edit = NodePath("Center/Panel/Box/Server/Address")
-server_button = NodePath("Center/Panel/Box/Server/Save")
 
 [node name="Dim" type="ColorRect" parent="FriendWindow" unique_id=753912348]
 layout_mode = 1
@@ -174,26 +172,3 @@ theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 autowrap_mode = 3
-
-[node name="Server" type="HBoxContainer" parent="FriendWindow/Center/Panel/Box" unique_id=1015037580]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Caption" type="Label" parent="FriendWindow/Center/Panel/Box/Server" unique_id=1915483448]
-layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "Сервер:"
-
-[node name="Address" type="LineEdit" parent="FriendWindow/Center/Panel/Box/Server" unique_id=87541432]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-placeholder_text = "192.168.1.10:7350"
-
-[node name="Save" type="Button" parent="FriendWindow/Center/Panel/Box/Server" unique_id=1033217399]
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 26
-text = "Сохранить"
