@@ -22,6 +22,10 @@ extends Resource
 ## How many ticks ahead the bot predicts the ball (60 = 1 s).
 @export var predict_ticks: int = 300
 
+@export_group("Pickups")
+## Seconds the bot holds a pickup before it uses it (with the ball on its side).
+@export var pickup_use_delay: float = 1.5
+
 @export_group("Jumping")
 ## Jump only when the ball is this close horizontally.
 @export var jump_range_x: float = 0.9

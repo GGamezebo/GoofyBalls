@@ -231,7 +231,7 @@ func _hold_view() -> void:
 
 func _debug_sample(slot: int) -> Dictionary:
 	if _enabled() and bool(_memory.get("autopilot", false)) and _bots.has(slot):
-		return (_bots[slot] as AiOpponent).decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"])
+		return (_bots[slot] as AiOpponent).decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"], _sim.param("blob_radius", _sim.state.players[slot]))
 	return _orig_sample.call(slot)
 
 

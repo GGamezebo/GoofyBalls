@@ -6,6 +6,8 @@ extends RefCounted
 ## (away from the net) so the hit goes over, and jumps when the ball is in reach.
 ## Works for any team zone: positions are mirrored into "net at u = 0, my zone at u > 0" space.
 ## How it plays (distances, timing, jump window) comes from an AiProfile `.tres`.
+## A pickup in the slot is used `pickup_use_delay` after it came, once the ball is on our side;
+## the bot never blows itself up.
 
 const DT := 1.0 / 60.0
 
@@ -13,6 +15,8 @@ const DT := 1.0 / 60.0
 var player_index: int = 0
 var profile: AiProfile
 var _axis: float = 0.0
+## Ticks the current pickup has been in the slot.
+var _held_ticks: int = 0
 
 
 func _init(p_player_index: int = 0, p_profile: AiProfile = null) -> void:
@@ -22,12 +26,14 @@ func _init(p_player_index: int = 0, p_profile: AiProfile = null) -> void:
 
 func reset() -> void:
 	_axis = 0.0
+	_held_ticks = 0
 
 
-func decide(state: SimState, physics: Dictionary, arena: Dictionary) -> Dictionary:
+## `radius` = this blob's radius now (a giant is bigger); < 0 = the preset's.
+func decide(state: SimState, physics: Dictionary, arena: Dictionary, radius: float = -1.0) -> Dictionary:
 	var player := state.players[player_index]
 	var ball := state.balls[0]
-	var blob_radius := float(physics["blob_radius"])
+	var blob_radius := radius if radius > 0.0 else float(physics["blob_radius"])
 	var ball_radius := float(physics["ball_radius"])
 	var step := profile.axis_smooth * DT
 	if ball.frozen and state.phase != VolleySim.Phase.SERVE:
@@ -61,7 +67,15 @@ func decide(state: SimState, physics: Dictionary, arena: Dictionary) -> Dictiona
 	var jump := ball_u > 0.0 and near_x and descending and in_reach and on_floor and not ball.frozen
 	# Keep holding while rising: the held rise (`jump_speed_up_time`) gives the full jump.
 	var rising := not on_floor and player.vy > 0.0
-	return {"x": roundi(_axis * 100.0), "j": 1 if jump or rising else 0, "a": 0}
+	return {"x": roundi(_axis * 100.0), "j": 1 if jump or rising else 0, "a": 1 if _use_pickup(state, player, ball_u) else 0}
+
+
+func _use_pickup(state: SimState, player: SimPlayer, ball_u: float) -> bool:
+	if player.slot < 0 or player.out:
+		_held_ticks = 0
+		return false
+	_held_ticks += 1
+	return state.phase == VolleySim.Phase.PLAY and ball_u > 0.0 		and float(_held_ticks) * DT >= profile.pickup_use_delay
 
 
 ## Where the ball will be (x) when it falls to `target_y`: same gravity, damping and wall

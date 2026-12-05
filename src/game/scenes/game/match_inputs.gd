@@ -49,7 +49,7 @@ func local_slots() -> Array[int]:
 func sample(slot: int) -> Dictionary:
 	match _kinds[slot]:
 		Kind.BOT:
-			return (_bots[slot] as AiOpponent).decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"])
+			return (_bots[slot] as AiOpponent).decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"], _sim.param("blob_radius", _sim.state.players[slot]))
 		Kind.LOCAL:
 			return read_actions(_prefixes[slot])
 	return VolleySim.neutral_input()

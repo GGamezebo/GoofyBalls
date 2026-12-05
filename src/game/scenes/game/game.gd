@@ -60,6 +60,7 @@ func initialize(data: Dictionary) -> void:
 	_listener.add(_session.ev_rolled_back, _on_rolled_back)
 	_listener.add(_gate.ev_point, _on_point_confirmed)
 	_listener.add(_gate.ev_match_over, _on_match_over_confirmed)
+	_listener.add(_gate.ev_buff, _on_buff_confirmed)
 	_listener.add(_session.ev_status, func(text: String) -> void: game_events.ev_status.emit(text))
 	_listener.add(_session.ev_stopped, _on_session_stopped)
 	_listener.add(_session.ev_aborted, _on_session_aborted)
@@ -174,6 +175,12 @@ func _on_point_confirmed(team: int, reason: int, scores: Array, tick: int) -> vo
 	game_events.ev_point.emit(team, reason)
 	_log.info("point", {"team": team, "score": ":".join(scores.map(func(v): return str(v))),
 		"reason": reason, "tick": tick})
+
+
+func _on_buff_confirmed(event: String, data: Dictionary, tick: int) -> void:
+	var kv := data.duplicate()
+	kv["tick"] = tick
+	_log.info(event, kv)
 
 
 func _on_match_over_confirmed(winner_team: int, tick: int) -> void:

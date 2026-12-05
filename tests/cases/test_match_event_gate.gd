@@ -91,3 +91,33 @@ func test_match_over_waits_for_confirmation() -> void:
 	gate.release(over_tick)
 	expect(gate.is_over_confirmed(), "end confirmed")
 	expect_eq(winners, [sim.state.winner_team], "announced once with the winner")
+
+
+func test_buff_lines_wait_and_vanish_on_rollback() -> void:
+	var sim := VolleySim.new()
+	var setup := load(SETUP_PATH) as MatchSetup
+	var config := setup.to_sim_config()
+	config["seed"] = 42
+	sim.reset(config, load("res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres") as BuffCatalog)
+	var gate := MatchEventGate.new(sim)
+	var lines: Array = []
+	gate.ev_buff.connect(func(event: String, _data: Dictionary, tick: int) -> void: lines.append([event, tick]))
+	var saved := sim.save_state()
+	var saved_tick := sim.state.tick
+	sim.buffs.start_event(20) # moon on the predicted timeline
+	sim.step(_dodge_inputs(sim))
+	gate.on_ticked(sim.state.tick)
+	gate.release(saved_tick)
+	expect(lines.is_empty(), "not confirmed yet: nothing logged")
+	sim.load_state(saved)
+	gate.on_rolled_back()
+	sim.step(_dodge_inputs(sim))
+	gate.on_ticked(sim.state.tick)
+	gate.release(sim.state.tick)
+	expect(lines.is_empty(), "the rolled-back moon is never logged")
+	sim.buffs.start_event(20)
+	sim.step(_dodge_inputs(sim))
+	gate.on_ticked(sim.state.tick)
+	gate.release(sim.state.tick)
+	expect(lines.size() == 1 and lines[0][0] == MatchEventGate.EV_ENV_START, "a confirmed event is logged once (%s)" % str(lines))
+

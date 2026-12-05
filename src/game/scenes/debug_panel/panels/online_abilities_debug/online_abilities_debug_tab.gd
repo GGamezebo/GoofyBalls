@@ -55,7 +55,7 @@ func detach() -> void:
 
 func _sample(index: int) -> Dictionary:
 	if bool(_memory.get("autopilot", false)):
-		return _bots[index].decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"])
+		return _bots[index].decide(_sim.state, _sim.cfg["physics"], _sim.cfg["arena"], _sim.param("blob_radius", _sim.state.players[index]))
 	return _own_samples[index].call()
 
 
