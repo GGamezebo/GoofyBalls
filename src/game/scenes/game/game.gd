@@ -144,7 +144,7 @@ func _update_env() -> void:
 	if state.env_def >= 0:
 		var def := buff_catalog.buff(state.env_def)
 		if def != null:
-			text = "⚠ %s через %.1f с" % [def.title, float(state.env_warn) / float(VolleySim.TICK_RATE)]
+			text = "! %s через %.1f с" % [def.title, float(state.env_warn) / float(VolleySim.TICK_RATE)]
 			color = def.color
 			warning = true
 	else:

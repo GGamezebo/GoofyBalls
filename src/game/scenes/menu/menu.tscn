@@ -129,8 +129,8 @@ offset_top = 480.0
 offset_right = 220.0
 offset_bottom = 600.0
 theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 56
-text = "◀"
+theme_override_font_sizes/font_size = 90
+text = "‹"
 
 [node name="NextCharacter" type="Button" parent="Windows/MainWindow/HeroAnchor"]
 layout_mode = 0
@@ -139,8 +139,8 @@ offset_top = 480.0
 offset_right = 740.0
 offset_bottom = 600.0
 theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 56
-text = "▶"
+theme_override_font_sizes/font_size = 90
+text = "›"
 
 [node name="CharacterName" type="Label" parent="Windows/MainWindow/HeroAnchor"]
 layout_mode = 0
@@ -203,7 +203,7 @@ text = "Вдвоём на одном ПК"
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 24
-text = "P1: A / D, W — прыжок, Пробел — действие · P2: ← / →, ↑, Enter
+text = "P1: A / D, W — прыжок, Пробел — действие · P2: стрелки, Enter
 F3 — отладка"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -264,7 +264,7 @@ text = "Играть с другом"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_type_variation = &"GhostButton"
-text = "✕"
+text = "×"
 
 [node name="Cards" type="HBoxContainer" parent="Windows/FriendWindow/Center/Panel/Box" unique_id=326280950]
 layout_mode = 2

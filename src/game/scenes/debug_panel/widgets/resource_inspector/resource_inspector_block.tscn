@@ -34,21 +34,21 @@ layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 14
-text = "↑"
+text = "^"
 
 [node name="Down" type="Button" parent="Head"]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 14
-text = "↓"
+text = "v"
 
 [node name="Delete" type="Button" parent="Head"]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 14
-text = "✕"
+text = "×"
 
 [node name="Body" type="MarginContainer" parent="."]
 layout_mode = 2

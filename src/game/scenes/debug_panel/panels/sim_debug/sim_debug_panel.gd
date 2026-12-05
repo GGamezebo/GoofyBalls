@@ -112,5 +112,5 @@ func _run_probe() -> void:
 	var result := probe.run()
 	log_channel.info("determinism_probe", result)
 	var ok := bool(result.get("ok", false))
-	probe_label.text = "%s хеш %d (эталон %d)" % ["✓ совпал" if ok else "✗ НЕ совпал", int(result.get("hash", 0)), int(result.get("expected", 0))]
+	probe_label.text = "%s хеш %d (эталон %d)" % ["совпал" if ok else "НЕ совпал", int(result.get("hash", 0)), int(result.get("expected", 0))]
 	probe_label.add_theme_color_override("font_color", ok_color if ok else fail_color)

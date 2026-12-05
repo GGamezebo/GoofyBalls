@@ -67,7 +67,7 @@ text = "Играть с другом"
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 theme_type_variation = &"GhostButton"
-text = "✕"
+text = "×"
 
 [node name="Cards" type="HBoxContainer" parent="FriendWindow/Center/Panel/Box" unique_id=580678916]
 layout_mode = 2

@@ -469,3 +469,17 @@ func test_rally_themes_grow_to_a_cap_and_end_with_the_rally() -> void:
 	sim.buffs.on_rally_end()
 	expect(sim.buffs.active_theme() == null, "the rally end takes the themes away")
 	expect(sim.state.buffs.is_empty(), "nothing left")
+
+
+## Web and Android have no system font to fall back on: a glyph missing from the game font is a box.
+func test_buff_letters_and_titles_fit_the_game_font() -> void:
+	var font := (load("res://src/ui/theme/goofy_theme.tres") as Theme).default_font
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	var defs: Array[BuffDef] = catalog.buffs.duplicate()
+	if catalog.empty_action != null:
+		defs.append(catalog.empty_action)
+	for def in defs:
+		for text: String in [def.letter, def.title]:
+			for k in text.length():
+				var ch := text.unicode_at(k)
+				expect(ch < 128 or font.has_char(ch), "%s: «%s» is in the game font" % [def.title, char(ch)])

@@ -83,7 +83,7 @@ grow_vertical = 0
 theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
 theme_override_constants/outline_size = 10
 theme_override_font_sizes/font_size = 34
-text = "⚠ Луна через 1.5 с"
+text = "! Луна через 1.5 с"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -313,7 +313,7 @@ custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 40
-text = "▶  Продолжить"
+text = "Продолжить"
 
 [node name="Exit" type="Button" parent="Root/PauseOverlay/Center/Panel/Box"]
 custom_minimum_size = Vector2(0, 90)

@@ -150,7 +150,7 @@ func _show_live_rows(entries: Array) -> void:
 		if not row.visible:
 			continue
 		var entry: Array = entries[k]
-		row.setup(entry[0], "✕" if int(entry[1]) >= 0 else "")
+		row.setup(entry[0], "×" if int(entry[1]) >= 0 else "")
 		row.button_a.disabled = _online
 		_live_targets[k] = [entry[1], entry[2]]
 
@@ -449,7 +449,7 @@ func _fill_editor_list() -> void:
 			titles.append("Объект · %s" % def.title)
 	editor_pick.clear()
 	for k in titles.size():
-		editor_pick.add_item(("● " if _dirty().has(_editor_items[k]) else "") + titles[k])
+		editor_pick.add_item(("• " if _dirty().has(_editor_items[k]) else "") + titles[k])
 	editor_pick.select(clampi(int(_memory.get("edit_pick", 0)), 0, maxi(0, titles.size() - 1)))
 
 
@@ -486,7 +486,7 @@ func _on_def_edited(_resource: Resource, key: String) -> void:
 	if _sim != null:
 		_sim.buffs.mark_dirty()
 	log_channel.debug("buff_def_edit", {"path": def.resource_path, "key": key})
-	editor_pick.set_item_text(editor_pick.selected, "● " + editor_pick.get_item_text(editor_pick.selected).trim_prefix("● "))
+	editor_pick.set_item_text(editor_pick.selected, "• " + editor_pick.get_item_text(editor_pick.selected).trim_prefix("• "))
 	_refresh_editor()
 
 
