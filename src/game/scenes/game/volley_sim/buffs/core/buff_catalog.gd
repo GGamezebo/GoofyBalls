@@ -13,6 +13,9 @@ extends Resource
 ## What «Действие» does with an empty slot (self-destruct); empty = nothing.
 @export var empty_action: BuffDef
 @export var limits: Array[ParamLimit] = []
+## Passive of each character (`SlotSetup.character_id` → PASSIVE buff, also listed in `buffs`),
+## granted for the whole match; a character without an entry has none.
+@export var character_passives: Dictionary[int, BuffDef] = {}
 
 var _buff_by_id: Dictionary = {}
 var _hazard_by_id: Dictionary = {}

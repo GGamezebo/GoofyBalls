@@ -316,6 +316,30 @@ func test_ufo_rockets() -> void:
 	expect(sim.state.hazards.find(rocket) < 0, "rocket gone at the floor")
 
 
+func test_character_passives() -> void:
+	var setup := (load(SETUP_PATH) as MatchSetup).duplicate(true) as MatchSetup
+	setup.match_seed = 5
+	var slots := setup.slots()
+	slots[0].character_id = 1 # Прыгун
+	slots[1].character_id = 2 # Толстяк
+	var plain := _sim(load(CATALOG_PATH) as BuffCatalog)
+	var sim := VolleySim.new()
+	sim.reset(setup.to_sim_config(), load(CATALOG_PATH) as BuffCatalog)
+	var jumper := sim.state.players[0]
+	var fatty := sim.state.players[1]
+	var base_jump := plain.param("jump_velocity", plain.state.players[0])
+	var base_move := plain.param("move_speed", plain.state.players[0])
+	expect(absf(sim.param("jump_velocity", jumper) - base_jump * 1.12) < 0.0001, "jumper jumps higher")
+	expect(absf(sim.param("knockback_mult", jumper) - 1.4) < 0.0001, "jumper flies off further")
+	expect(absf(sim.param("move_speed", fatty) - base_move * 0.85) < 0.0001, "fatty is slower")
+	expect(absf(sim.param("knockback_mult", fatty) - 0.5) < 0.0001, "fatty hard to push")
+	expect(absf(sim.param("move_speed", jumper) - base_move) < 0.0001, "passives stay on their own blob")
+	_idle(sim, 600)
+	var saved := sim.save_state()
+	sim.load_state(saved)
+	expect(absf(sim.param("jump_velocity", sim.state.players[0]) - base_jump * 1.12) < 0.0001, "the passive lasts the match (and save / load)")
+
+
 func test_catalog_lists_every_def_once() -> void:
 	var catalog := load(CATALOG_PATH) as BuffCatalog
 	var listed := {}

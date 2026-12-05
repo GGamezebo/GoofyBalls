@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/features/nakama_room/room_flow.gd" id="7_flow"]
 [ext_resource type="Script" path="res://addons/com.heroiclabs.nakama/Nakama.gd" id="8_nakama"]
 [ext_resource type="Resource" path="res://src/common/net/net_link.tres" id="9_link"]
+[ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="10_choice"]
 
 [node name="Room" type="Node" node_paths=PackedStringArray("room_flow")]
 script = ExtResource("1_room")
@@ -19,6 +20,7 @@ online_setup = ExtResource("5_setup")
 log_settings = ExtResource("6_log")
 net_link = ExtResource("9_link")
 room_flow = NodePath("RoomFlow")
+character_choice = ExtResource("10_choice")
 
 [node name="Nakama" type="Node" parent="."]
 script = ExtResource("8_nakama")

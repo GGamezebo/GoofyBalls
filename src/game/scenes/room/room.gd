@@ -15,6 +15,8 @@ extends IScene
 ## Where the battle picks up the direct link to the opponent.
 @export var net_link: NetLink
 @export var room_flow: RoomFlow
+## This player's character pick (the menu's P1 chip).
+@export var character_choice: CharacterChoice
 
 var _listener := EventListener.new()
 var _log: LogChannel
@@ -24,6 +26,7 @@ var _closing: bool = false
 func initialize(data: Dictionary) -> void:
 	_log = LogChannel.new("room", log_settings)
 	room_flow.setup(online_config, _log)
+	room_flow.character_id = character_choice.p1 if character_choice != null else 0
 	_listener.add(online_events.ev_rematch_request, room_flow.request_rematch)
 	_listener.add(room_flow.ev_room_created, online_events.ev_room_created.emit)
 	_listener.add(room_flow.ev_status, online_events.ev_room_status.emit)
@@ -87,6 +90,8 @@ func _on_match_ready(room_match: RoomMatch) -> void:
 	for i in slots.size():
 		slots[i].peer_id = room_match.peer_ids[i]
 		slots[i].display_name = room_match.names[i]
+		if i < room_match.characters.size():
+			slots[i].character_id = room_match.characters[i]
 	setup.match_seed = room_match.match_seed
 	_log.info("start_online_match", {"round": room_match.round_index, "seed": setup.match_seed})
 	root_events.ev_start_game.emit({"match_setup": setup})

@@ -6,14 +6,14 @@ extends Resource
 
 ## Feel of any character not listed below.
 @export var default_jelly: BlobJellyConfig
-@export var by_character: Dictionary[StringName, BlobJellyConfig] = {}
+@export var by_character: Dictionary[int, BlobJellyConfig] = {}
 
 
 ## false = `for_character` falls back to `default_jelly` (a missing or misspelled character).
-func has_character(character_id: StringName) -> bool:
+func has_character(character_id: int) -> bool:
 	return by_character.has(character_id)
 
 
-func for_character(character_id: StringName) -> BlobJellyConfig:
+func for_character(character_id: int) -> BlobJellyConfig:
 	var jelly: BlobJellyConfig = by_character.get(character_id)
 	return jelly if jelly != null else default_jelly

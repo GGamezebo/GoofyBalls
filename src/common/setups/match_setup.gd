@@ -48,8 +48,12 @@ func to_sim_config() -> Dictionary:
 	var team_sizes: Array = []
 	for team in teams:
 		team_sizes.append(team.slots.size())
+	var characters: Array = []
+	for slot in slots():
+		characters.append(slot.character_id)
 	return {
 		"team_sizes": team_sizes,
+		"characters": characters,
 		"physics": physics.to_dict(),
 		"arena": arena.to_dict(),
 		"rules": rules.to_dict(),

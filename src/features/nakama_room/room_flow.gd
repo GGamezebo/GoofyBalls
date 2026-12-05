@@ -69,11 +69,15 @@ const SERVER_TOO_MANY_ATTEMPTS := "too_many_attempts"
 
 ## Part of the protocol, not a tuning knob: both peers derive every round's seed with it.
 const SEED_STEP := 7919
+## Highest character id a peer may send (anything above is cut to it).
+const MAX_CHARACTER_ID := 63
 
 @export var nakama_node: Node
 
 var client := OnlineClient.new()
 var display_name: String = ""
+## This player's character (`SlotSetup.character_id`), sent in `hello`; set before create / join.
+var character_id: int = 0
 
 var _config: OnlineConfig
 var _log: LogChannel
@@ -94,6 +98,8 @@ var _base_seed: int = 0
 var _round: int = 0
 var _opponent_peer: int = 0
 var _names: Dictionary = {}
+## peer → character id it said in `hello`.
+var _characters: Dictionary = {}
 var _rematch: Dictionary = {}
 var _profile: String = ""
 var _transport: WebRTCTransport
@@ -209,6 +215,7 @@ func leave() -> void:
 	_fsm.add_event(EV_LEAVE)
 	_opponent_peer = 0
 	_names.clear()
+	_characters.clear()
 	_rematch.clear()
 	_p2p_wait_left = -1.0
 	_close_transport()
@@ -286,7 +293,7 @@ func _on_peer_connected(peer_id: int) -> void:
 		return
 	_log.info("peer_connected", {"peer": peer_id})
 	ev_status.emit(RoomStatus.FRIEND_JOINED)
-	_rpc_hello.rpc_id(peer_id, display_name)
+	_rpc_hello.rpc_id(peer_id, display_name, character_id)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
@@ -340,11 +347,12 @@ func _fail(event: String, error: RoomError, kv: Dictionary) -> void:
 # --- room RPCs (same node path on both peers) ---------------------------------------------
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_hello(peer_name: String) -> void:
+func _rpc_hello(peer_name: String, peer_character: int) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if sender != _opponent_peer and not (sender == 1 and not multiplayer.is_server()):
 		return
 	_names[sender] = peer_name.left(_config.max_name_length)
+	_characters[sender] = clampi(peer_character, 0, MAX_CHARACTER_ID)
 	_log.info("hello", {"peer": sender})
 	if multiplayer.is_server() and _is(RoomState.WAITING):
 		_begin_p2p()
@@ -423,11 +431,11 @@ func _close_transport() -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_start(round_index: int, host_name: String, guest_name: String) -> void:
+func _rpc_start(round_index: int, host_name: String, guest_name: String, host_character: int, guest_character: int) -> void:
 	_round = round_index
 	_names[1] = host_name
 	_names[multiplayer.get_unique_id()] = guest_name
-	_emit_ready(host_name, guest_name)
+	_emit_ready(host_name, guest_name, clampi(host_character, 0, MAX_CHARACTER_ID), clampi(guest_character, 0, MAX_CHARACTER_ID))
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -458,11 +466,13 @@ func _check_rematch() -> void:
 func _start_round() -> void:
 	var host_name := display_name
 	var guest_name := str(_names.get(_opponent_peer, "Гость"))
-	_rpc_start.rpc_id(_opponent_peer, _round, host_name, guest_name)
-	_emit_ready(host_name, guest_name)
+	var guest_character := int(_characters.get(_opponent_peer, 0))
+	_rpc_start.rpc_id(_opponent_peer, _round, host_name, guest_name, character_id, guest_character)
+	_emit_ready(host_name, guest_name, character_id, guest_character)
 
 
-func _emit_ready(host_name: String, guest_name: String) -> void:
+## The host decides both players' characters (from `hello`), so both peers build the same match.
+func _emit_ready(host_name: String, guest_name: String, host_character: int, guest_character: int) -> void:
 	_fsm.add_event(EV_START)
 	_rematch.clear()
 	var guest_peer := _opponent_peer if multiplayer.is_server() else multiplayer.get_unique_id()
@@ -471,7 +481,9 @@ func _emit_ready(host_name: String, guest_name: String) -> void:
 	room_match.round_index = _round
 	room_match.peer_ids = [1, guest_peer]
 	room_match.names = [host_name, guest_name]
-	_log.info("match_ready", {"code": _code, "round": _round, "guest_peer": guest_peer})
+	room_match.characters = [host_character, guest_character]
+	_log.info("match_ready", {"code": _code, "round": _round, "guest_peer": guest_peer,
+		"characters": "%d,%d" % [host_character, guest_character]})
 	ev_match_ready.emit(room_match)
 
 

@@ -9,6 +9,8 @@ var round_index: int = 0
 ## Players in slot order (host first): peer id and display name of each.
 var peer_ids: Array[int] = []
 var names: Array[String] = []
+## Character id of each player (`SlotSetup.character_id`), same order.
+var characters: Array[int] = []
 
 
 func player_count() -> int:

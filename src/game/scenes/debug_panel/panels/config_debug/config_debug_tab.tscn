@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://src/common/presets/presets/goo/rules_goo.tres" id="6_ru"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/game_presets.tres" id="9_presets"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob.tres" id="7_blob"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jumper.tres" id="20_jumper"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_fatty.tres" id="21_fatty"]
 [ext_resource type="Resource" path="res://src/entities/ball/ball_squish.tres" id="8_ball"]
 
 [sub_resource type="Resource" id="Resource_physics"]
@@ -36,7 +38,19 @@ script = ExtResource("3_def")
 title = "Блоб: обычный"
 config = ExtResource("7_blob")
 preset_field = "jelly"
-save_note = "Это желейность персонажа «blob» (character_id): у других персонажей свои файлы в src/entities/blob/jelly/."
+save_note = "Это желейность персонажа «Блоб» (character_id 0): у других персонажей свои файлы в src/entities/blob/jelly/."
+
+[sub_resource type="Resource" id="Resource_jumper_jelly"]
+script = ExtResource("3_def")
+title = "Прыгун"
+config = ExtResource("20_jumper")
+save_note = "Желейность персонажа «Прыгун» (character_id 1)."
+
+[sub_resource type="Resource" id="Resource_fatty_jelly"]
+script = ExtResource("3_def")
+title = "Толстяк"
+config = ExtResource("21_fatty")
+save_note = "Желейность персонажа «Толстяк» (character_id 2)."
 
 [sub_resource type="Resource" id="Resource_ball_squish"]
 script = ExtResource("3_def")
@@ -46,7 +60,7 @@ config = ExtResource("8_ball")
 [node name="ConfigDebugTab" type="VBoxContainer" node_paths=PackedStringArray("preset_picker", "name_edit", "save_button", "delete_button", "preset_status", "config_tabs")]
 theme_override_constants/separation = 8
 script = ExtResource("1_tab")
-configs = Array[ExtResource("3_def")]([SubResource("Resource_physics"), SubResource("Resource_arena"), SubResource("Resource_rules"), SubResource("Resource_blob_jelly"), SubResource("Resource_ball_squish")])
+configs = Array[ExtResource("3_def")]([SubResource("Resource_physics"), SubResource("Resource_arena"), SubResource("Resource_rules"), SubResource("Resource_blob_jelly"), SubResource("Resource_jumper_jelly"), SubResource("Resource_fatty_jelly"), SubResource("Resource_ball_squish")])
 preset_list = ExtResource("9_presets")
 preset_picker = NodePath("PresetRow/Picker")
 name_edit = NodePath("PresetFileRow/Name")

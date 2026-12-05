@@ -3,10 +3,14 @@
 [ext_resource type="Script" path="res://src/entities/blob/jelly/blob_jelly_set.gd" id="1_set"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob.tres" id="2_blob"]
 [ext_resource type="Script" path="res://src/entities/blob/blob_jelly_config.gd" id="3_cfg"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jumper.tres" id="4_jumper"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_fatty.tres" id="5_fatty"]
 
 [resource]
 script = ExtResource("1_set")
 default_jelly = ExtResource("2_blob")
-by_character = Dictionary[StringName, ExtResource("3_cfg")]({
-&"blob": ExtResource("2_blob")
+by_character = Dictionary[int, ExtResource("3_cfg")]({
+0: ExtResource("2_blob"),
+1: ExtResource("4_jumper"),
+2: ExtResource("5_fatty")
 })

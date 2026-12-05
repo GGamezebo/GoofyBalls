@@ -21,6 +21,8 @@
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/ufo.tres" id="20_ufo"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/ufo_ship.tres" id="21_ship"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/rocket.tres" id="22_rocket"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/jumper/jumper.tres" id="23_jumper"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/fatty/fatty.tres" id="24_fatty"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/systems/pickup_spawner.gd" id="9_spawner"]
 
 [sub_resource type="Resource" id="Resource_spawner"]
@@ -32,7 +34,11 @@ script = ExtResource("19_env")
 
 [resource]
 script = ExtResource("1_cat")
-buffs = Array[ExtResource("2_def")]([ExtResource("3_moon"), ExtResource("5_giant"), ExtResource("11_portal"), ExtResource("12_leg"), ExtResource("15_netup"), ExtResource("16_netdown"), ExtResource("17_flip"), ExtResource("18_speed"), ExtResource("20_ufo")])
+buffs = Array[ExtResource("2_def")]([ExtResource("3_moon"), ExtResource("5_giant"), ExtResource("11_portal"), ExtResource("12_leg"), ExtResource("15_netup"), ExtResource("16_netdown"), ExtResource("17_flip"), ExtResource("18_speed"), ExtResource("20_ufo"), ExtResource("23_jumper"), ExtResource("24_fatty")])
 hazards = Array[ExtResource("6_hdef")]([ExtResource("7_pickup"), ExtResource("10_blast"), ExtResource("13_ring"), ExtResource("14_legobj"), ExtResource("21_ship"), ExtResource("22_rocket")])
 systems = Array[ExtResource("8_sys")]([SubResource("Resource_spawner"), SubResource("Resource_env")])
 empty_action = ExtResource("4_boom")
+character_passives = Dictionary[int, ExtResource("2_def")]({
+1: ExtResource("23_jumper"),
+2: ExtResource("24_fatty")
+})

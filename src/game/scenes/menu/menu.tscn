@@ -16,8 +16,11 @@
 [ext_resource type="Script" uid="uid://bb1j5h4a60ooo" path="res://core/lib/window_stack_manager/button_window_stack_transition.gd" id="15_fwd"]
 [ext_resource type="Script" uid="uid://dg8bdljs16a6h" path="res://core/lib/window_stack_manager/button_window_back.gd" id="16_back"]
 [ext_resource type="Resource" path="res://src/game/scenes/menu/hero_idle.tres" id="18_idle"]
+[ext_resource type="PackedScene" path="res://src/ui/components/character_chip/character_chip.tscn" id="30_chip"]
+[ext_resource type="Resource" path="res://src/common/characters/characters.tres" id="31_chars"]
+[ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="32_choice"]
 
-[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob")]
+[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "p1_chip", "p2_chip")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,6 +40,10 @@ friend_window = NodePath("Windows/FriendWindow")
 hero_blob = NodePath("Windows/MainWindow/HeroAnchor/Hero")
 palette = ExtResource("9_pal")
 hero_idle = ExtResource("18_idle")
+characters = ExtResource("31_chars")
+character_choice = ExtResource("32_choice")
+p1_chip = NodePath("Windows/MainWindow/LaunchBlock/Chips/P1")
+p2_chip = NodePath("Windows/MainWindow/LaunchBlock/Chips/P2")
 
 [node name="Background" parent="." unique_id=403175184 instance=ExtResource("11_bg")]
 layout_mode = 1
@@ -120,12 +127,23 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
 offset_left = -740.0
-offset_top = -230.0
+offset_top = -300.0
 offset_right = -80.0
-offset_bottom = 290.0
+offset_bottom = 330.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_constants/separation = 26
+
+[node name="Chips" type="HBoxContainer" parent="Windows/MainWindow/LaunchBlock"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="P1" parent="Windows/MainWindow/LaunchBlock/Chips" instance=ExtResource("30_chip")]
+layout_mode = 2
+
+[node name="P2" parent="Windows/MainWindow/LaunchBlock/Chips" instance=ExtResource("30_chip")]
+layout_mode = 2
+who = "P2"
 
 [node name="VsAi" type="Button" parent="Windows/MainWindow/LaunchBlock" unique_id=1303391705]
 custom_minimum_size = Vector2(0, 150)
@@ -152,8 +170,8 @@ text = "Вдвоём на одном ПК"
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 24
-text = "P1: A / D, W — прыжок · P2: ← / →, ↑
-F3 — сетевой оверлей"
+text = "P1: A / D, W — прыжок, S — действие · P2: ← / →, ↑, ↓
+F3 — отладка"
 horizontal_alignment = 1
 autowrap_mode = 3
 

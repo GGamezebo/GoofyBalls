@@ -280,8 +280,14 @@ func on_rally_end() -> void:
 		system.on_rally_end(self)
 
 
-## The match was just set up: the directors start their timers.
+## The match was just set up: each player's character passive starts (for the whole match), the
+## directors start their timers.
 func on_match_start() -> void:
+	var characters: Array = sim.cfg.get("characters", [])
+	for i in mini(characters.size(), sim.state.players.size()):
+		var passive: BuffDef = catalog.character_passives.get(int(characters[i]))
+		if passive != null:
+			grant(passive.id, SimBuff.Target.PLAYER, i)
 	for system in catalog.systems:
 		if system != null:
 			system.on_match_start(self)
