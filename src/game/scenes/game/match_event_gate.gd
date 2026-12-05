@@ -49,6 +49,11 @@ func _init(sim: VolleySim) -> void:
 	if sim.is_match_over():
 		_over_tick = sim.state.tick
 	_snapshot_buffs()
+	# A theme drawn at the very first serve is already running: report it (passives stay quiet).
+	for buff in sim.state.buffs:
+		var def := sim.buffs.catalog.buff(buff.def)
+		if def != null and def.kind == BuffDef.Kind.THEME:
+			_add_line(sim.state.tick, EV_THEME_START, _buff_data(buff.uid, buff.def, buff.target_kind, buff.target))
 
 
 func on_ticked(tick: int) -> void:

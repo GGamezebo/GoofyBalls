@@ -253,7 +253,7 @@ func _build_actions() -> void:
 		var row := row_template.instantiate() as BuffsDebugRow
 		actions_box.add_child(row)
 		_action_rows.append(row)
-		var kind_name: String = ["пассивка", "пикап", "событие", "действие", "тема розыгрыша"][def.kind]
+		var kind_name := _kind_name(def.kind).to_lower()
 		match def.kind:
 			BuffDef.Kind.PICKUP:
 				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "В слот", "Сейчас")
@@ -427,17 +427,22 @@ func _dirty() -> Dictionary:
 	return _memory.get("dirty", {})
 
 
+## Name of a `BuffDef.Kind` for the lists; one place, so a new kind never falls off the end.
+static func _kind_name(kind: int) -> String:
+	var names: Array[String] = ["Пассивка", "Пикап", "Событие", "Действие", "Тема розыгрыша"]
+	return names[kind] if kind >= 0 and kind < names.size() else "Баф"
+
+
 func _fill_editor_list() -> void:
 	_editor_items.clear()
 	var titles: Array[String] = []
-	var kinds: Array[String] = ["Пассивка", "Пикап", "Событие", "Действие"]
 	for def in catalog.buffs:
 		if def != null:
 			_editor_items.append(def)
-			titles.append("%s · %s" % [kinds[def.kind], def.title])
+			titles.append("%s · %s" % [_kind_name(def.kind), def.title])
 	if catalog.empty_action != null and not catalog.buffs.has(catalog.empty_action):
 		_editor_items.append(catalog.empty_action)
-		titles.append("%s · %s" % [kinds[catalog.empty_action.kind], catalog.empty_action.title])
+		titles.append("%s · %s" % [_kind_name(catalog.empty_action.kind), catalog.empty_action.title])
 	for def in catalog.hazards:
 		if def != null:
 			_editor_items.append(def)
@@ -549,4 +554,3 @@ func _delete_def() -> void:
 	_build_actions()
 	_refresh_controls()
 	_show_def()
-

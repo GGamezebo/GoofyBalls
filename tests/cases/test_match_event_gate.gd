@@ -98,6 +98,7 @@ func test_buff_lines_wait_and_vanish_on_rollback() -> void:
 	var setup := load(SETUP_PATH) as MatchSetup
 	var config := setup.to_sim_config()
 	config["seed"] = 42
+	(config["rules"] as Dictionary)["themes_enabled"] = false # this test follows world events only
 	sim.reset(config, load("res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres") as BuffCatalog)
 	var gate := MatchEventGate.new(sim)
 	var lines: Array = []
