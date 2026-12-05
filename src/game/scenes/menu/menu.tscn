@@ -203,7 +203,7 @@ text = "Вдвоём на одном ПК"
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 theme_override_font_sizes/font_size = 24
-text = "P1: A / D, W — прыжок, S — действие · P2: ← / →, ↑, ↓
+text = "P1: A / D, W — прыжок, Пробел — действие · P2: ← / →, ↑, Enter
 F3 — отладка"
 horizontal_alignment = 1
 autowrap_mode = 3
