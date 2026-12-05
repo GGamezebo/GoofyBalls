@@ -22,6 +22,8 @@ const EV_PICKUP_SPAWN := "pickup_spawn"
 const EV_ENV_WARN := "env_warn"
 const EV_ENV_START := "env_start"
 const EV_ENV_END := "env_end"
+const EV_THEME_START := "theme_start"
+const EV_THEME_END := "theme_end"
 
 var _sim: VolleySim
 ## `point_serial` along the timeline the sim is on now.
@@ -133,6 +135,8 @@ func _diff_buffs(tick: int) -> void:
 				event = EV_BUFF_ACTIVATE
 			BuffDef.Kind.ENV:
 				event = EV_ENV_START
+			BuffDef.Kind.THEME:
+				event = EV_THEME_START
 			BuffDef.Kind.ACTION:
 				event = EV_SELF_DESTRUCT
 		_add_line(tick, event, _buff_data(buff.uid, buff.def, buff.target_kind, buff.target))
@@ -144,7 +148,11 @@ func _diff_buffs(tick: int) -> void:
 		var def := catalog.buff(int(was[0]))
 		if def != null and def.kind == BuffDef.Kind.ACTION:
 			continue # self-destruct ends on its own tick: already logged
-		var event := EV_ENV_END if def != null and def.kind == BuffDef.Kind.ENV else EV_BUFF_EXPIRE
+		var event := EV_BUFF_EXPIRE
+		if def != null and def.kind == BuffDef.Kind.ENV:
+			event = EV_ENV_END
+		elif def != null and def.kind == BuffDef.Kind.THEME:
+			event = EV_THEME_END
 		_add_line(tick, event, _buff_data(uid, int(was[0]), int(was[1]), int(was[2])))
 	var pickups := {}
 	for hazard in state.hazards:

@@ -253,7 +253,7 @@ func _build_actions() -> void:
 		var row := row_template.instantiate() as BuffsDebugRow
 		actions_box.add_child(row)
 		_action_rows.append(row)
-		var kind_name: String = ["пассивка", "пикап", "событие", "действие"][def.kind]
+		var kind_name: String = ["пассивка", "пикап", "событие", "действие", "тема розыгрыша"][def.kind]
 		match def.kind:
 			BuffDef.Kind.PICKUP:
 				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "В слот", "Сейчас")
@@ -265,6 +265,9 @@ func _build_actions() -> void:
 			BuffDef.Kind.PASSIVE:
 				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Выдать")
 				_listener.add(row.button_a.pressed, _give_passive.bind(def.id))
+			BuffDef.Kind.THEME:
+				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Запустить")
+				_listener.add(row.button_a.pressed, _start_theme.bind(def.id))
 			BuffDef.Kind.ENV:
 				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Запустить", "С предупреждением")
 				_listener.add(row.button_a.pressed, _start_event.bind(def.id))
@@ -323,6 +326,17 @@ func _start_event(def_id: int) -> void:
 	_end_event()
 	_sim.buffs.start_event(def_id)
 	log_channel.info("buff_debug_event", {"def": def_id, "tick": _sim.state.tick})
+
+
+## A rally theme now (the running one ends first); it still ends with the rally.
+func _start_theme(def_id: int) -> void:
+	if not _can_edit():
+		return
+	var running := _sim.buffs.active_theme()
+	if running != null:
+		_sim.buffs.end_buff(running)
+	_sim.buffs.start_event(def_id)
+	log_channel.info("buff_debug_theme", {"def": def_id, "tick": _sim.state.tick})
 
 
 ## Through the director: the banner, then the event (the running one ends first).

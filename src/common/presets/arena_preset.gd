@@ -22,6 +22,11 @@ extends Resource
 
 ## Turn of the whole court on screen, degrees (a buff sets 180 = upside down). View only.
 @export_range(-180.0, 180.0, 1.0) var view_angle: float = 0.0
+## Water up to this height, m (0 = dry; a rally theme floods the court). Below it blobs and the
+## ball wade (`water_*` in physics).
+@export_range(0.0, 6.0, 0.05) var water_level: float = 0.0
+## Sideways share of gravity (+ = toward the right wall); a rally theme rocks the court with it.
+@export_range(-1.0, 1.0, 0.01) var gravity_tilt: float = 0.0
 ## Radius of a pickup lying on the court, m.
 @export_range(0.1, 2.0, 0.05) var pickup_radius: float = 0.45
 ## Pickups keep this far from the zone's walls and net, m.
@@ -38,4 +43,5 @@ func to_dict() -> Dictionary:
 		"serve_height": serve_height, "serve_offset": serve_offset, "floor_score_y": floor_score_y,
 		"pickup_radius": pickup_radius, "pickup_margin": pickup_margin,
 		"pickup_min_y": pickup_min_y, "pickup_max_y": pickup_max_y, "view_angle": view_angle,
+		"water_level": water_level, "gravity_tilt": gravity_tilt,
 	}

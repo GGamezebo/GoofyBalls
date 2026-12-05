@@ -18,6 +18,8 @@ var source: int = -1
 var age: int = 0
 ## Ticks left; -1 = until the match ends.
 var left: int = -1
+## `SimState.touch_serial` at the grant (modifiers that grow with touches).
+var touch0: int = 0
 ## Free slots for blocks.
 var a: int = 0
 var b: int = 0
@@ -36,7 +38,7 @@ static func create(p_uid: int, p_def: int, p_kind: int, p_target: int, p_source:
 
 ## Snapshot form (rollback / hash). Keys and order are part of the determinism hash.
 func to_dict() -> Dictionary:
-	return {"u": uid, "d": def, "k": target_kind, "t": target, "s": source, "g": age, "l": left, "a": a, "b": b}
+	return {"u": uid, "d": def, "k": target_kind, "t": target, "s": source, "g": age, "l": left, "a": a, "b": b, "t0": touch0}
 
 
 static func from_dict(d: Dictionary) -> SimBuff:
@@ -44,4 +46,5 @@ static func from_dict(d: Dictionary) -> SimBuff:
 	buff.age = d["g"]
 	buff.a = d["a"]
 	buff.b = d["b"]
+	buff.touch0 = d["t0"]
 	return buff

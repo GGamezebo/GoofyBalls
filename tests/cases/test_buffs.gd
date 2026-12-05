@@ -17,6 +17,7 @@ func _sim(catalog: BuffCatalog) -> VolleySim:
 	setup.match_seed = 5
 	var sim := VolleySim.new()
 	sim.reset(setup.to_sim_config(), catalog)
+	(sim.cfg["rules"] as Dictionary)["themes_enabled"] = false # each test picks its own buffs
 	return sim
 
 
@@ -428,3 +429,43 @@ func test_tick_cost_with_chaos() -> void:
 	expect(objects >= 6 and buffs >= 4, "benchmark set up (%d objects, %d buffs)" % [objects, buffs])
 	expect(per_tick < 5000.0, "tick stays cheap for rollbacks (%.0f us)" % per_tick)
 
+
+
+func test_rally_themes_grow_to_a_cap_and_end_with_the_rally() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	var me := sim.state.players[0]
+	var radius := sim.param("blob_radius", me)
+	var gravity := sim.param("gravity", me)
+	# Grows with touches: half way after 6 of 12, capped after more.
+	var shrink := sim.buffs.start_event(40)
+	expect_eq(sim.param("blob_radius", me), radius, "no touches yet: full size")
+	sim.state.touch_serial += 6
+	expect(absf(sim.param("blob_radius", me) - radius * 0.775) < 0.0001, "6 touches: half way")
+	sim.state.touch_serial += 100
+	expect(absf(sim.param("blob_radius", me) - radius * 0.55) < 0.0001, "capped at 0.55")
+	sim.buffs.end_buff(shrink)
+	# Grows with time.
+	var light := sim.buffs.start_event(42)
+	light.age = sim.buffs.ticks(15.0) - 1
+	expect(absf(sim.param("gravity", me) - gravity * 0.725) < 0.001, "15 of 30 s: half way")
+	light.age = sim.buffs.ticks(300.0)
+	expect(absf(sim.param("gravity", me) - gravity * 0.45) < 0.0001, "capped at 0.45")
+	# Swings both ways, never past its value.
+	var sway := sim.buffs.start_event(48)
+	var lo := 0.0
+	var hi := 0.0
+	for _t in sim.buffs.ticks(12.0):
+		sway.age += 1
+		var angle := sim.param("view_angle")
+		lo = minf(lo, angle)
+		hi = maxf(hi, angle)
+	expect(lo < -9.0 and hi > 9.0 and lo >= -10.0001 and hi <= 10.0001, "sways ±10° (%.1f..%.1f)" % [lo, hi])
+	# Walls move with the number.
+	var width := sim.param("half_width")
+	var apart := sim.buffs.start_event(47)
+	apart.age = sim.buffs.ticks(300.0)
+	sim.buffs.update_geometry()
+	expect(absf(sim.state.zones[1].x_max - sim.param("half_width")) < 0.0001 and absf(sim.param("half_width") - width - 2.5) < 0.0001, "outer wall moved out by 2.5 m")
+	sim.buffs.on_rally_end()
+	expect(sim.buffs.active_theme() == null, "the rally end takes the themes away")
+	expect(sim.state.buffs.is_empty(), "nothing left")

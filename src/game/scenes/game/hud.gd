@@ -24,6 +24,8 @@ extends CanvasLayer
 @export var slots: Array[HudSlot] = []
 ## World event banner (bottom centre).
 @export var env_label: Label
+## Theme of this rally (top, under the score).
+@export var theme_label: Label
 ## Time bar of the running world event (under the banner).
 @export var env_timer: HudTimer
 ## Per local player: time bar of the buff on it that ends soonest.
@@ -43,6 +45,7 @@ func _ready() -> void:
 	_listener.add(game_events.ev_slot_changed, _on_slot_changed)
 	_listener.add(game_events.ev_env_changed, _on_env_changed)
 	_listener.add(game_events.ev_buff_timer, _on_buff_timer)
+	_listener.add(game_events.ev_theme_changed, _on_theme_changed)
 	_listener.add(pause_button.pressed, _open_pause)
 	_listener.add(resume_button.pressed, _close_pause)
 	_listener.add(exit_button.pressed, func() -> void: game_events.ev_exit_requested.emit())
@@ -54,6 +57,7 @@ func _ready() -> void:
 		slot.visible = false
 	env_label.visible = false
 	env_timer.visible = false
+	theme_label.visible = false
 	for timer in buff_timers:
 		timer.visible = false
 
@@ -142,6 +146,13 @@ func _on_env_changed(info: Dictionary) -> void:
 	env_label.add_theme_color_override("font_color", info.get("color", Color.WHITE))
 	var running := not text.is_empty() and not bool(info.get("warning", false))
 	env_timer.show_timer({"text": " " if running else "", "color": info.get("color", Color.WHITE), "share": info.get("share", 0.0)})
+
+
+func _on_theme_changed(info: Dictionary) -> void:
+	var text := str(info.get("text", ""))
+	theme_label.visible = not text.is_empty()
+	theme_label.text = text
+	theme_label.add_theme_color_override("font_color", info.get("color", Color.WHITE))
 
 
 func _on_buff_timer(local_index: int, info: Dictionary) -> void:

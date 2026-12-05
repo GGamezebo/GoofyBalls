@@ -5,7 +5,8 @@ extends Resource
 ## Stateless and shared by every match: runtime data lives in `SimState` (`SimBuff`, `SimHazard`,
 ## the player slot). A buff that only changes numbers or the view is this `.tres` alone.
 
-enum Kind { PASSIVE, PICKUP, ENV, ACTION }
+## THEME = the theme of one rally (`ThemeDirector`): rare, lasts the whole rally and grows.
+enum Kind { PASSIVE, PICKUP, ENV, ACTION, THEME }
 enum Stack { REFRESH, STACK, IGNORE }
 
 ## Stable int id: it is in the snapshot, the player slot and the room protocol. Never reused.
@@ -21,7 +22,7 @@ enum Stack { REFRESH, STACK, IGNORE }
 @export var stack: Stack = Stack.REFRESH
 ## Ends with the rally (portal, leg).
 @export var rally_scoped: bool = false
-## Weight in its kind's deck (pickups, env events); 0 = never drawn.
+## Weight in its kind's deck (pickups, env events, rally themes); 0 = never drawn.
 @export var weight: float = 1.0
 @export var modifiers: Array[ModifierDef] = []
 @export var hooks: Array[HookBinding] = []

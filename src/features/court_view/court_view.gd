@@ -18,6 +18,9 @@ extends Node2D
 ## Lines drawn along the floor edge (glow, line).
 @export var floor_lines: Array[Line2D] = []
 ## Holds the nets; whatever is there in the scene is an editor preview.
+## Flood water from the floor up (a rally theme); hidden while dry. Color and the surface line
+## are tuned in the scene.
+@export var water: ColorRect
 @export var nets_parent: Node2D
 @export var net_template: PackedScene
 
@@ -35,6 +38,7 @@ var _flash_t: float = 0.0
 func _ready() -> void:
 	_flash_alpha = flash.color.a
 	flash.visible = false
+	water.visible = false
 
 
 func setup(p_court: Rect2, p_nets: Array[Dictionary], p_zones: Array[Dictionary]) -> void:
@@ -72,6 +76,16 @@ func update_nets(p_nets: Array[Dictionary]) -> void:
 	for k in nets.size():
 		var top := float(nets[k]["top"])
 		(nets_parent.get_child(k) as NetView).setup(Vector2(float(nets[k]["x"]), top), floor_y - top, float(nets[k]["w"]))
+
+
+## Water `height_px` deep over the whole court (0 = dry).
+func set_water(height_px: float) -> void:
+	water.visible = height_px > 0.5
+	if not water.visible:
+		return
+	var h := minf(height_px, court.size.y)
+	water.position = Vector2(court.position.x, court.end.y - h)
+	water.size = Vector2(court.size.x, h)
 
 
 func flash_zone(zone: int, color: Color) -> void:

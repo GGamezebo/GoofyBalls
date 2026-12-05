@@ -121,6 +121,7 @@ func step(inputs: Array) -> void:
 			_step_soft_player(state.players[i], input)
 		else:
 			_step_player(state.players[i], input)
+		_step_surroundings(state.players[i])
 	for i in state.players.size():
 		var player := state.players[i]
 		var held := int(_input(inputs, i).get("a", 0)) != 0
@@ -492,6 +493,19 @@ func _run_step(player: SimPlayer, vx: float, target: float, accel: float, decel:
 ## designer's code.
 func _in_jump_hang(player: SimPlayer, vy: float) -> bool:
 	return absf(vy) < param("jump_hang_speed_threshold", player)
+
+
+## Rally themes: a tilted court pulls sideways (`gravity_tilt`), water slows a blob down
+## (`water_*`). Both are 0 / dry by default and change nothing then.
+func _step_surroundings(player: SimPlayer) -> void:
+	var tilt := param("gravity_tilt", player)
+	if tilt != 0.0 and player.cling == 0:
+		player.vx += param("gravity", player) * tilt * DT
+	if player.y < param("water_level"):
+		var keep := maxf(0.0, 1.0 - param("water_drag", player) * DT)
+		var cap := param("water_max_speed", player)
+		player.vx = clampf(player.vx * keep, -cap, cap)
+		player.vy *= keep
 
 
 ## Blob gravity this tick: soft hang near the top, `fall_gravity_mult` while falling. Jump height

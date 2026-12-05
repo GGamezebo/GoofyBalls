@@ -115,14 +115,30 @@ func _applies(buff: SimBuff, mod: ModifierDef, target: RefCounted) -> bool:
 	return false
 
 
-## 0..1: fades in over `ramp_in_time` after the grant, out over `ramp_out_time` before the end.
+## How much of `mod.value` applies now: 0..1 fading in over `ramp_in_time` after the grant, out
+## over `ramp_out_time` before the end, growing with touches (`touch_steps`); × −1..1 with a wave.
 func _ramp(buff: SimBuff, mod: ModifierDef) -> float:
 	var k := 1.0
 	if mod.ramp_in_time > 0.0:
 		k = minf(k, float(buff.age + 1) / (mod.ramp_in_time * VolleySim.TICK_RATE))
 	if mod.ramp_out_time > 0.0 and buff.left >= 0:
 		k = minf(k, float(buff.left) / (mod.ramp_out_time * VolleySim.TICK_RATE))
-	return clampf(k, 0.0, 1.0)
+	if mod.touch_steps > 0:
+		k = minf(k, float(sim.state.touch_serial - buff.touch0) / float(mod.touch_steps))
+	k = clampf(k, 0.0, 1.0)
+	if mod.wave_period_time > 0.0:
+		k *= _wave(buff.age, maxi(4, ticks(mod.wave_period_time)))
+	return k
+
+
+## Triangle wave −1..1 starting at 0 and rising (ticks, whole-number period).
+static func _wave(age: int, period: int) -> float:
+	var p := float(age % period) / float(period)
+	if p < 0.25:
+		return 4.0 * p
+	if p < 0.75:
+		return 2.0 - 4.0 * p
+	return 4.0 * p - 4.0
 
 
 func _player(index: int) -> SimPlayer:
@@ -155,6 +171,7 @@ func grant(def_id: int, kind: int, target: int, source: int = -1) -> SimBuff:
 			same.left = ticks(def.duration_time)
 		return same
 	var buff := SimBuff.create(next_uid(), def_id, kind, target, source, ticks(def.duration_time))
+	buff.touch0 = sim.state.touch_serial
 	sim.state.buffs.append(buff)
 	_dirty = true
 	fire_buff(Hook.GRANT, buff)
@@ -293,11 +310,16 @@ func on_match_start() -> void:
 			system.on_match_start(self)
 
 
-## Start of every tick: the court follows its numbers (a buff may raise or drop the nets).
+## Start of every tick: the court follows its numbers (a buff may raise or drop the nets, move
+## the outer walls).
 func update_geometry() -> void:
 	for net in sim.state.nets:
 		net.top = sim.param("net_height", net)
 		net.half_w = sim.param("net_half_width", net)
+	var zones := sim.state.zones
+	var half_width := sim.param("half_width")
+	zones[0].x_min = -half_width
+	zones[zones.size() - 1].x_max = half_width
 
 
 ## New serve (players lined up): SERVE hooks.
@@ -648,6 +670,16 @@ func start_event(def_id: int) -> SimBuff:
 	if buff != null:
 		fire_buff(Hook.ACTIVATE, buff)
 	return buff
+
+
+## The theme of this rally (a global THEME buff), null = none.
+func active_theme() -> SimBuff:
+	for buff in sim.state.buffs:
+		if buff.target_kind == SimBuff.Target.GLOBAL:
+			var def := catalog.buff(buff.def)
+			if def != null and def.kind == BuffDef.Kind.THEME:
+				return buff
+	return null
 
 
 ## The running world event (a global ENV buff), null = none.

@@ -23,6 +23,9 @@ signal ev_slot_changed(local_index: int, info: Dictionary)
 ## `share` (0..1 of the running event's time left; 0 while announced).
 @warning_ignore("unused_signal")
 signal ev_env_changed(info: Dictionary)
+## Theme of this rally: `text` ("" = none), `color`.
+@warning_ignore("unused_signal")
+signal ev_theme_changed(info: Dictionary)
 ## The buff on local player `local_index` that ends soonest: `text` ("" = none), `color`,
 ## `share` (0..1 of its time left).
 @warning_ignore("unused_signal")

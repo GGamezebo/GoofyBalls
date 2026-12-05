@@ -9,4 +9,4 @@ script = ExtResource("1_s")
 setup = ExtResource("2_setup")
 buff_catalog = ExtResource("3_buffs")
 chaos = true
-expected_hash = 3686921087
+expected_hash = 2034510208

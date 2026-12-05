@@ -34,6 +34,10 @@ enum Kind { TWO_TEAM_POINTS }
 @export_range(3.0, 120.0, 0.5) var env_interval_max_time: float = 18.0
 ## Seconds an event is announced before it starts.
 @export_range(0.0, 3.0, 0.1) var env_warning_time: float = 1.5
+## Rally themes happen (`ThemeDirector`): rare, the whole rally, they grow while it lasts.
+@export var themes_enabled: bool = true
+## Chance a rally gets a theme at its serve.
+@export_range(0.0, 1.0, 0.05) var theme_chance: float = 0.25
 
 
 func to_dict() -> Dictionary:
@@ -46,4 +50,5 @@ func to_dict() -> Dictionary:
 		"pickup_life_time": pickup_life_time, "pickup_replace_full_slot": pickup_replace_full_slot,
 		"env_enabled": env_enabled, "env_interval_min_time": env_interval_min_time,
 		"env_interval_max_time": env_interval_max_time, "env_warning_time": env_warning_time,
+		"themes_enabled": themes_enabled, "theme_chance": theme_chance,
 	}

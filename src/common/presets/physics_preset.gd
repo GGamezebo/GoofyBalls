@@ -141,6 +141,14 @@ extends Resource
 @export var ball_substeps: int = 4
 
 
+@export_group("Water")
+## Blob in water (centre below `water_level`): share of speed lost per second.
+@export var water_drag: float = 6.0
+## Blob in water: never faster sideways than this, m/s (wade, or crawl up the walls).
+@export var water_max_speed: float = 2.5
+## Ball in water: share of speed lost per second.
+@export var water_ball_drag: float = 3.0
+
 @export_group("Soft body")
 ## Blob body as a spring ring inside the sim (Gish tar), on with `soft_body`: its outline is the
 ## hitbox, so dents, sagging, stretching and wobble change how the ball bounces.
@@ -209,6 +217,7 @@ func to_dict() -> Dictionary:
 		"ball_gravity": ball_gravity, "ball_damp": ball_damp, "ball_bounce": ball_bounce,
 		"ball_grip": ball_grip, "ball_stick_ticks": ball_stick_ticks,
 		"ball_max_speed": ball_max_speed, "ball_substeps": ball_substeps,
+		"water_drag": water_drag, "water_max_speed": water_max_speed, "water_ball_drag": water_ball_drag,
 		"soft_body": soft_body, "soft_points": soft_points, "soft_hz": soft_hz, "soft_damping": soft_damping,
 		"soft_tension": soft_tension, "soft_min_offset": soft_min_offset, "soft_max_offset": soft_max_offset,
 		"soft_substeps": soft_substeps, "soft_floor_flatten": soft_floor_flatten,

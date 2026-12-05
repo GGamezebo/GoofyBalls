@@ -37,6 +37,7 @@ var _slot_shown: Array = []
 var _env_shown: Array = []
 ## Last [text, share %] of each local player's buff timer.
 var _timer_shown: Array = []
+var _theme_shown: int = -2
 
 
 func initialize(data: Dictionary) -> void:
@@ -80,6 +81,8 @@ func initialize(data: Dictionary) -> void:
 	_update_env()
 	_timer_shown.clear()
 	_update_buff_timers()
+	_theme_shown = -2
+	_update_theme()
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
@@ -113,6 +116,7 @@ func _process(_delta: float) -> void:
 	_update_slots()
 	_update_env()
 	_update_buff_timers()
+	_update_theme()
 	if _gate.is_over_confirmed() and _sim.state.phase_ticks >= end_linger_ticks:
 		_finish(false, MatchSession.AbortReason.NONE)
 
@@ -155,6 +159,20 @@ func _update_env() -> void:
 		return
 	_env_shown = shown
 	game_events.ev_env_changed.emit({"text": text, "color": color, "warning": warning, "share": share})
+
+
+## Rally theme banner: «≈ Тема: Затоп» while the rally has one.
+func _update_theme() -> void:
+	var theme := _sim.buffs.active_theme()
+	var def := buff_catalog.buff(theme.def) if theme != null else null
+	var id := def.id if def != null else -1
+	if id == _theme_shown:
+		return
+	_theme_shown = id
+	if def == null:
+		game_events.ev_theme_changed.emit({"text": ""})
+	else:
+		game_events.ev_theme_changed.emit({"text": "%s Тема: %s" % [def.letter, def.title], "color": def.color})
 
 
 ## Each local player's buff that ends soonest (pickup buffs on it or its team), as a time bar.

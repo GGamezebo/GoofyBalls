@@ -36,7 +36,13 @@ func tick() -> void:
 	var vx := ball.vx
 	var vy := ball.vy
 	vy -= sim.param("ball_gravity", ball) * VolleySim.DT
-	var damp := maxf(0.0, 1.0 - sim.param("ball_damp", ball) * VolleySim.DT)
+	var tilt := sim.param("gravity_tilt", ball)
+	if tilt != 0.0:
+		vx += sim.param("ball_gravity", ball) * tilt * VolleySim.DT
+	var drag := sim.param("ball_damp", ball)
+	if ball.y < sim.param("water_level"):
+		drag += sim.param("water_ball_drag", ball)
+	var damp := maxf(0.0, 1.0 - drag * VolleySim.DT)
 	vx *= damp
 	vy *= damp
 	var max_speed := sim.param("ball_max_speed", ball)

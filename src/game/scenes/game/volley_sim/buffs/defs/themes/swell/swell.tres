@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/modifier_def.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="Resource_m0"]
+script = ExtResource("2_mod")
+param = "blob_radius"
+to = 4
+op = 1
+value = 1.6
+touch_steps = 12
+
+[resource]
+script = ExtResource("1_def")
+id = 41
+kind = 4
+title = "Надувание"
+letter = "↗"
+color = Color(1, 0.7, 0.3, 1)
+rally_scoped = true
+modifiers = Array[ExtResource("2_mod")]([SubResource("Resource_m0")])

@@ -40,6 +40,9 @@ var origin := Vector2(800, 760)
 var _sim: VolleySim
 var _log: LogChannel
 var _blobs: Array[BlobView] = []
+## `half_width` the court was laid out for; water depth drawn (m).
+var _laid_width: float = 0.0
+var _water_shown: float = -1.0
 ## uid → the most ticks left seen for a world object whose life its spawner sets (view only).
 var _spawn_left: Dictionary = {}
 var _ring: Array = []
@@ -188,8 +191,10 @@ func _process(delta: float) -> void:
 	_smoother.step(delta)
 	_update_fx()
 	_update_buff_fx(cur["hz"])
+	_update_width()
 	_update_nets()
 	_update_angle()
+	_update_water()
 
 
 func to_px(pos_m: Vector2) -> Vector2:
@@ -292,6 +297,21 @@ func _update_nets() -> void:
 	court_view.update_nets(_net_dicts())
 
 
+## A rally theme moves the outer walls: the court is laid out again (it zooms out).
+func _update_width() -> void:
+	if absf(_sim.param("half_width") - _laid_width) > 0.01:
+		_on_viewport_resized()
+
+
+## A rally theme floods the court.
+func _update_water() -> void:
+	var level := _sim.param("water_level")
+	if is_equal_approx(level, _water_shown):
+		return
+	_water_shown = level
+	court_view.set_water(level * px_per_m)
+
+
 ## The whole court turns on screen around the screen centre (`view_angle`; the buff ramps it).
 func _update_angle() -> void:
 	var angle := deg_to_rad(_sim.param("view_angle"))
@@ -316,6 +336,8 @@ func _net_dicts() -> Array[Dictionary]:
 func _layout() -> void:
 	var view := get_viewport_rect().size
 	var half_width := _sim.param("half_width")
+	_laid_width = half_width
+	_water_shown = -1.0 # redrawn at the new scale
 	var ceiling := _sim.param("ceiling")
 	floor_y = view.y - bottom_margin
 	px_per_m = minf((view.x - 2.0 * side_margin) / (2.0 * half_width), (floor_y - top_margin) / ceiling)
