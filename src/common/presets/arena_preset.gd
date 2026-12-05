@@ -20,6 +20,8 @@ extends Resource
 ## The ball counts as landed below this height while falling.
 @export var floor_score_y: float = 0.4
 
+## Turn of the whole court on screen, degrees (a buff sets 180 = upside down). View only.
+@export_range(-180.0, 180.0, 1.0) var view_angle: float = 0.0
 ## Radius of a pickup lying on the court, m.
 @export_range(0.1, 2.0, 0.05) var pickup_radius: float = 0.45
 ## Pickups keep this far from the zone's walls and net, m.
@@ -35,5 +37,5 @@ func to_dict() -> Dictionary:
 		"net_half_width": net_half_width, "net_clearance": net_clearance,
 		"serve_height": serve_height, "serve_offset": serve_offset, "floor_score_y": floor_score_y,
 		"pickup_radius": pickup_radius, "pickup_margin": pickup_margin,
-		"pickup_min_y": pickup_min_y, "pickup_max_y": pickup_max_y,
+		"pickup_min_y": pickup_min_y, "pickup_max_y": pickup_max_y, "view_angle": view_angle,
 	}

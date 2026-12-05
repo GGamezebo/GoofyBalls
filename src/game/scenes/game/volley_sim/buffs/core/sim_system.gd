@@ -9,6 +9,11 @@ func tick(_sys: BuffSystem) -> void:
 	pass
 
 
+## The match was just set up (first serve entered).
+func on_match_start(_sys: BuffSystem) -> void:
+	pass
+
+
 func on_rally_end(_sys: BuffSystem) -> void:
 	pass
 

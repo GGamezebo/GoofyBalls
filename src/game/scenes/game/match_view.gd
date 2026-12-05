@@ -50,6 +50,8 @@ var _pre_players: Array[Vector2] = []
 var _pre_ball := Vector2.ZERO
 var _pre_warps := PackedInt32Array()
 var _fx_items: Array[Dictionary] = []
+## Net tops / widths last drawn (m), to redraw only when a buff moves them.
+var _net_shape := PackedFloat32Array()
 var _seen_touch: int = 0
 var _seen_point: int = 0
 var _seen_impact: int = 0
@@ -184,6 +186,8 @@ func _process(delta: float) -> void:
 	_smoother.step(delta)
 	_update_fx()
 	_update_buff_fx(cur["hz"])
+	_update_nets()
+	_update_angle()
 
 
 func to_px(pos_m: Vector2) -> Vector2:
@@ -267,6 +271,38 @@ func _update_buff_fx(hazards: Array[Dictionary]) -> void:
 	buff_fx.apply(_fx_items)
 
 
+func _update_nets() -> void:
+	var shape := PackedFloat32Array()
+	for net in _sim.state.nets:
+		shape.append(net.top)
+		shape.append(net.half_w)
+	if shape == _net_shape:
+		return
+	_net_shape = shape
+	court_view.update_nets(_net_dicts())
+
+
+## The whole court turns on screen around the screen centre (`view_angle`; the buff ramps it).
+func _update_angle() -> void:
+	var angle := deg_to_rad(_sim.param("view_angle"))
+	if is_equal_approx(angle, rotation):
+		return
+	rotation = angle
+	var centre := get_viewport_rect().size * 0.5
+	position = centre - centre.rotated(angle)
+
+
+func _net_dicts() -> Array[Dictionary]:
+	var nets: Array[Dictionary] = []
+	for net in _sim.state.nets:
+		nets.append({
+			"x": to_px(Vector2(net.x, 0.0)).x,
+			"top": floor_y - net.top * px_per_m,
+			"w": 2.0 * net.half_w * px_per_m,
+		})
+	return nets
+
+
 func _layout() -> void:
 	var view := get_viewport_rect().size
 	var half_width := _sim.param("half_width")
@@ -275,13 +311,8 @@ func _layout() -> void:
 	px_per_m = minf((view.x - 2.0 * side_margin) / (2.0 * half_width), (floor_y - top_margin) / ceiling)
 	origin = Vector2(view.x * 0.5, floor_y)
 	var court := Rect2(origin.x - half_width * px_per_m, floor_y - ceiling * px_per_m, 2.0 * half_width * px_per_m, ceiling * px_per_m)
-	var nets: Array[Dictionary] = []
-	for net in _sim.state.nets:
-		nets.append({
-			"x": to_px(Vector2(net.x, 0.0)).x,
-			"top": floor_y - net.top * px_per_m,
-			"w": 2.0 * net.half_w * px_per_m,
-		})
+	var nets := _net_dicts()
+	_net_shape = PackedFloat32Array()
 	var zones: Array[Dictionary] = []
 	for zone in _sim.state.zones:
 		zones.append({"x_min": to_px(Vector2(zone.x_min, 0.0)).x, "x_max": to_px(Vector2(zone.x_max, 0.0)).x})

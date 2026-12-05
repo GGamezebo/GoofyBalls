@@ -27,6 +27,13 @@ enum Kind { TWO_TEAM_POINTS }
 @export_range(1.0, 60.0, 0.5) var pickup_life_time: float = 12.0
 ## A pickup touched with a full slot replaces the one in it (off = it stays on the court).
 @export var pickup_replace_full_slot: bool = false
+## World events happen (`EnvDirector`).
+@export var env_enabled: bool = true
+## Seconds between events (from the match start or the end of the last one): random in between.
+@export_range(3.0, 120.0, 0.5) var env_interval_min_time: float = 12.0
+@export_range(3.0, 120.0, 0.5) var env_interval_max_time: float = 18.0
+## Seconds an event is announced before it starts.
+@export_range(0.0, 3.0, 0.1) var env_warning_time: float = 1.5
 
 
 func to_dict() -> Dictionary:
@@ -37,4 +44,6 @@ func to_dict() -> Dictionary:
 		"pickups_enabled": pickups_enabled, "pickup_interval_min_time": pickup_interval_min_time,
 		"pickup_interval_max_time": pickup_interval_max_time, "pickups_max": pickups_max,
 		"pickup_life_time": pickup_life_time, "pickup_replace_full_slot": pickup_replace_full_slot,
+		"env_enabled": env_enabled, "env_interval_min_time": env_interval_min_time,
+		"env_interval_max_time": env_interval_max_time, "env_warning_time": env_warning_time,
 	}

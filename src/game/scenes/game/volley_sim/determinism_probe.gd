@@ -8,7 +8,7 @@ extends Resource
 @export var setup: MatchSetup
 ## The game's buffs.
 @export var buff_catalog: BuffCatalog
-## Off = no pickups on the court (the plain-physics golden hash); on = chaos golden (step 14).
+## Off = no pickups, no world events (the plain-physics golden hash); on = chaos golden (step 14).
 @export var chaos: bool = false
 @export var ticks: int = 3600
 ## Recorded by `tests/cases/test_determinism.gd` (prints it when it differs).
@@ -21,6 +21,7 @@ func run() -> Dictionary:
 	var config := setup.to_sim_config()
 	if not chaos:
 		(config["rules"] as Dictionary)["pickups_enabled"] = false
+		(config["rules"] as Dictionary)["env_enabled"] = false
 	sim.reset(config, buff_catalog)
 	var count := sim.player_count()
 	for tick in ticks:

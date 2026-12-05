@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_tab.gd" id="1_tab"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_row.tscn" id="2_row"]
 
-[node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "pickups_toggle", "pickup_now_button", "clear_button", "online_note")]
+[node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "pickups_toggle", "pickup_now_button", "clear_button", "online_note", "env_label", "env_toggle", "event_now_button")]
 theme_override_constants/separation = 8
 script = ExtResource("1_tab")
 status_label = NodePath("Status")
@@ -15,6 +15,9 @@ pickups_toggle = NodePath("Scroll/Box/PickupsOn")
 pickup_now_button = NodePath("Scroll/Box/Buttons/PickupNow")
 clear_button = NodePath("Scroll/Box/Buttons/Clear")
 online_note = NodePath("OnlineNote")
+env_label = NodePath("Scroll/Box/Env")
+env_toggle = NodePath("Scroll/Box/EnvOn")
+event_now_button = NodePath("Scroll/Box/Buttons/EventNow")
 row_template = ExtResource("2_row")
 
 [node name="Status" type="Label" parent="."]
@@ -54,6 +57,12 @@ theme_override_font_sizes/font_size = 18
 text = "Пикапы: следующий через 3,1 с · на корте 1 / 2"
 autowrap_mode = 3
 
+[node name="Env" type="Label" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "События: следующее через 12.0 с"
+autowrap_mode = 3
+
 [node name="Live" type="VBoxContainer" parent="Scroll/Box"]
 layout_mode = 2
 theme_override_constants/separation = 2
@@ -84,6 +93,12 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 18
 text = "Пикапы на корте"
 
+[node name="EnvOn" type="CheckButton" parent="Scroll/Box"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "События окружения"
+
 [node name="Buttons" type="HBoxContainer" parent="Scroll/Box"]
 layout_mode = 2
 
@@ -94,6 +109,14 @@ focus_mode = 0
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 18
 text = "Пикап сейчас"
+
+[node name="EventNow" type="Button" parent="Scroll/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 18
+text = "Событие сейчас"
 
 [node name="Clear" type="Button" parent="Scroll/Box/Buttons"]
 layout_mode = 2

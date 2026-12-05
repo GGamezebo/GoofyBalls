@@ -76,6 +76,7 @@ func reset(config: Dictionary, catalog: BuffCatalog = null) -> void:
 	_ring_wanted = -1
 	_sync_soft_body()
 	_build_phases() # enters SERVE
+	buffs.on_match_start()
 
 
 ## Plain-Dictionary snapshot for rollback (SyncManager stores and hashes it) and save files.
@@ -111,6 +112,7 @@ func is_match_over() -> bool:
 func step(inputs: Array) -> void:
 	state.tick += 1
 	_sync_soft_body()
+	buffs.update_geometry()
 	for i in state.players.size():
 		if state.players[i].out:
 			continue

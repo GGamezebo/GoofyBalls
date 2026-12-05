@@ -22,6 +22,8 @@ extends CanvasLayer
 ## Pickup slot of each local player (P1 bottom left, P2 bottom right). On a touch screen P1's slot
 ## is shown on the «Действие» button instead.
 @export var slots: Array[HudSlot] = []
+## World event banner (bottom centre).
+@export var env_label: Label
 
 var _listener := EventListener.new()
 var _info: Dictionary = {}
@@ -35,6 +37,7 @@ func _ready() -> void:
 	_listener.add(game_events.ev_match_over, _on_match_over)
 	_listener.add(game_events.ev_status, _on_status)
 	_listener.add(game_events.ev_slot_changed, _on_slot_changed)
+	_listener.add(game_events.ev_env_changed, _on_env_changed)
 	_listener.add(pause_button.pressed, _open_pause)
 	_listener.add(resume_button.pressed, _close_pause)
 	_listener.add(exit_button.pressed, func() -> void: game_events.ev_exit_requested.emit())
@@ -44,6 +47,7 @@ func _ready() -> void:
 	status_label.visible = false
 	for slot in slots:
 		slot.visible = false
+	env_label.visible = false
 
 
 func _exit_tree() -> void:
@@ -121,6 +125,13 @@ func _on_slot_changed(local_index: int, info: Dictionary) -> void:
 		slots[local_index].visible = false
 	else:
 		slots[local_index].show_slot(info)
+
+
+func _on_env_changed(info: Dictionary) -> void:
+	var text := str(info.get("text", ""))
+	env_label.visible = not text.is_empty()
+	env_label.text = text
+	env_label.add_theme_color_override("font_color", info.get("color", Color.WHITE))
 
 
 func _on_status(text: String) -> void:

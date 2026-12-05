@@ -7,7 +7,7 @@
 [ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="6_th"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_slot.tscn" id="7_slot"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots", "env_label")]
 script = ExtResource("1_hud")
 game_events = ExtResource("2_ev")
 palette = ExtResource("3_pal")
@@ -23,6 +23,7 @@ exit_button = NodePath("Root/PauseOverlay/Center/Panel/Box/Exit")
 pause_note = NodePath("Root/PauseOverlay/Center/Panel/Box/Note")
 virtual_controls = NodePath("Root/VirtualControls")
 slots = [NodePath("Root/SlotA"), NodePath("Root/SlotB")]
+env_label = NodePath("Root/EnvBanner")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -61,6 +62,26 @@ offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
+
+[node name="EnvBanner" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -84.0
+offset_right = 400.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0.03, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 34
+text = "⚠ Луна через 1.5 с"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="ScorePanel" type="PanelContainer" parent="Root"]
 layout_mode = 1

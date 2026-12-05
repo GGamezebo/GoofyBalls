@@ -62,6 +62,18 @@ func setup(p_court: Rect2, p_nets: Array[Dictionary], p_zones: Array[Dictionary]
 		view.setup(Vector2(float(net["x"]), top), floor_y - top, float(net["w"]))
 
 
+## Nets moved or resized (a buff): same nets, new numbers (`setup` format).
+func update_nets(p_nets: Array[Dictionary]) -> void:
+	if p_nets.size() != nets_parent.get_child_count():
+		setup(court, p_nets, zones)
+		return
+	nets = p_nets
+	var floor_y := court.end.y
+	for k in nets.size():
+		var top := float(nets[k]["top"])
+		(nets_parent.get_child(k) as NetView).setup(Vector2(float(nets[k]["x"]), top), floor_y - top, float(nets[k]["w"]))
+
+
 func flash_zone(zone: int, color: Color) -> void:
 	if zone < 0 or zone >= zones.size():
 		return

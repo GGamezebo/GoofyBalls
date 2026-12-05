@@ -34,6 +34,7 @@ var _finished: bool = false
 var _gate: MatchEventGate
 ## Last [slot, out] sent to the HUD per local player.
 var _slot_shown: Array = []
+var _env_shown: String = ""
 
 
 func initialize(data: Dictionary) -> void:
@@ -72,6 +73,8 @@ func initialize(data: Dictionary) -> void:
 	game_events.ev_match_started.emit(_match_info(local_slots))
 	_slot_shown.clear()
 	_update_slots()
+	_env_shown = ""
+	_update_env()
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
@@ -103,6 +106,7 @@ func _process(_delta: float) -> void:
 		return
 	_gate.release(_session.confirmed_tick())
 	_update_slots()
+	_update_env()
 	if _gate.is_over_confirmed() and _sim.state.phase_ticks >= end_linger_ticks:
 		_finish(false, MatchSession.AbortReason.NONE)
 
@@ -118,6 +122,30 @@ func _update_slots() -> void:
 			continue
 		_slot_shown[k] = shown
 		game_events.ev_slot_changed.emit(k, _slot_info(player))
+
+
+## World event banner: «⚠ Луна через 1.2 с» while announced, «Л Луна · 7 с» while it runs.
+func _update_env() -> void:
+	var state := _sim.state
+	var text := ""
+	var color := Color.WHITE
+	var warning := false
+	if state.env_def >= 0:
+		var def := buff_catalog.buff(state.env_def)
+		if def != null:
+			text = "⚠ %s через %.1f с" % [def.title, float(state.env_warn) / float(VolleySim.TICK_RATE)]
+			color = def.color
+			warning = true
+	else:
+		var event := _sim.buffs.active_event()
+		if event != null:
+			var def := buff_catalog.buff(event.def)
+			text = "%s %s · %d с" % [def.letter, def.title, ceili(float(event.left) / float(VolleySim.TICK_RATE))]
+			color = def.color
+	if text == _env_shown:
+		return
+	_env_shown = text
+	game_events.ev_env_changed.emit({"text": text, "color": color, "warning": warning})
 
 
 func _slot_info(player: SimPlayer) -> Dictionary:

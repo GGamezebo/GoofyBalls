@@ -6,17 +6,21 @@ extends DebugTab
 ## - Live (10× a second, online too): each player's slot and state, active buffs with time left
 ##   (✕ ends one), world objects (✕ removes one), the pickup spawner's timer.
 ## - Actions (offline battles only: online they would desync the match): per catalog buff «В слот»
-##   / «Сейчас» (pickups), «Выдать» (passives), «Запустить» (events) for the player picked in
-##   «Кому»; pickups on the court on / off, «Пикап сейчас», «Убрать всё».
+##   / «Сейчас» (pickups), «Выдать» (passives), «Запустить» / «С предупреждением» (events) for the
+##   player picked in «Кому»; pickups and world events on / off, «Пикап сейчас», «Событие сейчас»,
+##   «Убрать всё».
 ## Edits `SimState` and `sim.cfg` between ticks, like the «Способности» tab.
 
 @export var status_label: Label
 @export var pickups_label: Label
+@export var env_label: Label
 @export var live_box: Container
 @export var who_picker: OptionButton
 @export var actions_box: Container
 @export var pickups_toggle: CheckButton
 @export var pickup_now_button: Button
+@export var env_toggle: CheckButton
+@export var event_now_button: Button
 @export var clear_button: Button
 @export var online_note: Label
 ## Line template (`BuffsDebugRow`) for live entries and catalog buffs.
@@ -43,6 +47,8 @@ func attach(_target: Node, memory: Dictionary) -> void:
 	_listener.add(who_picker.item_selected, func(index: int) -> void: _memory["who"] = index)
 	_listener.add(pickups_toggle.toggled, _set_pickups)
 	_listener.add(pickup_now_button.pressed, _pickup_now)
+	_listener.add(env_toggle.toggled, _set_env)
+	_listener.add(event_now_button.pressed, _event_now)
 	_listener.add(clear_button.pressed, _clear_all)
 	on_target_changed(null)
 
@@ -82,12 +88,14 @@ func _refresh_live() -> void:
 	if _sim == null:
 		status_label.text = "Нет боя: состояние появится в бою."
 		pickups_label.text = ""
+		env_label.text = ""
 		_show_live_rows([])
 		return
 	var state := _sim.state
 	status_label.text = "тик %d · %s%s" % [state.tick, String(VolleySim.Phase.keys()[state.phase]).to_lower(),
 		" · онлайн (только просмотр)" if _online else ""]
 	pickups_label.text = _pickups_text()
+	env_label.text = _env_text()
 	var entries: Array = []
 	for i in state.players.size():
 		var player := state.players[i]
@@ -148,6 +156,18 @@ func _pickups_text() -> String:
 			on_court = _sim.buffs.count_hazards((system as PickupSpawner).pickup.id)
 	return "Пикапы: следующий через %s · на корте %d / %d" % [
 		_time_text(_sim.state.pickup_ticks), on_court, _sim.param_i("pickups_max")]
+
+
+func _env_text() -> String:
+	var state := _sim.state
+	if not _sim.param_b("env_enabled"):
+		return "События: выкл."
+	if state.env_def >= 0:
+		return "События: предупреждение «%s», %s" % [_buff_title(state.env_def), _time_text(state.env_warn)]
+	var event := _sim.buffs.active_event()
+	if event != null:
+		return "События: идёт «%s»" % _buff_title(event.def)
+	return "События: следующее через %s" % _time_text(state.env_ticks)
 
 
 func _buff_title(def_id: int) -> String:
@@ -222,8 +242,9 @@ func _build_actions() -> void:
 				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Выдать")
 				_listener.add(row.button_a.pressed, _give_passive.bind(def.id))
 			BuffDef.Kind.ENV:
-				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Запустить")
+				row.setup("%s %s · %s" % [def.letter, def.title, kind_name], "Запустить", "С предупреждением")
 				_listener.add(row.button_a.pressed, _start_event.bind(def.id))
+				_listener.add(row.button_b.pressed, _warn_event.bind(def.id))
 
 
 func _refresh_controls() -> void:
@@ -232,12 +253,15 @@ func _refresh_controls() -> void:
 	who_picker.disabled = not editable
 	pickups_toggle.disabled = not editable
 	pickup_now_button.disabled = not editable
+	env_toggle.disabled = not editable
+	event_now_button.disabled = not editable
 	clear_button.disabled = not editable
 	for row in _action_rows:
 		row.button_a.disabled = not editable
 		row.button_b.disabled = not editable
 	if _sim != null:
 		pickups_toggle.set_pressed_no_signal(_sim.param_b("pickups_enabled"))
+		env_toggle.set_pressed_no_signal(_sim.param_b("env_enabled"))
 
 
 func _can_edit() -> bool:
@@ -272,10 +296,42 @@ func _give_passive(def_id: int) -> void:
 func _start_event(def_id: int) -> void:
 	if not _can_edit():
 		return
-	var buff := _sim.buffs.grant(def_id, SimBuff.Target.GLOBAL, -1, -1)
-	if buff != null:
-		_sim.buffs.fire_buff(HookBinding.Hook.ACTIVATE, buff)
+	_end_event()
+	_sim.buffs.start_event(def_id)
 	log_channel.info("buff_debug_event", {"def": def_id, "tick": _sim.state.tick})
+
+
+## Through the director: the banner, then the event (the running one ends first).
+func _warn_event(def_id: int) -> void:
+	if not _can_edit():
+		return
+	_end_event()
+	EnvDirector.warn(_sim.buffs, def_id)
+	log_channel.info("buff_debug_event_warn", {"def": def_id, "tick": _sim.state.tick})
+
+
+## The director draws the next event now (it is announced first).
+func _event_now() -> void:
+	if not _can_edit():
+		return
+	_end_event()
+	_sim.state.env_ticks = 0
+	log_channel.info("buff_debug_event_now", {"tick": _sim.state.tick})
+
+
+func _set_env(on: bool) -> void:
+	if not _can_edit():
+		return
+	(_sim.cfg["rules"] as Dictionary)["env_enabled"] = on
+	log_channel.info("buff_debug_env", {"on": on})
+
+
+## One event at a time: the running one and any announcement go.
+func _end_event() -> void:
+	var event := _sim.buffs.active_event()
+	if event != null:
+		_sim.buffs.end_buff(event)
+	_sim.state.env_def = -1
 
 
 func _set_pickups(on: bool) -> void:

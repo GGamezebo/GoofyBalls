@@ -241,6 +241,56 @@ func test_super_leg() -> void:
 	expect(sim.state.hazards.is_empty(), "leg gone after the kick")
 
 
+func test_env_director() -> void:
+	var sim := _sim(load(CATALOG_PATH) as BuffCatalog)
+	var rules: Dictionary = sim.cfg["rules"]
+	rules["pickups_enabled"] = false
+	rules["win_score"] = 999 # idle blobs lose points fast: keep the match going
+	var lo := sim.buffs.ticks(float(rules["env_interval_min_time"]))
+	var hi := sim.buffs.ticks(float(rules["env_interval_max_time"]))
+	var warn := sim.buffs.ticks(float(rules["env_warning_time"]))
+	var first := sim.state.env_ticks
+	expect(first >= lo and first <= hi, "first event in 12..18 s (%d ticks)" % first)
+	var starts: Array[int] = []
+	var events: Array[int] = []
+	var warned_at := -1
+	var last_end := 0
+	for _t in 60 * 120:
+		var was_warning := sim.state.env_def >= 0
+		var had_event := sim.buffs.active_event() != null
+		sim.step([VolleySim.neutral_input(), VolleySim.neutral_input()])
+		if sim.state.phase == VolleySim.Phase.MATCH_END:
+			break
+		if not was_warning and sim.state.env_def >= 0:
+			warned_at = sim.state.tick
+			var gap := sim.state.tick - last_end
+			expect(gap >= lo and gap <= hi + 1, "warning %d ticks after the last event (12..18 s)" % gap)
+		var event := sim.buffs.active_event()
+		if event != null and not had_event:
+			starts.append(sim.state.tick)
+			events.append(event.def)
+			expect_eq(sim.state.tick - warned_at, warn, "starts after the 1.5 s warning")
+		if event == null and had_event:
+			last_end = sim.state.tick - 1
+	expect(starts.size() >= 3, "several events in 2 minutes (%d)" % starts.size())
+	for k in range(1, events.size()):
+		expect(events[k] != events[k - 1], "never the same event twice in a row")
+
+
+func test_net_follows_its_numbers() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	var net := sim.state.nets[0]
+	var base := net.top
+	sim.buffs.start_event(21)
+	_idle(sim, 60)
+	expect(absf(net.top - base * 1.4) < 0.0001, "net rose to ×1.4 (%.2f)" % net.top)
+	sim.buffs.on_rally_end()
+	for buff in sim.state.buffs.duplicate():
+		sim.buffs.end_buff(buff)
+	_idle(sim, 1)
+	expect(absf(net.top - base) < 0.0001, "back to the preset")
+
+
 func test_catalog_lists_every_def_once() -> void:
 	var catalog := load(CATALOG_PATH) as BuffCatalog
 	var listed := {}

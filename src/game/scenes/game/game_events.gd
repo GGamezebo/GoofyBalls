@@ -19,6 +19,9 @@ signal ev_match_over(winner_team: int)
 ## (an empty slot shows the self-destruct sign; an empty `letter` = nothing to show).
 @warning_ignore("unused_signal")
 signal ev_slot_changed(local_index: int, info: Dictionary)
+## World event banner: `text` ("" hides it), `color`, `warning` (announced, not started yet).
+@warning_ignore("unused_signal")
+signal ev_env_changed(info: Dictionary)
 ## Short status line ("" hides it).
 @warning_ignore("unused_signal")
 signal ev_status(text: String)

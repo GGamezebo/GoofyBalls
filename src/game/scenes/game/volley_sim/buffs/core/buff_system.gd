@@ -280,6 +280,20 @@ func on_rally_end() -> void:
 		system.on_rally_end(self)
 
 
+## The match was just set up: the directors start their timers.
+func on_match_start() -> void:
+	for system in catalog.systems:
+		if system != null:
+			system.on_match_start(self)
+
+
+## Start of every tick: the court follows its numbers (a buff may raise or drop the nets).
+func update_geometry() -> void:
+	for net in sim.state.nets:
+		net.top = sim.param("net_height", net)
+		net.half_w = sim.param("net_half_width", net)
+
+
 ## New serve (players lined up): SERVE hooks.
 func on_serve() -> void:
 	var buffs := sim.state.buffs
@@ -598,9 +612,12 @@ func rng_ticks(min_name: String, max_name: String) -> int:
 	return lo + rng(hi - lo + 1)
 
 
-## A buff id of `kind` drawn from its deck by `BuffDef.weight` (catalog order); -1 = empty deck.
-func draw(kind: BuffDef.Kind) -> int:
+## A buff id of `kind` drawn from its deck by `BuffDef.weight` (catalog order), never `exclude`
+## (unless it is the only one); -1 = empty deck.
+func draw(kind: BuffDef.Kind, exclude: int = -1) -> int:
 	var deck := catalog.deck(kind)
+	if deck.size() > 1 and exclude >= 0:
+		deck = deck.filter(func(def: BuffDef) -> bool: return def.id != exclude)
 	if deck.is_empty():
 		return -1
 	var total := 0.0
@@ -612,3 +629,21 @@ func draw(kind: BuffDef.Kind) -> int:
 		if roll < 0.0:
 			return def.id
 	return deck.back().id
+
+
+## Starts world event `def_id` for everyone (GRANT, ACTIVATE).
+func start_event(def_id: int) -> SimBuff:
+	var buff := grant(def_id, SimBuff.Target.GLOBAL, -1)
+	if buff != null:
+		fire_buff(Hook.ACTIVATE, buff)
+	return buff
+
+
+## The running world event (a global ENV buff), null = none.
+func active_event() -> SimBuff:
+	for buff in sim.state.buffs:
+		if buff.target_kind == SimBuff.Target.GLOBAL:
+			var def := catalog.buff(buff.def)
+			if def != null and def.kind == BuffDef.Kind.ENV:
+				return buff
+	return null
