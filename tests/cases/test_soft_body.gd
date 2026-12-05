@@ -42,7 +42,15 @@ func test_ring_dirs_are_unit_and_evenly_spaced() -> void:
 func test_rigid_blob_snapshot_has_no_ring() -> void:
 	var sim := _sim(0)
 	sim.step(_idle(sim))
+	expect(not sim.soft_body, "0 points = jelly off")
 	expect(not (sim.state.players[0].to_dict() as Dictionary).has("ro"), "rigid blob keeps the old snapshot")
+	var config := sim.cfg.duplicate(true)
+	config["physics"]["soft_points"] = 32
+	config["physics"]["soft_body"] = false
+	var flagged := VolleySim.new()
+	flagged.reset(config)
+	flagged.step(_idle(flagged))
+	expect(not flagged.soft_body and flagged.state.players[0].ring_off.is_empty(), "the flag off = no ring, whatever the points")
 	var soft := _sim(16)
 	soft.step(_idle(soft))
 	expect_eq(soft.state.players[0].ring_off.size(), 16, "soft blob has its ring")
@@ -106,6 +114,19 @@ func test_ball_meets_the_outline() -> void:
 	for i in player.ring_off.size():
 		player.ring_off[i] = -0.3 * sim.ring_ys[i] * sim.ring_ys[i] # squashed: top and bottom pulled in
 	expect(SimSoftBody.contact(sim, player, false, player.x, high_y, ball_radius).is_empty(), "the same ball misses a squashed blob")
+
+
+func test_jelly_switches_live() -> void:
+	var sim := _sim(0)
+	var rigid := sim.save_state()
+	sim.cfg["physics"]["soft_points"] = 16
+	sim.step(_idle(sim))
+	expect(sim.soft_body and sim.state.players[0].ring_off.size() == 16, "switched on mid-match: rings appear")
+	sim.load_state(rigid)
+	expect_eq(sim.state.players[0].ring_off.size(), 16, "a rigid snapshot loaded while jelly is on gets rings")
+	sim.cfg["physics"]["soft_body"] = false
+	sim.step(_idle(sim))
+	expect(not sim.soft_body and sim.state.players[0].ring_off.is_empty(), "switched off: rings gone")
 
 
 func test_save_load_mid_rally_with_soft_body() -> void:

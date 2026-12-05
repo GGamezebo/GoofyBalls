@@ -90,7 +90,7 @@ func _step_stuck(sim: VolleySim, ball: SimBall) -> void:
 		nx = dx / dist
 		ny = dy / dist
 	var surface_speed := 0.0
-	if not player.ring_off.is_empty():
+	if sim.soft_body:
 		# Launch off the jelly outline where the ball sits now (a dent or a splat tilts the shot);
 		# the wide reach finds the edge even if the jelly sagged away from the riding ball.
 		var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(ball.stick_player), ball.x, ball.y, sim.param("ball_radius") + sim.param("blob_radius"))
@@ -187,12 +187,12 @@ func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 	var state := sim.state
 	var physics: Dictionary = sim.cfg["physics"]
 	var reach := sim.param("blob_radius") + sim.param("ball_radius")
+	var soft := sim.soft_body
 	for i in state.players.size():
 		var player := state.players[i]
 		var nx: float
 		var ny: float
 		var surface_speed := 0.0
-		var soft := not player.ring_off.is_empty()
 		if soft:
 			# Soft body: the ball meets the jelly outline, not a circle.
 			var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(i), ball.x, ball.y, sim.param("ball_radius"))

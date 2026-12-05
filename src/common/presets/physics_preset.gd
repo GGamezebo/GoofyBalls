@@ -5,6 +5,11 @@ extends Resource
 ## Balance knobs: every number the sim uses for movement, hits and the ball lives here, so a
 ## preset is tuned in the inspector (hover a field for what it does).
 
+## Jelly physics: the blob is a soft body inside the sim (knobs in "Soft body" below) and its
+## wobbling outline is the hitbox for the ball. Off = rigid circle and none of that logic runs
+## (no cost, the old snapshot and hash).
+@export var soft_body: bool = true
+
 @export_group("Blob run")
 @export var blob_radius: float = 0.5
 ## Top run speed on the floor (m/s).
@@ -125,10 +130,11 @@ extends Resource
 
 
 @export_group("Soft body")
-## Blob body as a spring ring inside the sim (Gish tar): its outline is the hitbox, so dents,
-## sagging, stretching and wobble change how the ball bounces. 0 = rigid circle (the old blob).
-## Else the ring points, rounded down to a power of two (16 or 32 is plenty).
-@export var soft_points: int = 0
+## Blob body as a spring ring inside the sim (Gish tar), on with `soft_body`: its outline is the
+## hitbox, so dents, sagging, stretching and wobble change how the ball bounces.
+## Ring points while `soft_body` is on, rounded down to a power of two (16 or 32 is plenty; 0 =
+## rigid too).
+@export var soft_points: int = 32
 ## Wobble frequency (Hz) and damping ratio: low = slow gooey tar, high = rubber.
 @export var soft_hz: float = 2.2
 @export_range(0.0, 2.0) var soft_damping: float = 0.28
@@ -190,7 +196,7 @@ func to_dict() -> Dictionary:
 		"ball_gravity": ball_gravity, "ball_damp": ball_damp, "ball_bounce": ball_bounce,
 		"ball_grip": ball_grip, "ball_stick_ticks": ball_stick_ticks,
 		"ball_max_speed": ball_max_speed, "ball_substeps": ball_substeps,
-		"soft_points": soft_points, "soft_hz": soft_hz, "soft_damping": soft_damping,
+		"soft_body": soft_body, "soft_points": soft_points, "soft_hz": soft_hz, "soft_damping": soft_damping,
 		"soft_tension": soft_tension, "soft_min_offset": soft_min_offset, "soft_max_offset": soft_max_offset,
 		"soft_substeps": soft_substeps, "soft_floor_flatten": soft_floor_flatten,
 		"soft_stretch_per_mps": soft_stretch_per_mps, "soft_max_stretch": soft_max_stretch,
