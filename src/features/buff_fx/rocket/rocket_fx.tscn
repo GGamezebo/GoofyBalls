@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/buff_fx/orb/orb_fx.gd" id="1_fx"]
+
+[sub_resource type="Gradient" id="Gradient_rocket"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 0.8, 1, 1, 0.35, 0.2, 1, 1, 0.2, 0.1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_rocket"]
+gradient = SubResource("Gradient_rocket")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="RocketFx" type="Node2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("1_fx")
+sprite = NodePath("Rocket")
+design_radius_px = 32.0
+spin_hz = 2.0
+
+[node name="Rocket" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_rocket")

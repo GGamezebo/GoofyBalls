@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="4_spawn"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/below_ceiling_placement.gd" id="5_top"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/ufo_ship.tres" id="6_ship"]
+
+[sub_resource type="Resource" id="Resource_top"]
+script = ExtResource("5_top")
+
+[sub_resource type="Resource" id="Resource_spawn"]
+script = ExtResource("4_spawn")
+hazard = ExtResource("6_ship")
+at = SubResource("Resource_top")
+
+[sub_resource type="Resource" id="Resource_activate"]
+script = ExtResource("2_hook")
+hook = 1
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_spawn")])
+
+[resource]
+script = ExtResource("1_def")
+id = 24
+kind = 2
+title = "НЛО"
+letter = "👾"
+color = Color(0.5, 1, 0.4, 1)
+duration_time = 10.0
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_activate")])

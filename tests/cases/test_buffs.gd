@@ -291,6 +291,31 @@ func test_net_follows_its_numbers() -> void:
 	expect(absf(net.top - base) < 0.0001, "back to the preset")
 
 
+func test_ufo_rockets() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	(sim.cfg["rules"] as Dictionary)["env_enabled"] = false
+	var event := sim.buffs.start_event(24)
+	expect_eq(sim.buffs.count_hazards(103), 1, "UFO under the ceiling")
+	var fired := {}
+	var blasts := {}
+	for _t in sim.buffs.ticks(4.0):
+		_idle(sim, 1)
+		for hazard in sim.state.hazards:
+			if hazard.def == 104:
+				fired[hazard.uid] = true
+			elif hazard.def == 105:
+				blasts[hazard.uid] = true
+	expect(fired.size() >= 2, "a rocket every 1.5 s (%d)" % fired.size())
+	expect(not blasts.is_empty(), "rockets blow up on what they hit")
+	sim.buffs.end_buff(event)
+	expect_eq(sim.buffs.count_hazards(103), 0, "UFO leaves with its event")
+	# A rocket straight down blows up on the floor.
+	var rocket := sim.buffs.spawn_hazard(104, 0.0, 0.5, -1, -1)
+	rocket.vy = -7.0
+	_idle(sim, 10)
+	expect(sim.state.hazards.find(rocket) < 0, "rocket gone at the floor")
+
+
 func test_catalog_lists_every_def_once() -> void:
 	var catalog := load(CATALOG_PATH) as BuffCatalog
 	var listed := {}

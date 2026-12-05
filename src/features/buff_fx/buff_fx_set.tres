@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://src/features/buff_fx/blast/blast_fx.tscn" id="3_blast"]
 [ext_resource type="PackedScene" path="res://src/features/buff_fx/portal_ring/portal_ring_fx.tscn" id="4_ring"]
 [ext_resource type="PackedScene" path="res://src/features/buff_fx/leg/leg_fx.tscn" id="5_leg"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/ufo/ufo_fx.tscn" id="6_ufo"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/rocket/rocket_fx.tscn" id="7_rocket"]
 
 [resource]
 script = ExtResource("1_set")
@@ -12,5 +14,7 @@ templates = Dictionary[int, PackedScene]({
 100: ExtResource("2_pickup"),
 105: ExtResource("3_blast"),
 101: ExtResource("4_ring"),
-102: ExtResource("5_leg")
+102: ExtResource("5_leg"),
+103: ExtResource("6_ufo"),
+104: ExtResource("7_rocket")
 })

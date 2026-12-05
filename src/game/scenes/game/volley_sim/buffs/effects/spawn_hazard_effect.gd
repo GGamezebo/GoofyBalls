@@ -3,7 +3,8 @@ extends BuffEffect
 
 ## Puts a world object of the buff (it goes when the buff ends) at `at`, or where the hook is
 ## (the object, else the owner). With `pair` a second object is put at `pair_at` (it sees the
-## first as `ctx.anchor`) and the two are linked (portal rings).
+## first as `ctx.anchor`) and the two are linked (portal rings). With `aim` it is launched at the
+## chosen player's blob at `speed` m/s (rocket).
 
 @export var hazard: HazardDef
 ## Empty = where the hook is.
@@ -11,6 +12,11 @@ extends BuffEffect
 ## Second, linked object; empty = none.
 @export var pair: HazardDef
 @export var pair_at: HazardPlacement
+## Launch at this player (first one picked); empty = stays still.
+@export var aim: TargetSelector
+@export var speed: float = 7.0
+## The object lives on its own (not removed when the buff ends: rockets in flight land).
+@export var detached: bool = false
 
 
 func run(sys: BuffSystem, ctx: BuffContext) -> void:
@@ -30,7 +36,25 @@ func _spawn(sys: BuffSystem, ctx: BuffContext, def: HazardDef, placement: Hazard
 	ctx.locate(sys)
 	if placement != null:
 		placement.place(sys, ctx)
-	var spot := sys.spawn_hazard(def.id, ctx.x, ctx.y, ctx.owner, ctx.source_uid())
+	var spot := sys.spawn_hazard(def.id, ctx.x, ctx.y, ctx.owner, -1 if detached else ctx.source_uid())
+	if spot != null and aim != null:
+		_launch(sys, ctx, spot)
 	if spot != null and def.motion != null:
 		def.motion.step(sys, spot) # in place from the first frame
 	return spot
+
+
+func _launch(sys: BuffSystem, ctx: BuffContext, spot: SimHazard) -> void:
+	var picked := aim.select(sys, ctx)
+	if picked.is_empty():
+		spot.vy = -speed
+		return
+	var target := sys.sim.state.players[picked[0]]
+	var dx := target.x - spot.x
+	var dy := target.y - spot.y
+	var length := sqrt(dx * dx + dy * dy)
+	if length < 0.001:
+		spot.vy = -speed
+		return
+	spot.vx = dx / length * speed
+	spot.vy = dy / length * speed

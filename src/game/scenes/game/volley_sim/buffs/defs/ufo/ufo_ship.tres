@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="HazardDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hazard_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/every_ticks_effect.gd" id="4_every"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="5_spawn"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/random_in_play_selector.gd" id="6_random"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/motions/ping_pong_motion.gd" id="7_pingpong"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/rocket.tres" id="8_rocket"]
+
+[sub_resource type="Resource" id="Resource_pingpong"]
+script = ExtResource("7_pingpong")
+
+[sub_resource type="Resource" id="Resource_random"]
+script = ExtResource("6_random")
+
+[sub_resource type="Resource" id="Resource_fire"]
+script = ExtResource("5_spawn")
+hazard = ExtResource("8_rocket")
+aim = SubResource("Resource_random")
+speed = 7.0
+detached = true
+
+[sub_resource type="Resource" id="Resource_every"]
+script = ExtResource("4_every")
+period_time = 1.5
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_fire")])
+
+[sub_resource type="Resource" id="Resource_tick"]
+script = ExtResource("2_hook")
+hook = 8
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_every")])
+
+[resource]
+script = ExtResource("1_def")
+id = 103
+title = "НЛО"
+shape = 1
+w = 0.8
+h = 0.3
+motion = SubResource("Resource_pingpong")
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_tick")])
