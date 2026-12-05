@@ -786,3 +786,17 @@ func test_wall_bounce_is_soft_and_grips() -> void:
 	ball = sim.state.balls[0]
 	expect(ball.vx < 0.0 and absf(ball.vx) <= 10.0 * sim.param("ball_bounce") + 0.01, "bounced back softer")
 	expect(ball.vy < 5.0 * (1.0 - sim.param("ball_grip")) + 0.01, "wall grip slows the slide")
+
+
+func test_param_sections_have_no_shared_keys() -> void:
+	begin("param: physics / arena / rules keys never overlap")
+	var setup := load(SETUP_PATH) as MatchSetup
+	var config := setup.to_sim_config()
+	var seen := {}
+	for section in VolleySim.PARAM_SECTIONS:
+		for key in (config[section] as Dictionary):
+			expect(not seen.has(key), "%s in %s and %s" % [key, seen.get(key, ""), section])
+			seen[key] = section
+	var sim := _new_sim()
+	expect_eq(sim.param("net_height"), float(config["arena"]["net_height"]), "arena knob through param")
+	expect_eq(sim.param_i("max_touches"), int(config["rules"]["max_touches"]), "rules knob through param_i")

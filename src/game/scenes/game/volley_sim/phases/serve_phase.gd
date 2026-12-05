@@ -17,10 +17,8 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 	super(prev_state, event_data)
 	var sim := _sim()
 	var state := sim.state
-	var arena: Dictionary = sim.cfg["arena"]
 	state.reset_touches()
 
-	var radius := sim.param("blob_radius")
 	var team_sizes: Array = sim.cfg["team_sizes"]
 	var index := 0
 	for team in team_sizes.size():
@@ -30,7 +28,7 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 			var player := state.players[index]
 			var t := float(k + 1) / float(size + 1)
 			player.x = zone.x_min + (zone.x_max - zone.x_min) * t
-			player.y = radius
+			player.y = sim.param("blob_radius", player)
 			player.vx = 0.0
 			player.vy = 0.0
 			player.cling = 0
@@ -40,6 +38,7 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 			player.peak_hold = 0
 			player.wall_phase = SimPlayer.WallPhase.DECEL
 			player.wall_timer = 0
+			player.out = false
 			index += 1
 
 	var server := _first_player_of(state, state.serving_team)
@@ -50,8 +49,8 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 	elif server_x > 0.0:
 		toward_center = -1.0
 	var ball := state.balls[0]
-	ball.x = server_x + toward_center * float(arena["serve_offset"])
-	ball.y = float(arena["serve_height"])
+	ball.x = server_x + toward_center * sim.param("serve_offset")
+	ball.y = sim.param("serve_height")
 	ball.vx = 0.0
 	ball.vy = 0.0
 	ball.frozen = true
@@ -59,11 +58,12 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 	ball.cooldown = 0
 	ball.stick = 0
 	ball.stick_player = -1
+	sim.buffs.on_serve()
 
 
 func tick() -> void:
 	var sim := _sim()
-	if _count_tick(sim.state) >= int(sim.cfg["rules"]["serve_delay_ticks"]):
+	if _count_tick(sim.state) >= sim.param_i("serve_delay_ticks"):
 		add_event(SimPhaseEvents.SERVE_DONE)
 
 

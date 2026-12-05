@@ -10,7 +10,7 @@ extends RefCounted
 var tick: int = 0
 var phase: VolleySim.Phase = VolleySim.Phase.SERVE
 var phase_ticks: int = 0
-## xorshift32 state (`VolleySim._next_random`).
+## xorshift32 state (`VolleySim.next_random`).
 var rng: int = 0
 ## Points per team.
 var scores: Array[int] = []
@@ -30,6 +30,20 @@ var touch_player: int = -1
 var point_serial: int = 0
 var point_team: int = -1
 var point_reason: VolleySim.Reason = VolleySim.Reason.NONE
+## Buffs (`BuffSystem`): active buffs and world objects, in hook order.
+var buffs: Array[SimBuff] = []
+var hazards: Array[SimHazard] = []
+## Next uid for a buff or world object.
+var next_uid: int = 1
+## `PickupSpawner`: ticks to the next pickup and the zone whose turn it is.
+var pickup_ticks: int = 0
+var pickup_team: int = 0
+## `EnvDirector`: ticks to the next event (or to its start while warning), the event being
+## warned about (-1 = none), ticks of warning left, the last event (no repeats).
+var env_ticks: int = 0
+var env_def: int = -1
+var env_warn: int = 0
+var env_last: int = -1
 
 
 ## Tick 0, phase SERVE, no score, one frozen ball.
@@ -69,6 +83,12 @@ func to_dict() -> Dictionary:
 	var ball_list: Array = []
 	for ball in balls:
 		ball_list.append(ball.to_dict())
+	var buff_list: Array = []
+	for buff in buffs:
+		buff_list.append(buff.to_dict())
+	var hazard_list: Array = []
+	for hazard in hazards:
+		hazard_list.append(hazard.to_dict())
 	return {
 		"tick": tick,
 		"phase": phase,
@@ -88,6 +108,15 @@ func to_dict() -> Dictionary:
 		"point_serial": point_serial,
 		"point_team": point_team,
 		"point_reason": point_reason,
+		"buffs": buff_list,
+		"hazards": hazard_list,
+		"next_uid": next_uid,
+		"pickup_ticks": pickup_ticks,
+		"pickup_team": pickup_team,
+		"env_ticks": env_ticks,
+		"env_def": env_def,
+		"env_warn": env_warn,
+		"env_last": env_last,
 	}
 
 
@@ -116,4 +145,15 @@ static func from_dict(d: Dictionary) -> SimState:
 	state.point_serial = d["point_serial"]
 	state.point_team = d["point_team"]
 	state.point_reason = int(d["point_reason"]) as VolleySim.Reason
+	for buff in d["buffs"]:
+		state.buffs.append(SimBuff.from_dict(buff))
+	for hazard in d["hazards"]:
+		state.hazards.append(SimHazard.from_dict(hazard))
+	state.next_uid = d["next_uid"]
+	state.pickup_ticks = d["pickup_ticks"]
+	state.pickup_team = d["pickup_team"]
+	state.env_ticks = d["env_ticks"]
+	state.env_def = d["env_def"]
+	state.env_warn = d["env_warn"]
+	state.env_last = d["env_last"]
 	return state

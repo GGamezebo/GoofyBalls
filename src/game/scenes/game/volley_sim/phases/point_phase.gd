@@ -24,15 +24,15 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 	super(prev_state, event_data)
 	for ball in state.balls:
 		ball.freeze()
+	_sim().buffs.on_rally_end()
 
 
 func tick() -> void:
 	var sim := _sim()
 	var state := sim.state
-	var rules: Dictionary = sim.cfg["rules"]
-	if _count_tick(state) < int(rules["point_pause_ticks"]):
+	if _count_tick(state) < sim.param_i("point_pause_ticks"):
 		return
-	var winner := TwoTeamPoints.match_winner(state.scores, int(rules["win_score"]))
+	var winner := TwoTeamPoints.match_winner(state.scores, sim.param_i("win_score"))
 	if winner >= 0:
 		add_event(SimPhaseEvents.MATCH_WON, {"winner_team": winner})
 	else:

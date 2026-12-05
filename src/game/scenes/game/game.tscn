@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://src/common/net/net_link.tres" id="23_link"]
 [ext_resource type="Resource" path="res://src/features/ai_opponent/ai_normal.tres" id="24_ai"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="30_jelly"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres" id="31_buffs"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/buff_fx.tscn" id="32_fx"]
 
 [node name="Game" type="Node" unique_id=2146771662 node_paths=PackedStringArray("match_view", "session_parent")]
 script = ExtResource("1_game")
@@ -26,23 +28,27 @@ palette = ExtResource("6_pal")
 log_settings = ExtResource("7_log")
 net_tuning = ExtResource("8_tune")
 ai_profile = ExtResource("24_ai")
+buff_catalog = ExtResource("31_buffs")
 net_link = ExtResource("23_link")
 match_view = NodePath("MatchView")
 session_parent = NodePath("Sessions")
 
 [node name="Background" parent="." unique_id=369274248 instance=ExtResource("14_bg")]
 
-[node name="MatchView" type="Node2D" parent="." unique_id=1175076562 node_paths=PackedStringArray("court_view", "ball_view", "blobs_parent")]
+[node name="MatchView" type="Node2D" parent="." unique_id=1175076562 node_paths=PackedStringArray("court_view", "ball_view", "blobs_parent", "buff_fx")]
 script = ExtResource("15_mv")
 court_view = NodePath("CourtView")
 ball_view = NodePath("BallView")
 blobs_parent = NodePath("Blobs")
+buff_fx = NodePath("BuffFx")
 blob_template = ExtResource("18_blob")
 blob_jellies = ExtResource("30_jelly")
 log_settings = ExtResource("7_log")
 palette = ExtResource("6_pal")
 
 [node name="CourtView" parent="MatchView" unique_id=1370606984 instance=ExtResource("16_court")]
+
+[node name="BuffFx" parent="MatchView" instance=ExtResource("32_fx")]
 
 [node name="Blobs" type="Node2D" parent="MatchView" unique_id=2069434272]
 

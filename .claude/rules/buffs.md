@@ -4,19 +4,16 @@ paths:
   - "src/features/buff_fx/**"
 ---
 # Buffs / env events
-Effects plug into the sim core, never patch it. Details: `docs/tech/architecture.md` §5.
-- Kinds: PASSIVE (character), PICKUP (1 slot, Action button), ENV (global, EnvDirector).
-- Action: use held pickup; empty → `self_destruct` (once per rally, out until rally ends).
-- Pickup sources: blob touch · ball hits it after our touch (`ball.last_toucher`) · granted by ENV.
-- New buff = `volley_sim/buffs/<id>.tres` (`BuffDef`: int id, kind, duration, modifiers, view fields) + optional `<id>.gd` (extends `BuffBase`) + BuffRegistry entry + `buff_fx/<id>` visual. Number/view-only effects (moon, ice, giant, flip) = `.tres` only.
-- `BuffBase` is stateless like `SimPhase`: no fields, one instance per match; runtime data only in `SimState` (`modifiers[]`, `hazards[]`, player pickup slot).
-- Hooks, called by the core at fixed tick points: on_grant/on_activate/on_tick/on_contact/on_rally_end/on_expire; world objects: on_hazard_tick, on_ball_overlap (inside ball substeps), on_player_overlap.
-- Effects only via sim API: add_modifier, spawn_hazard, despawn, apply_impulse, teleport, explode, rng.
-- World objects = one generic `SimHazard` (def_id, shape, x/y/vx/vy, size, ticks_left, owner, link, data slots a/b/c). A new buff never changes the `to_dict()` schema.
-- Core lacks a capability → add a generic verb/hook the next effects can reuse; never `if def_id == X`.
-- `teleport` bumps the object's `warp_serial`; views snap on it instead of smoothing it as a rollback correction.
-- Modifiers: GLOBAL|TEAM|PLAYER|BALL, ticks_left (-1 permanent); removed on expire.
-- Registry order and state array order = hook call order; int ids, no string `match`.
-- ENV: 1–2s warning first. Camera tilt/flip = `state.view`, not physics.
-- `buff_fx` reads sim `state` only as data, never imports sim types (sim lives in the `game` context); `def_id` → template `.tscn` via its own `.tres`.
-- Add to the generic buff test.
+Buffs are recipes of reusable blocks plugged into the sim core, never patches of it. Details: `docs/tech/architecture.md` §5.
+- Kinds: PASSIVE (character), PICKUP (1 slot, Action button), ENV (global, EnvDirector), ACTION (empty slot → `BuffCatalog.empty_action` = self_destruct).
+- `BuffDef` (.tres, int id, never reused): duration, stack, `rally_scoped`, deck `weight`, `modifiers[]` (`ModifierDef`), `hooks[]` (`HookBinding`: hook → ordered `BuffEffect` blocks). World objects = `HazardDef` (shape, life, hits_*, `motion`, hooks).
+- Blocks = small Resource scripts: `BuffEffect` (`buffs/effects/`), `HazardPlacement`, `HazardMotion`, `TargetSelector`, `SimSystem` (directors). Only `@export` settings, no runtime fields; one instance serves every match.
+- New number/view-only buff = one `.tres` (modifiers only). New behaviour = recipe of existing blocks; missing action → one new block usable by all buffs. Never `if def_id == X` in the core.
+- Runtime data only in `SimState`: `buffs[]` (`SimBuff`), `hazards[]` (`SimHazard`, generic fields + a/b/c), player `slot`/`out`/`action_held`/`warp`, director timers. Modifiers are derived from active buffs, not stored. A new buff never changes the `to_dict()` schema.
+- Numbers: every sim knob via `VolleySim.param(name, target)` (physics → arena → rules; keys never overlap) = preset ⊕ modifiers: SET → MUL → ADD → AT_LEAST/AT_MOST → `BuffCatalog.limits`; `ramp_in/out_time` fade. Targets: TARGET (buff's player/team; global = all), BALL, TARGET_TEAM, OPPONENTS, ALL, NET.
+- Hooks: `HookBinding.Hook` enum; a new hook = enum value + one `fire` call in the core. `BuffContext.handled/cancel` let blocks replace or cancel what the core does next.
+- Effects change the world only through `BuffSystem` verbs (grant, expire, spawn_hazard, despawn, give_to_slot, apply_impulse, teleport, explode, knock_out, touch_ball, rng / rng_between / draw). Randomness only `sys.rng`; no sin/cos; positions as scalar floats (no `Vector2` in state).
+- `teleport` bumps the body's `warp`; views snap on it instead of smoothing it as a rollback correction.
+- `BuffCatalog` (.tres, explicit lists): order = hook order = determinism; append, never sort. Every def `.tres` under `buffs/defs/<name>/` must be in it (test).
+- `buff_fx` reads sim `state` only as plain data from `MatchView`, never imports sim types; `def` id → template `.tscn` via its own `.tres`.
+- Tests: only the generic per-buff test (`tests/cases/test_buffs.gd`) plus core-critical cases.

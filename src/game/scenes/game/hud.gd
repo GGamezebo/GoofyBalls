@@ -19,6 +19,9 @@ extends CanvasLayer
 @export var exit_button: Button
 @export var pause_note: Label
 @export var virtual_controls: VirtualControls
+## Pickup slot of each local player (P1 bottom left, P2 bottom right). On a touch screen P1's slot
+## is shown on the «Действие» button instead.
+@export var slots: Array[HudSlot] = []
 
 var _listener := EventListener.new()
 var _info: Dictionary = {}
@@ -31,6 +34,7 @@ func _ready() -> void:
 	_listener.add(game_events.ev_point, _on_point)
 	_listener.add(game_events.ev_match_over, _on_match_over)
 	_listener.add(game_events.ev_status, _on_status)
+	_listener.add(game_events.ev_slot_changed, _on_slot_changed)
 	_listener.add(pause_button.pressed, _open_pause)
 	_listener.add(resume_button.pressed, _close_pause)
 	_listener.add(exit_button.pressed, func() -> void: game_events.ev_exit_requested.emit())
@@ -38,6 +42,8 @@ func _ready() -> void:
 	point_label.visible = false
 	point_sub_label.visible = false
 	status_label.visible = false
+	for slot in slots:
+		slot.visible = false
 
 
 func _exit_tree() -> void:
@@ -102,6 +108,19 @@ func _on_match_over(winner_team: int) -> void:
 	else:
 		text = "%s победил!" % (str(names[winner_team]) if winner_team < names.size() else "")
 	_flash(text, palette.color(winner_team) if text != "ПОБЕДА!" else Color("#FFD20A"), "", 3.0)
+
+
+func _on_slot_changed(local_index: int, info: Dictionary) -> void:
+	var letter := str(info.get("letter", ""))
+	if local_index == 0 and virtual_controls.visible:
+		virtual_controls.show_action(letter, bool(info.get("out", false)))
+		return
+	if local_index >= slots.size():
+		return
+	if letter.is_empty():
+		slots[local_index].visible = false
+	else:
+		slots[local_index].show_slot(info)
 
 
 func _on_status(text: String) -> void:

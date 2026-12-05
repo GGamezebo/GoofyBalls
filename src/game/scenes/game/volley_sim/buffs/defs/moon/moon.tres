@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/modifier_def.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="Resource_blob"]
+script = ExtResource("2_mod")
+param = "gravity"
+to = 4
+op = 1
+value = 0.3
+ramp_in_time = 0.5
+ramp_out_time = 0.5
+
+[sub_resource type="Resource" id="Resource_ball"]
+script = ExtResource("2_mod")
+param = "ball_gravity"
+to = 4
+op = 1
+value = 0.3
+ramp_in_time = 0.5
+ramp_out_time = 0.5
+
+[resource]
+script = ExtResource("1_def")
+id = 20
+kind = 2
+title = "Луна"
+letter = "Л"
+duration_time = 10.0
+modifiers = Array[ExtResource("2_mod")]([SubResource("Resource_blob"), SubResource("Resource_ball")])

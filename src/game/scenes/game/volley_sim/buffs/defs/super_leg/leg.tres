@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="HazardDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hazard_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/kick_ball_effect.gd" id="4_kick"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/expire_source_effect.gd" id="5_expire"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/motions/follow_owner_motion.gd" id="6_follow"]
+
+[sub_resource type="Resource" id="Resource_follow"]
+script = ExtResource("6_follow")
+
+[sub_resource type="Resource" id="Resource_kick"]
+script = ExtResource("4_kick")
+
+[sub_resource type="Resource" id="Resource_expire"]
+script = ExtResource("5_expire")
+
+[sub_resource type="Resource" id="Resource_ball_hook"]
+script = ExtResource("2_hook")
+hook = 9
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_kick"), SubResource("Resource_expire")])
+
+[resource]
+script = ExtResource("1_def")
+id = 102
+title = "Нога"
+w = 0.4
+hits_ball = true
+motion = SubResource("Resource_follow")
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_ball_hook")])

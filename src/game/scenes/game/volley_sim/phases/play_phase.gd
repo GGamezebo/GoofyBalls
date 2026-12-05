@@ -27,8 +27,6 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 func tick() -> void:
 	var sim := _sim()
 	var state := sim.state
-	var physics: Dictionary = sim.cfg["physics"]
-	var arena: Dictionary = sim.cfg["arena"]
 	var ball := state.balls[0]
 	ball.cooldown = maxi(0, ball.cooldown - 1)
 	if ball.stick > 0:
@@ -37,11 +35,11 @@ func tick() -> void:
 
 	var vx := ball.vx
 	var vy := ball.vy
-	vy -= sim.param("ball_gravity") * VolleySim.DT
-	var damp := maxf(0.0, 1.0 - sim.param("ball_damp") * VolleySim.DT)
+	vy -= sim.param("ball_gravity", ball) * VolleySim.DT
+	var damp := maxf(0.0, 1.0 - sim.param("ball_damp", ball) * VolleySim.DT)
 	vx *= damp
 	vy *= damp
-	var max_speed := sim.param("ball_max_speed")
+	var max_speed := sim.param("ball_max_speed", ball)
 	var speed := sqrt(vx * vx + vy * vy)
 	if speed > max_speed:
 		vx = vx / speed * max_speed
@@ -49,7 +47,7 @@ func tick() -> void:
 	ball.vx = vx
 	ball.vy = vy
 
-	var substeps := int(physics["ball_substeps"])
+	var substeps := sim.param_i("ball_substeps", ball)
 	var sub_dt := VolleySim.DT / float(substeps)
 	for _k in substeps:
 		ball.x = ball.x + ball.vx * sub_dt
@@ -59,12 +57,15 @@ func tick() -> void:
 			_collide_net(sim, ball, net)
 		if _collide_players(sim, ball):
 			return # touch fault ended the rally
+		sim.buffs.ball_overlaps(ball) # every substep: a fast ball never skips a small object
+		if state.phase != VolleySim.Phase.PLAY:
+			return # a buff's touch was one too many
 		if ball.stick > 0:
 			return # glued to a blob: it carries the ball from the next tick
 
-	var ball_radius := sim.param("ball_radius")
-	if ball.y <= float(arena["floor_score_y"]) and (ball.vy < -1.0 or ball.y <= ball_radius + 0.01):
-		_impact(ball, 0.0, 1.0, -ball.vy)
+	var ball_radius := sim.param("ball_radius", ball)
+	if ball.y <= sim.param("floor_score_y") and (ball.vy < -1.0 or ball.y <= ball_radius + 0.01):
+		impact(ball, 0.0, 1.0, -ball.vy)
 		_lose_rally(sim.zone_of(ball.x), VolleySim.Reason.FLOOR)
 
 
@@ -77,7 +78,7 @@ func _lose_rally(losing_team: int, reason: VolleySim.Reason) -> void:
 func _step_stuck(sim: VolleySim, ball: SimBall) -> void:
 	var player := sim.state.players[ball.stick_player]
 	ball.x = player.x + ball.stick_dx
-	ball.y = maxf(player.y + ball.stick_dy, sim.param("ball_radius"))
+	ball.y = maxf(player.y + ball.stick_dy, sim.param("ball_radius", ball))
 	ball.stick -= 1
 	if ball.stick > 0:
 		return
@@ -93,16 +94,19 @@ func _step_stuck(sim: VolleySim, ball: SimBall) -> void:
 	if sim.soft_body:
 		# Launch off the jelly outline where the ball sits now (a dent or a splat tilts the shot);
 		# the wide reach finds the edge even if the jelly sagged away from the riding ball.
-		var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(ball.stick_player), ball.x, ball.y, sim.param("ball_radius") + sim.param("blob_radius"))
+		var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(ball.stick_player), ball.x, ball.y, sim.param("ball_radius", ball) + sim.param("blob_radius", player))
 		if not hit.is_empty():
 			nx = hit[0]
 			ny = hit[1]
 			surface_speed = hit[3]
+	var stuck_to := ball.stick_player
+	ball.stick_player = -1
+	ball.cooldown = sim.param_i("touch_cooldown_ticks", ball)
+	if sim.buffs.contact(stuck_to, ball):
+		return # a buff launched it instead (the leg); the touch was counted when it stuck
 	_apply_hit(sim, player, ball, nx, ny)
 	_fling(sim, ball, nx, ny, surface_speed)
-	ball.stick_player = -1
-	ball.cooldown = int(sim.cfg["physics"]["touch_cooldown_ticks"])
-	_impact(ball, nx, ny, sqrt(ball.vx * ball.vx + ball.vy * ball.vy))
+	impact(ball, nx, ny, sqrt(ball.vx * ball.vx + ball.vy * ball.vy))
 	# Launch from a legal spot: the ride may have pressed the ball into a wall or a net.
 	_collide_walls(sim, ball)
 	for net in sim.state.nets:
@@ -110,7 +114,7 @@ func _step_stuck(sim: VolleySim, ball: SimBall) -> void:
 
 
 ## Visual squish event: the ball was pushed along (nx, ny) with `power` m/s of speed change.
-static func _impact(ball: SimBall, nx: float, ny: float, power: float) -> void:
+static func impact(ball: SimBall, nx: float, ny: float, power: float) -> void:
 	if power < 1.0:
 		return
 	ball.impact_serial += 1
@@ -120,11 +124,10 @@ static func _impact(ball: SimBall, nx: float, ny: float, power: float) -> void:
 
 
 func _collide_walls(sim: VolleySim, ball: SimBall) -> void:
-	var arena: Dictionary = sim.cfg["arena"]
-	var radius := sim.param("ball_radius")
-	var bounce := sim.param("ball_bounce")
-	var slide := 1.0 - sim.param("ball_grip")
-	var limit := float(arena["half_width"]) - radius
+	var radius := sim.param("ball_radius", ball)
+	var bounce := sim.param("ball_bounce", ball)
+	var slide := 1.0 - sim.param("ball_grip", ball)
+	var limit := sim.param("half_width") - radius
 	var x := ball.x
 	if x > limit or x < -limit:
 		var nx := -1.0 if x > limit else 1.0
@@ -133,18 +136,18 @@ func _collide_walls(sim: VolleySim, ball: SimBall) -> void:
 		if vn < 0.0:
 			ball.vx = -vn * bounce * nx
 			ball.vy = ball.vy * slide
-			_impact(ball, nx, 0.0, -vn)
+			impact(ball, nx, 0.0, -vn)
 	# Ceiling: no grip, so lobs stay readable.
-	var top := float(arena["ceiling"]) - radius
+	var top := sim.param("ceiling") - radius
 	if ball.y > top:
 		ball.y = top
 		if ball.vy > 0.0:
-			_impact(ball, 0.0, -1.0, ball.vy)
+			impact(ball, 0.0, -1.0, ball.vy)
 			ball.vy = -ball.vy * bounce
 
 
 func _collide_net(sim: VolleySim, ball: SimBall, net: SimNet) -> void:
-	var radius := sim.param("ball_radius")
+	var radius := sim.param("ball_radius", ball)
 	var x := ball.x
 	var y := ball.y
 	var cx := clampf(x, net.x - net.half_w, net.x + net.half_w)
@@ -172,30 +175,32 @@ func _collide_net(sim: VolleySim, ball: SimBall, net: SimNet) -> void:
 	var vy := ball.vy
 	var vn := vx * nx + vy * ny
 	if vn < 0.0:
-		var bounce := sim.param("ball_bounce")
-		var slide := 1.0 - sim.param("ball_grip")
+		var bounce := sim.param("ball_bounce", ball)
+		var slide := 1.0 - sim.param("ball_grip", ball)
 		# Tangential part slows by the grip, normal part bounces back softly.
 		var tx := (vx - vn * nx) * slide
 		var ty := (vy - vn * ny) * slide
 		ball.vx = tx - bounce * vn * nx
 		ball.vy = ty - bounce * vn * ny
-		_impact(ball, nx, ny, -vn)
+		impact(ball, nx, ny, -vn)
 
 
 ## Returns true when a touch fault ended the rally.
 func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 	var state := sim.state
-	var physics: Dictionary = sim.cfg["physics"]
-	var reach := sim.param("blob_radius") + sim.param("ball_radius")
+	var ball_radius := sim.param("ball_radius", ball)
 	var soft := sim.soft_body
 	for i in state.players.size():
 		var player := state.players[i]
+		if player.out:
+			continue # blew up: the ball passes through
+		var reach := sim.param("blob_radius", player) + ball_radius
 		var nx: float
 		var ny: float
 		var surface_speed := 0.0
 		if soft:
 			# Soft body: the ball meets the jelly outline, not a circle.
-			var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(i), ball.x, ball.y, sim.param("ball_radius"))
+			var hit := SimSoftBody.contact(sim, player, sim.is_on_floor(i), ball.x, ball.y, ball_radius)
 			if hit.is_empty():
 				continue
 			nx = hit[0]
@@ -224,14 +229,18 @@ func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 
 		if ball.last_toucher == i and ball.cooldown > 0:
 			continue
-		var stick_ticks := int(physics["ball_stick_ticks"])
+		# A buff may take over the hit (the leg kicks): then no stick and no usual hit.
+		var taken := sim.buffs.contact(i, ball)
+		var stick_ticks := 0 if taken else sim.param_i("ball_stick_ticks", ball)
 		var rel_vn := (ball.vx - player.vx) * nx + (ball.vy - player.vy) * ny
 		if soft:
 			# The ball dents the jelly where it hits; the far side bulges.
-			SimSoftBody.kick(sim, player, nx, ny, maxf(-rel_vn, 0.0) * sim.param("soft_hit_dent"), sim.param("soft_hit_bulge"))
-		if stick_ticks > 0:
+			SimSoftBody.kick(sim, player, nx, ny, maxf(-rel_vn, 0.0) * sim.param("soft_hit_dent", player), sim.param("soft_hit_bulge", player))
+		if taken:
+			ball.cooldown = sim.param_i("touch_cooldown_ticks", ball)
+		elif stick_ticks > 0:
 			# Tar: glue to the blob now, launch in `_step_stuck` once the stick runs out.
-			_impact(ball, nx, ny, -rel_vn)
+			impact(ball, nx, ny, -rel_vn)
 			ball.stick = stick_ticks
 			ball.stick_player = i
 			if soft:
@@ -243,11 +252,11 @@ func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 		else:
 			_apply_hit(sim, player, ball, nx, ny)
 			_fling(sim, ball, nx, ny, surface_speed)
-			ball.cooldown = int(physics["touch_cooldown_ticks"])
+			ball.cooldown = sim.param_i("touch_cooldown_ticks", ball)
 		ball.last_toucher = i
 		state.touch_serial += 1
 		state.touch_player = i
-		if _register_touch(sim, player.team):
+		if sim.register_touch(i):
 			return true
 		if stick_ticks > 0:
 			return false
@@ -263,16 +272,16 @@ func _apply_hit(sim: VolleySim, player: SimPlayer, ball: SimBall, nx: float, ny:
 	var dot := ivx * nx + ivy * ny
 	var bx := ivx - 2.0 * dot * nx
 	var by := ivy - 2.0 * dot * ny
-	var push := sim.param("hit_push") + float(player.hit_count) * sim.param("hit_push_increase")
+	var push := sim.param("hit_push", player) + float(player.hit_count) * sim.param("hit_push_increase", player)
 	player.hit_count += 1
-	var hit := sim.param("hit_speed") * push
-	var reflect := sim.param("hit_reflect")
-	var nvx := bx * reflect + nx * hit + player.vx * sim.param("hit_carry_x")
-	var nvy := by * reflect + ny * hit + player.vy * sim.param("hit_carry_y")
-	if loft > sim.param("hit_loft_min"):
-		nvy = maxf(nvy, sim.param("hit_min_up") * loft)
+	var hit := sim.param("hit_speed", player) * push
+	var reflect := sim.param("hit_reflect", player)
+	var nvx := bx * reflect + nx * hit + player.vx * sim.param("hit_carry_x", player)
+	var nvy := by * reflect + ny * hit + player.vy * sim.param("hit_carry_y", player)
+	if loft > sim.param("hit_loft_min", player):
+		nvy = maxf(nvy, sim.param("hit_min_up", player) * loft)
 	else:
-		nvy = maxf(nvy, sim.param("hit_floor_vy"))
+		nvy = maxf(nvy, sim.param("hit_floor_vy", player))
 	ball.vx = nvx
 	ball.vy = nvy
 
@@ -281,20 +290,6 @@ func _apply_hit(sim: VolleySim, player: SimPlayer, ball: SimBall, nx: float, ny:
 func _fling(sim: VolleySim, ball: SimBall, nx: float, ny: float, surface_speed: float) -> void:
 	if surface_speed <= 0.0:
 		return
-	var extra := surface_speed * sim.param("soft_surface_carry")
+	var extra := surface_speed * sim.param("soft_surface_carry", ball)
 	ball.vx = ball.vx + nx * extra
 	ball.vy = ball.vy + ny * extra
-
-
-## Returns true when this touch is one too many for the team (rally lost).
-func _register_touch(sim: VolleySim, team: int) -> bool:
-	var state := sim.state
-	if team != state.touch_team:
-		state.touch_team = team
-		state.touch_count = 1
-	else:
-		state.touch_count += 1
-	if state.touch_count > int(sim.cfg["rules"]["max_touches"]):
-		_lose_rally(team, VolleySim.Reason.TOUCHES)
-		return true
-	return false

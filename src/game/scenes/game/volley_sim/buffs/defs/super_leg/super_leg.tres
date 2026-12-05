@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="4_spawn"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/kick_ball_effect.gd" id="5_kick"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/expire_source_effect.gd" id="6_expire"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/super_leg/leg.tres" id="7_leg"]
+
+[sub_resource type="Resource" id="Resource_spawn"]
+script = ExtResource("4_spawn")
+hazard = ExtResource("7_leg")
+
+[sub_resource type="Resource" id="Resource_activate"]
+script = ExtResource("2_hook")
+hook = 1
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_spawn")])
+
+[sub_resource type="Resource" id="Resource_kick"]
+script = ExtResource("5_kick")
+counts_as_touch = false
+
+[sub_resource type="Resource" id="Resource_expire"]
+script = ExtResource("6_expire")
+
+[sub_resource type="Resource" id="Resource_contact"]
+script = ExtResource("2_hook")
+hook = 3
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_kick"), SubResource("Resource_expire")])
+
+[resource]
+script = ExtResource("1_def")
+id = 12
+title = "Супер-нога"
+letter = "Н"
+color = Color(1, 0.6, 0.2, 1)
+duration_time = 4.0
+rally_scoped = true
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_activate"), SubResource("Resource_contact")])

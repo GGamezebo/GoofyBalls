@@ -6,6 +6,10 @@ extends Resource
 ## which was recorded on the reference PC. Same hash on Windows and Android = same physics.
 
 @export var setup: MatchSetup
+## The game's buffs.
+@export var buff_catalog: BuffCatalog
+## Off = no pickups on the court (the plain-physics golden hash); on = chaos golden (step 14).
+@export var chaos: bool = false
 @export var ticks: int = 3600
 ## Recorded by `tests/cases/test_determinism.gd` (prints it when it differs).
 @export var expected_hash: int = 0
@@ -14,7 +18,10 @@ extends Resource
 ## Returns {"hash": int, "expected": int, "ok": bool, "tick": int, "scores": Array}.
 func run() -> Dictionary:
 	var sim := VolleySim.new()
-	sim.reset(setup.to_sim_config())
+	var config := setup.to_sim_config()
+	if not chaos:
+		(config["rules"] as Dictionary)["pickups_enabled"] = false
+	sim.reset(config, buff_catalog)
 	var count := sim.player_count()
 	for tick in ticks:
 		var inputs: Array = []

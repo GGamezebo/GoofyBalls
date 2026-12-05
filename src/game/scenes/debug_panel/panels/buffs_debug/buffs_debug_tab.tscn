@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_tab.gd" id="1_tab"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_row.tscn" id="2_row"]
+
+[node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "pickups_toggle", "pickup_now_button", "clear_button", "online_note")]
+theme_override_constants/separation = 8
+script = ExtResource("1_tab")
+status_label = NodePath("Status")
+pickups_label = NodePath("Scroll/Box/Pickups")
+live_box = NodePath("Scroll/Box/Live")
+who_picker = NodePath("Scroll/Box/WhoRow/Who")
+actions_box = NodePath("Scroll/Box/Actions")
+pickups_toggle = NodePath("Scroll/Box/PickupsOn")
+pickup_now_button = NodePath("Scroll/Box/Buttons/PickupNow")
+clear_button = NodePath("Scroll/Box/Buttons/Clear")
+online_note = NodePath("OnlineNote")
+row_template = ExtResource("2_row")
+
+[node name="Status" type="Label" parent="."]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
+theme_override_font_sizes/font_size = 20
+text = "Нет боя"
+autowrap_mode = 3
+
+[node name="OnlineNote" type="Label" parent="."]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "Онлайн — правки рассинхронизируют матч, действия выключены."
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Box" type="VBoxContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="LiveTitle" type="Label" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Сейчас в бою"
+
+[node name="Pickups" type="Label" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Пикапы: следующий через 3,1 с · на корте 1 / 2"
+autowrap_mode = 3
+
+[node name="Live" type="VBoxContainer" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ActionsTitle" type="Label" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Действия"
+
+[node name="WhoRow" type="HBoxContainer" parent="Scroll/Box"]
+layout_mode = 2
+
+[node name="WhoLabel" type="Label" parent="Scroll/Box/WhoRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Кому"
+
+[node name="Who" type="OptionButton" parent="Scroll/Box/WhoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+
+[node name="PickupsOn" type="CheckButton" parent="Scroll/Box"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Пикапы на корте"
+
+[node name="Buttons" type="HBoxContainer" parent="Scroll/Box"]
+layout_mode = 2
+
+[node name="PickupNow" type="Button" parent="Scroll/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 18
+text = "Пикап сейчас"
+
+[node name="Clear" type="Button" parent="Scroll/Box/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 18
+text = "Убрать всё"
+
+[node name="Actions" type="VBoxContainer" parent="Scroll/Box"]
+layout_mode = 2
+theme_override_constants/separation = 2

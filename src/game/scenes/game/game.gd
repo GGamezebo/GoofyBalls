@@ -10,6 +10,8 @@ extends IScene
 @export var palette: TeamPalette
 @export var log_settings: LogSettings
 @export var net_tuning: NetTuning
+## Every buff, world object and director of the game.
+@export var buff_catalog: BuffCatalog
 ## How bots play (balance knobs).
 @export var ai_profile: AiProfile
 ## Direct link to the opponent, put there by App/Online (null = relay only).
@@ -30,6 +32,8 @@ var _online: bool = false
 var _finished: bool = false
 ## Holds points / match end back until their tick can no longer be rolled back.
 var _gate: MatchEventGate
+## Last [slot, out] sent to the HUD per local player.
+var _slot_shown: Array = []
 
 
 func initialize(data: Dictionary) -> void:
@@ -38,7 +42,7 @@ func initialize(data: Dictionary) -> void:
 	_setup = payload_setup if payload_setup != null else default_setup.duplicate(true)
 	if payload_setup == null:
 		_setup.match_seed = randi()
-	_sim.reset(_setup.to_sim_config())
+	_sim.reset(_setup.to_sim_config(), buff_catalog)
 	_gate = MatchEventGate.new(_sim)
 
 	var my_id := multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 0
@@ -66,6 +70,8 @@ func initialize(data: Dictionary) -> void:
 	var local_slots := _inputs.local_slots()
 	match_view.setup(_sim, _setup, local_slots)
 	game_events.ev_match_started.emit(_match_info(local_slots))
+	_slot_shown.clear()
+	_update_slots()
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
@@ -96,8 +102,31 @@ func _process(_delta: float) -> void:
 	if _session == null or _finished:
 		return
 	_gate.release(_session.confirmed_tick())
+	_update_slots()
 	if _gate.is_over_confirmed() and _sim.state.phase_ticks >= end_linger_ticks:
 		_finish(false, MatchSession.AbortReason.NONE)
+
+
+## The HUD slot follows the sim (predicted ticks too: it is instant feedback, like a touch pulse).
+func _update_slots() -> void:
+	var local_slots := _inputs.local_slots()
+	_slot_shown.resize(local_slots.size())
+	for k in local_slots.size():
+		var player := _sim.state.players[local_slots[k]]
+		var shown := [player.slot, player.out]
+		if _slot_shown[k] == shown:
+			continue
+		_slot_shown[k] = shown
+		game_events.ev_slot_changed.emit(k, _slot_info(player))
+
+
+func _slot_info(player: SimPlayer) -> Dictionary:
+	var def := buff_catalog.buff(player.slot) if player.slot >= 0 else null
+	if def == null and _sim.param_b("self_destruct_enabled"):
+		def = buff_catalog.empty_action
+	if def == null:
+		return {"letter": "", "title": "", "color": Color.WHITE, "out": player.out}
+	return {"letter": def.letter, "title": def.title, "color": def.color, "out": player.out}
 
 
 func _on_ticked(tick: int) -> void:

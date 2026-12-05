@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="HazardDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hazard_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/grant_to_slot_effect.gd" id="4_grant"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/despawn_self_effect.gd" id="5_despawn"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/overlapping_selector.gd" id="6_overlap"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/last_toucher_selector.gd" id="7_toucher"]
+
+[sub_resource type="Resource" id="Resource_overlap"]
+script = ExtResource("6_overlap")
+
+[sub_resource type="Resource" id="Resource_toucher"]
+script = ExtResource("7_toucher")
+
+[sub_resource type="Resource" id="Resource_grant_blob"]
+script = ExtResource("4_grant")
+who = SubResource("Resource_overlap")
+
+[sub_resource type="Resource" id="Resource_grant_ball"]
+script = ExtResource("4_grant")
+who = SubResource("Resource_toucher")
+
+[sub_resource type="Resource" id="Resource_despawn"]
+script = ExtResource("5_despawn")
+only_if_handled = true
+
+[sub_resource type="Resource" id="Resource_player_hook"]
+script = ExtResource("2_hook")
+hook = 10
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_grant_blob"), SubResource("Resource_despawn")])
+
+[sub_resource type="Resource" id="Resource_ball_hook"]
+script = ExtResource("2_hook")
+hook = 9
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_grant_ball"), SubResource("Resource_despawn")])
+
+[resource]
+script = ExtResource("1_def")
+id = 100
+title = "Пикап"
+w = 0.45
+hits_ball = true
+hits_players = true
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_player_hook"), SubResource("Resource_ball_hook")])

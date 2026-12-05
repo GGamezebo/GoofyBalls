@@ -16,10 +16,14 @@ enum Reason { NONE, FLOOR, TOUCHES }
 
 const TICK_RATE := 60
 const DT := 1.0 / 60.0
+## Config sections `param()` looks a number up in, in this order (their keys never overlap).
+const PARAM_SECTIONS: Array[String] = ["physics", "arena", "rules"]
 
 ## Static per match: physics, arena, rules, team sizes (see MatchSetup.to_sim_config()).
 var cfg: Dictionary = {}
 var state := SimState.new()
+## Buffs, world objects and their directors (`buffs/`).
+var buffs := BuffSystem.new()
 ## Jelly physics on (`soft_body` with `soft_points` > 0): players step through
 ## `_step_soft_player` and the ball meets their outline. Off = none of the soft code runs.
 var soft_body := false
@@ -37,12 +41,14 @@ static func neutral_input() -> Dictionary:
 	return {"x": 0, "j": 0, "a": 0}
 
 
-func reset(config: Dictionary) -> void:
+## `catalog` = every buff of the game (static per build); null = none.
+func reset(config: Dictionary, catalog: BuffCatalog = null) -> void:
 	cfg = config.duplicate(true)
-	var arena: Dictionary = cfg["arena"]
+	state = SimState.new() # no buffs of the last match while the new one is built
+	buffs.setup(self, catalog if catalog != null else BuffCatalog.new())
 	var team_sizes: Array = cfg["team_sizes"]
 	var teams := team_sizes.size()
-	var half_width := float(arena["half_width"])
+	var half_width := param("half_width")
 	var zone_width := 2.0 * half_width / float(teams)
 
 	var zones: Array[SimZone] = []
@@ -51,7 +57,7 @@ func reset(config: Dictionary) -> void:
 		var x_min := -half_width + zone_width * float(team)
 		zones.append(SimZone.create(team, x_min, x_min + zone_width))
 		if team > 0:
-			nets.append(SimNet.create(x_min, float(arena["net_half_width"]), float(arena["net_height"])))
+			nets.append(SimNet.create(x_min, param("net_half_width"), param("net_height")))
 
 	var players: Array[SimPlayer] = []
 	for team in teams:
@@ -66,7 +72,7 @@ func reset(config: Dictionary) -> void:
 	if rng == 0:
 		rng = 0x9E3779B9
 	state = SimState.create(rng, scores, zones, nets, players)
-	state.serving_team = _next_random() % teams
+	state.serving_team = next_random() % teams
 	_ring_wanted = -1
 	_sync_soft_body()
 	_build_phases() # enters SERVE
@@ -79,6 +85,7 @@ func save_state() -> Dictionary:
 
 func load_state(saved: Dictionary) -> void:
 	state = SimState.from_dict(saved)
+	buffs.mark_dirty()
 	if soft_body: # a snapshot from before jelly was switched on has no rings yet
 		for player in state.players:
 			SimSoftBody.ensure(player, ring_xs.size())
@@ -105,27 +112,86 @@ func step(inputs: Array) -> void:
 	state.tick += 1
 	_sync_soft_body()
 	for i in state.players.size():
-		var input: Dictionary = inputs[i] if i < inputs.size() and inputs[i] is Dictionary else {}
+		if state.players[i].out:
+			continue
+		var input := _input(inputs, i)
 		if soft_body:
 			_step_soft_player(state.players[i], input)
 		else:
 			_step_player(state.players[i], input)
+	for i in state.players.size():
+		var player := state.players[i]
+		var held := int(_input(inputs, i).get("a", 0)) != 0
+		var pressed := held and not player.action_held
+		player.action_held = held
+		if pressed and not player.out and state.phase == Phase.PLAY:
+			buffs.on_action(i)
+	buffs.tick_hazards()
 
 	# The state may come from `load_state` (rollback) or be edited directly: follow it.
 	if _fsm.get_current_state_id() != state.phase:
 		_fsm.restore_state(state.phase)
 	(_fsm.get_current_state() as SimPhase).tick()
+	buffs.tick_buffs()
+	buffs.age_hazards()
+	buffs.tick_systems()
 
 
-## Physics value for `target` (a player or the ball). Iteration 1: the preset value; buffs will
-## stack modifiers on top here (preset ⊕ modifiers) without touching the callers.
-func param(name: String, _target: RefCounted = null) -> float:
-	return float(cfg["physics"][name])
+## Any number of the match config (physics, arena or rules) for `target` (a `SimPlayer`,
+## `SimBall` or `SimNet`; null = not about one body): the preset value with the active buffs' modifiers.
+func param(name: String, target: RefCounted = null) -> float:
+	return buffs.param(name, target)
+
+
+## Whole-number knob (ticks, counts) through `param`.
+func param_i(name: String, target: RefCounted = null) -> int:
+	return roundi(param(name, target))
+
+
+## On / off knob through `param` (0 = off).
+func param_b(name: String, target: RefCounted = null) -> bool:
+	return param(name, target) != 0.0
+
+
+## The preset value of `name`, without buffs.
+func base_param(name: String) -> float:
+	for section in PARAM_SECTIONS:
+		var values: Dictionary = cfg[section]
+		if values.has(name):
+			return float(values[name])
+	push_error("VolleySim: unknown param %s" % name)
+	return 0.0
 
 
 ## A time knob in seconds as whole ticks (the same on every device).
-func _ticks(name: String) -> int:
-	return roundi(param(name) * TICK_RATE)
+func _ticks(name: String, target: RefCounted = null) -> int:
+	return roundi(param(name, target) * TICK_RATE)
+
+
+## Counts a touch of player `player_index` for its team; one too many ends the rally (TOUCHES).
+## Returns true when it did.
+func register_touch(player_index: int) -> bool:
+	var team := state.players[player_index].team
+	if team != state.touch_team:
+		state.touch_team = team
+		state.touch_count = 1
+	else:
+		state.touch_count += 1
+	if state.touch_count > param_i("max_touches"):
+		lose_rally(team, Reason.TOUCHES)
+		return true
+	return false
+
+
+## Ends the rally now: `losing_team` gives the point away (only while it is being played).
+func lose_rally(losing_team: int, reason: Reason) -> void:
+	if state.phase != Phase.PLAY:
+		return
+	(_fsm.get_current_state() as SimPhase).add_event(SimPhaseEvents.RALLY_LOST, {"losing_team": losing_team, "reason": reason})
+
+
+func _input(inputs: Array, i: int) -> Dictionary:
+	return inputs[i] if i < inputs.size() and inputs[i] is Dictionary else {}
 
 
 func is_on_floor(player_index: int) -> bool:
@@ -133,16 +199,20 @@ func is_on_floor(player_index: int) -> bool:
 
 
 func _on_floor(player: SimPlayer) -> bool:
-	return player.y <= param("blob_radius") + 0.001
+	return player.y <= param("blob_radius", player) + 0.001
 
 
-## Horizontal limits [lo, hi] for a player center inside its team zone (walls and nets).
-func player_limits(team: int) -> Array:
-	var arena: Dictionary = cfg["arena"]
-	var radius := param("blob_radius")
-	var zone := state.zones[team]
-	var half_width := float(arena["half_width"])
-	var net_gap := float(arena["net_half_width"]) + radius + float(arena["net_clearance"])
+## Horizontal limits [lo, hi] for the center of player `player_index` inside its team zone
+## (walls and nets).
+func player_limits(player_index: int) -> Array:
+	return _limits(state.players[player_index])
+
+
+func _limits(player: SimPlayer) -> Array:
+	var radius := param("blob_radius", player)
+	var zone := state.zones[player.team]
+	var half_width := param("half_width")
+	var net_gap := param("net_half_width") + radius + param("net_clearance")
 	var lo := zone.x_min + (radius if zone.x_min <= -half_width + 0.0001 else net_gap)
 	var hi := zone.x_max - (radius if zone.x_max >= half_width - 0.0001 else net_gap)
 	return [lo, hi]
@@ -162,7 +232,7 @@ func zone_of(x: float) -> int:
 # a little before touching the floor or a wall is kept (`jump_buffer_time`).
 
 func _step_player(player: SimPlayer, input: Dictionary) -> void:
-	var radius := param("blob_radius")
+	var radius := param("blob_radius", player)
 	var axis := clampf(float(int(input.get("x", 0))) / 100.0, -1.0, 1.0)
 	var jump_held := int(input.get("j", 0)) != 0
 	var jump_pressed := jump_held and not player.jump_held
@@ -173,8 +243,8 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 
 	var jumped := _try_wall_jump(player, axis, on_floor, jump_request)
 	if not jumped and on_floor and (jump_held or jump_request):
-		player.vy = jump_velocity()
-		player.jump_hold = _ticks("jump_speed_up_time")
+		player.vy = jump_velocity(player)
+		player.jump_hold = _ticks("jump_speed_up_time", player)
 		player.peak_hold = 0
 		on_floor = false
 		jumped = true
@@ -190,7 +260,7 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 		player.y = radius
 		if player.vy < 0.0:
 			player.vy = 0.0
-	var top := float(cfg["arena"]["ceiling"]) - radius
+	var top := param("ceiling") - radius # low gravity (moon) never throws a blob out of the arena
 	if player.y >= top: # head against the ceiling: stops rising, the held rise ends
 		player.y = top
 		if player.vy > 0.0:
@@ -208,19 +278,18 @@ func _step_soft_player(player: SimPlayer, input: Dictionary) -> void:
 	_step_player(player, input)
 	var on_floor := _on_floor(player)
 	if on_floor and not was_on_floor:
-		var land := fall_speed * param("soft_land_per_mps")
-		SimSoftBody.kick(self, player, 0.0, -1.0, land, param("soft_land_bulge"))
-		SimSoftBody.kick(self, player, 0.0, 1.0, land * param("soft_land_top_share"), 0.0)
+		var land := fall_speed * param("soft_land_per_mps", player)
+		SimSoftBody.kick(self, player, 0.0, -1.0, land, param("soft_land_bulge", player))
+		SimSoftBody.kick(self, player, 0.0, 1.0, land * param("soft_land_top_share", player), 0.0)
 	if player.cling != 0 and was_cling == 0:
-		SimSoftBody.kick(self, player, float(player.cling), 0.0, param("soft_cling_kick"), param("soft_cling_bulge"))
+		SimSoftBody.kick(self, player, float(player.cling), 0.0, param("soft_cling_kick", player), param("soft_cling_bulge", player))
 	SimSoftBody.step(self, player, on_floor)
 
 
 ## Soft body on / off and its ring size follow `soft_body` / `soft_points` (also when tuned
 ## mid-match); a no-op while they stay the same.
 func _sync_soft_body() -> void:
-	var physics: Dictionary = cfg["physics"]
-	var wanted := int(physics.get("soft_points", 0)) if bool(physics.get("soft_body", false)) else 0
+	var wanted := param_i("soft_points") if param_b("soft_body") else 0
 	if wanted == _ring_wanted:
 		return
 	_ring_wanted = wanted
@@ -235,18 +304,18 @@ func _sync_soft_body() -> void:
 ## Horizontal speed from the stick: floor or air (steering scaled at the top of the jump). A blob
 ## stuck to a wall, with the stick still inside `wall_stick_axis`, never drifts off it.
 func _step_run(player: SimPlayer, axis: float, on_floor: bool, jump_held: bool) -> void:
-	if bool(cfg["physics"]["snap_move"]) and on_floor:
-		player.vx = axis * param("move_speed")
+	if param_b("snap_move", player) and on_floor:
+		player.vx = axis * param("move_speed", player)
 	elif on_floor:
-		player.vx = _run_step(player.vx, axis * param("move_speed"),
-			param("ground_accel"), param("ground_decel"), param("ground_friction"))
+		player.vx = _run_step(player, player.vx, axis * param("move_speed", player),
+			param("ground_accel", player), param("ground_decel", player), param("ground_friction", player))
 	else:
-		var at_top := (player.peak_hold > 0 and jump_held) or _in_jump_hang(player.vy)
-		var steer := param("jump_hang_accel_mult") if at_top else 1.0
-		player.vx = _run_step(player.vx, axis * param("air_max_speed"),
-			param("air_accel") * steer, param("air_decel") * steer, param("air_friction") * steer)
+		var at_top := (player.peak_hold > 0 and jump_held) or _in_jump_hang(player, player.vy)
+		var steer := param("jump_hang_accel_mult", player) if at_top else 1.0
+		player.vx = _run_step(player, player.vx, axis * param("air_max_speed", player),
+			param("air_accel", player) * steer, param("air_decel", player) * steer, param("air_friction", player) * steer)
 		var side := float(player.cling)
-		if side != 0.0 and axis * side > param("wall_stick_axis") and player.vx * side < 0.0:
+		if side != 0.0 and axis * side > param("wall_stick_axis", player) and player.vx * side < 0.0:
 			player.vx = 0.0
 
 
@@ -261,8 +330,8 @@ func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request
 		player.wall_grace -= 1
 	if wall_side == 0 or on_floor or not jump_request:
 		return false
-	player.vy = param("wall_jump_force_base_y")
-	player.vx = -float(wall_side) * param("wall_jump_force_base_x") + axis * param("wall_jump_force_x")
+	player.vy = param("wall_jump_force_base_y", player)
+	player.vx = -float(wall_side) * param("wall_jump_force_base_x", player) + axis * param("wall_jump_force_x", player)
 	player.cling = 0
 	player.wall_grace = 0
 	player.jump_hold = 0
@@ -278,12 +347,12 @@ func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
 	if player.jump_hold > 0: # the held rise of a floor jump goes on along the wall; brake after it
 		if _step_held_rise(player, jump_held):
 			return
-	if player.wall_phase == SimPlayer.WallPhase.DECEL and param("wall_decel") <= 0.0:
+	if player.wall_phase == SimPlayer.WallPhase.DECEL and param("wall_decel", player) <= 0.0:
 		player.wall_phase = SimPlayer.WallPhase.SLIDE # turned off mid-touch (live tuning, buffs)
 	if player.wall_phase == SimPlayer.WallPhase.DECEL:
-		player.vy = move_toward(player.vy, 0.0, param("wall_decel") * DT)
+		player.vy = move_toward(player.vy, 0.0, param("wall_decel", player) * DT)
 		if player.vy == 0.0:
-			player.wall_timer = _ticks("wall_hang_time") - 1 # this tick is the first one stopped
+			player.wall_timer = _ticks("wall_hang_time", player) - 1 # this tick is the first one stopped
 			player.wall_phase = SimPlayer.WallPhase.HANG if player.wall_timer > 0 else SimPlayer.WallPhase.SLIDE
 		return
 	if player.wall_phase == SimPlayer.WallPhase.HANG:
@@ -292,9 +361,9 @@ func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
 		if player.wall_timer <= 0:
 			player.wall_phase = SimPlayer.WallPhase.SLIDE
 		return
-	var accel := param("wall_accel")
+	var accel := param("wall_accel", player)
 	if accel > 0.0 and player.vy <= 0.0:
-		player.vy = maxf(player.vy - accel * DT, -param("wall_slide_max_speed"))
+		player.vy = maxf(player.vy - accel * DT, -param("wall_slide_max_speed", player))
 	else:
 		_step_air_vertical(player, jump_held)
 
@@ -312,8 +381,8 @@ func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
 			return
 		player.peak_hold = 0
 	var rising := player.vy > 0.0
-	player.vy = maxf(player.vy - _blob_gravity(player.vy) * DT, -param("fall_speed_max"))
-	var peak := _ticks("jump_peak_time")
+	player.vy = maxf(player.vy - _blob_gravity(player, player.vy) * DT, -param("fall_speed_max", player))
+	var peak := _ticks("jump_peak_time", player)
 	if rising and player.vy <= 0.0 and jump_held and peak > 0:
 		player.vy = 0.0
 		player.peak_hold = peak - 1 # this tick is the first one at the top
@@ -326,10 +395,10 @@ func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
 func _step_held_rise(player: SimPlayer, jump_held: bool) -> bool:
 	if jump_held:
 		player.jump_hold -= 1
-		player.vy = jump_velocity()
+		player.vy = jump_velocity(player)
 		return true
 	player.jump_hold = 0
-	player.vy = minf(player.vy, param("jump_velocity_initial"))
+	player.vy = minf(player.vy, param("jump_velocity_initial", player))
 	return false
 
 
@@ -337,14 +406,14 @@ func _step_held_rise(player: SimPlayer, jump_held: bool) -> bool:
 ## height = v × held rise + rise from v under `gravity`, the soft hang (`jump_hang_*`) included.
 ## Ticked gravity (speed first, then position) rises v × DT / 2 less than the continuous arc, so the
 ## held rise counts half a tick less; the ticked jump tops out within a few cm of `jump_height`.
-func jump_velocity() -> float:
-	var height := param("jump_height")
-	var gravity := param("gravity")
+func jump_velocity(player: SimPlayer = null) -> float:
+	var height := param("jump_height", player)
+	var gravity := param("gravity", player)
 	if height <= 0.0 or gravity <= 0.0:
 		return 0.0
-	var hold := (float(_ticks("jump_speed_up_time")) - 0.5) / float(TICK_RATE)
-	var hang := param("jump_hang_speed_threshold")
-	var hang_gravity := gravity * param("jump_hang_gravity_mult")
+	var hold := (float(_ticks("jump_speed_up_time", player)) - 0.5) / float(TICK_RATE)
+	var hang := param("jump_hang_speed_threshold", player)
+	var hang_gravity := gravity * param("jump_hang_gravity_mult", player)
 	var extra := 0.0 # height the soft hang adds over plain gravity
 	if hang > 0.0 and hang_gravity > 0.0:
 		# The whole rise inside the soft hang (v <= hang): v² / (2 × hang_gravity) + v × hold = height.
@@ -361,14 +430,14 @@ func _update_jump_buffer(player: SimPlayer, jump_pressed: bool, jumped: bool) ->
 	if jumped:
 		player.jump_buffer = 0
 	elif jump_pressed:
-		player.jump_buffer = _ticks("jump_buffer_time")
+		player.jump_buffer = _ticks("jump_buffer_time", player)
 	elif player.jump_buffer > 0:
 		player.jump_buffer -= 1
 
 
 ## Keeps the blob inside its team zone; returns the side it is pressed against (-1 / 1, 0 = none).
 func _clamp_to_zone(player: SimPlayer) -> int:
-	var limits := player_limits(player.team)
+	var limits := _limits(player)
 	if player.x <= float(limits[0]):
 		player.x = float(limits[0])
 		if player.vx < 0.0:
@@ -386,20 +455,20 @@ func _clamp_to_zone(player: SimPlayer) -> int:
 ## starts the wall phases over (no brake and hang with `wall_decel` 0); sliding never goes past
 ## `wall_slide_max_speed`. The wall-jump grace starts over while stuck and ends on the floor.
 func _update_wall_contact(player: SimPlayer, axis: float, wall: int) -> void:
-	var radius := param("blob_radius")
-	var half_width := float(cfg["arena"]["half_width"])
+	var radius := param("blob_radius", player)
+	var half_width := param("half_width")
 	var outer := absf(player.x + float(wall) * radius) >= half_width - 0.001
 	var cling := 0
-	if wall != 0 and outer and axis * float(wall) > param("wall_stick_axis") and not _on_floor(player):
+	if wall != 0 and outer and axis * float(wall) > param("wall_stick_axis", player) and not _on_floor(player):
 		cling = wall
 		if player.cling == 0:
-			player.wall_phase = SimPlayer.WallPhase.DECEL if param("wall_decel") > 0.0 else SimPlayer.WallPhase.SLIDE
+			player.wall_phase = SimPlayer.WallPhase.DECEL if param("wall_decel", player) > 0.0 else SimPlayer.WallPhase.SLIDE
 			player.peak_hold = 0
 		if player.wall_phase == SimPlayer.WallPhase.SLIDE:
-			player.vy = maxf(player.vy, -param("wall_slide_max_speed"))
+			player.vy = maxf(player.vy, -param("wall_slide_max_speed", player))
 	player.cling = cling
 	if cling != 0:
-		player.wall_grace = _ticks("wall_jump_grace_time")
+		player.wall_grace = _ticks("wall_jump_grace_time", player)
 		player.wall_grace_side = cling
 	elif _on_floor(player):
 		player.wall_grace = 0 # landed: no wall jump off the floor
@@ -408,10 +477,10 @@ func _update_wall_contact(player: SimPlayer, axis: float, wall: int) -> void:
 ## Horizontal speed one tick closer to `target` (m/s): speeding up along the stick uses `accel`,
 ## pushing against the motion `decel`, a released stick `friction` (all m/s²). With
 ## `friction_always` the friction also brakes first while the stick is held.
-func _run_step(vx: float, target: float, accel: float, decel: float, friction: float) -> float:
+func _run_step(player: SimPlayer, vx: float, target: float, accel: float, decel: float, friction: float) -> float:
 	if absf(target) <= 0.01:
 		return move_toward(vx, 0.0, friction * DT)
-	if bool(cfg["physics"]["friction_always"]):
+	if param_b("friction_always", player):
 		vx = move_toward(vx, 0.0, friction * DT)
 	var rate := decel if target * vx < 0.0 else accel
 	return move_toward(vx, target, rate * DT)
@@ -419,18 +488,18 @@ func _run_step(vx: float, target: float, accel: float, decel: float, friction: f
 
 ## Airborne near the top of the arc (`jump_hang_speed_threshold` both ways), held or not, as in the
 ## designer's code.
-func _in_jump_hang(vy: float) -> bool:
-	return absf(vy) < param("jump_hang_speed_threshold")
+func _in_jump_hang(player: SimPlayer, vy: float) -> bool:
+	return absf(vy) < param("jump_hang_speed_threshold", player)
 
 
 ## Blob gravity this tick: soft hang near the top, `fall_gravity_mult` while falling. Jump height
 ## comes from `jump_height`; how long the jump is held (`jump_speed_up_time`) sets tap vs full.
-func _blob_gravity(vy: float) -> float:
-	var gravity := param("gravity")
-	if _in_jump_hang(vy):
-		return gravity * param("jump_hang_gravity_mult")
+func _blob_gravity(player: SimPlayer, vy: float) -> float:
+	var gravity := param("gravity", player)
+	if _in_jump_hang(player, vy):
+		return gravity * param("jump_hang_gravity_mult", player)
 	if vy < 0.0:
-		return gravity * param("fall_gravity_mult")
+		return gravity * param("fall_gravity_mult", player)
 	return gravity
 
 
@@ -455,8 +524,8 @@ func _build_phases() -> void:
 
 # --- helpers ---------------------------------------------------------------------------
 
-## xorshift32 on the int stored in the state.
-func _next_random() -> int:
+## xorshift32 on the int stored in the state (the only randomness of the match).
+func next_random() -> int:
 	var x := state.rng
 	x ^= (x << 13) & 0xFFFFFFFF
 	x ^= x >> 17

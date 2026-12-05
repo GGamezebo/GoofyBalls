@@ -14,10 +14,27 @@ enum Kind { TWO_TEAM_POINTS }
 @export var serve_delay_ticks: int = 60
 ## Pause after a point before the next serve (ticks, 60 = 1 s).
 @export var point_pause_ticks: int = 66
+## «Действие» with an empty slot blows the blob up (once per rally, out until the next serve).
+@export var self_destruct_enabled: bool = true
+## Pickups appear on the court during rallies (`PickupSpawner`).
+@export var pickups_enabled: bool = true
+## Seconds between pickups: random between min and max.
+@export_range(0.5, 60.0, 0.5) var pickup_interval_min_time: float = 6.0
+@export_range(0.5, 60.0, 0.5) var pickup_interval_max_time: float = 12.0
+## At most this many pickups lie on the court at once.
+@export_range(0, 10) var pickups_max: int = 2
+## Seconds a pickup lies on the court before it goes.
+@export_range(1.0, 60.0, 0.5) var pickup_life_time: float = 12.0
+## A pickup touched with a full slot replaces the one in it (off = it stays on the court).
+@export var pickup_replace_full_slot: bool = false
 
 
 func to_dict() -> Dictionary:
 	return {
 		"kind": kind, "win_score": win_score, "max_touches": max_touches,
 		"serve_delay_ticks": serve_delay_ticks, "point_pause_ticks": point_pause_ticks,
+		"self_destruct_enabled": self_destruct_enabled,
+		"pickups_enabled": pickups_enabled, "pickup_interval_min_time": pickup_interval_min_time,
+		"pickup_interval_max_time": pickup_interval_max_time, "pickups_max": pickups_max,
+		"pickup_life_time": pickup_life_time, "pickup_replace_full_slot": pickup_replace_full_slot,
 	}

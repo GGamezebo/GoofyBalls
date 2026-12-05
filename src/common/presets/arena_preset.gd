@@ -20,10 +20,20 @@ extends Resource
 ## The ball counts as landed below this height while falling.
 @export var floor_score_y: float = 0.4
 
+## Radius of a pickup lying on the court, m.
+@export_range(0.1, 2.0, 0.05) var pickup_radius: float = 0.45
+## Pickups keep this far from the zone's walls and net, m.
+@export_range(0.0, 3.0, 0.05) var pickup_margin: float = 0.8
+## Pickups appear at a random height between these, m.
+@export_range(0.0, 6.0, 0.05) var pickup_min_y: float = 0.9
+@export_range(0.0, 6.0, 0.05) var pickup_max_y: float = 3.2
+
 
 func to_dict() -> Dictionary:
 	return {
 		"half_width": half_width, "ceiling": ceiling, "net_height": net_height,
 		"net_half_width": net_half_width, "net_clearance": net_clearance,
 		"serve_height": serve_height, "serve_offset": serve_offset, "floor_score_y": floor_score_y,
+		"pickup_radius": pickup_radius, "pickup_margin": pickup_margin,
+		"pickup_min_y": pickup_min_y, "pickup_max_y": pickup_max_y,
 	}

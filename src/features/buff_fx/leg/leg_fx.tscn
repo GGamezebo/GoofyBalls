@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/buff_fx/orb/orb_fx.gd" id="1_fx"]
+
+[sub_resource type="Gradient" id="Gradient_leg"]
+offsets = PackedFloat32Array(0, 0.7, 0.85, 1)
+colors = PackedColorArray(1, 0.75, 0.35, 1, 1, 0.6, 0.2, 1, 1, 0.9, 0.6, 1, 1, 0.6, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_leg"]
+gradient = SubResource("Gradient_leg")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="LegFx" type="Node2D" node_paths=PackedStringArray("sprite")]
+script = ExtResource("1_fx")
+sprite = NodePath("Leg")
+stretch = Vector2(1.25, 0.8)
+
+[node name="Leg" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_leg")

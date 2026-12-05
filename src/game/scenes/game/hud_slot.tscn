@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/hud_slot.gd" id="1_slot"]
+
+[node name="HudSlot" type="PanelContainer" node_paths=PackedStringArray("letter_label", "title_label")]
+offset_right = 220.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_type_variation = &"PillPanel"
+script = ExtResource("1_slot")
+letter_label = NodePath("Row/Letter")
+title_label = NodePath("Row/Title")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Letter" type="Label" parent="Row"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "💥"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Взрыв"
+vertical_alignment = 1

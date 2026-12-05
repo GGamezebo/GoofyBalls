@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuffCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/moon/moon.tres" id="3_moon"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/self_destruct/self_destruct.tres" id="4_boom"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/giant/giant.tres" id="5_giant"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hazard_def.gd" id="6_hdef"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/pickup/pickup.tres" id="7_pickup"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/sim_system.gd" id="8_sys"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/blast/blast.tres" id="10_blast"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/portal/portal.tres" id="11_portal"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/super_leg/super_leg.tres" id="12_leg"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/portal/portal_ring.tres" id="13_ring"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/super_leg/leg.tres" id="14_legobj"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/systems/pickup_spawner.gd" id="9_spawner"]
+
+[sub_resource type="Resource" id="Resource_spawner"]
+script = ExtResource("9_spawner")
+pickup = ExtResource("7_pickup")
+
+[resource]
+script = ExtResource("1_cat")
+buffs = Array[ExtResource("2_def")]([ExtResource("3_moon"), ExtResource("5_giant"), ExtResource("11_portal"), ExtResource("12_leg")])
+hazards = Array[ExtResource("6_hdef")]([ExtResource("7_pickup"), ExtResource("10_blast"), ExtResource("13_ring"), ExtResource("14_legobj")])
+systems = Array[ExtResource("8_sys")]([SubResource("Resource_spawner")])
+empty_action = ExtResource("4_boom")

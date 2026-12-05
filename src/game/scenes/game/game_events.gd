@@ -15,6 +15,10 @@ signal ev_point(team: int, reason: int)
 ## Final whistle in the sim (before the results screen).
 @warning_ignore("unused_signal")
 signal ev_match_over(winner_team: int)
+## Pickup slot of local player `local_index` changed. `info`: `letter`, `title`, `color`, `out`
+## (an empty slot shows the self-destruct sign; an empty `letter` = nothing to show).
+@warning_ignore("unused_signal")
+signal ev_slot_changed(local_index: int, info: Dictionary)
 ## Short status line ("" hides it).
 @warning_ignore("unused_signal")
 signal ev_status(text: String)

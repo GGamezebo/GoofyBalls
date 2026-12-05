@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuffFxSet" format=3]
+
+[ext_resource type="Script" path="res://src/features/buff_fx/buff_fx_set.gd" id="1_set"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/pickup/pickup_fx.tscn" id="2_pickup"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/blast/blast_fx.tscn" id="3_blast"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/portal_ring/portal_ring_fx.tscn" id="4_ring"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/leg/leg_fx.tscn" id="5_leg"]
+
+[resource]
+script = ExtResource("1_set")
+templates = Dictionary[int, PackedScene]({
+100: ExtResource("2_pickup"),
+105: ExtResource("3_blast"),
+101: ExtResource("4_ring"),
+102: ExtResource("5_leg")
+})

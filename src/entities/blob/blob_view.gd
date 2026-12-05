@@ -30,6 +30,9 @@ extends Node2D
 @export_group("Team color")
 ## How much lighter than the team color `tinted_light` parts and the name are.
 @export_range(0.0, 1.0) var light_tint: float = 0.35
+@export_group("Out")
+## Opacity of a blob that is out until the next serve (self-destruct).
+@export_range(0.0, 1.0) var out_alpha: float = 0.3
 @export_group("Name")
 ## Gap between the top of the blob and the name.
 @export var name_gap_px: float = 28.0
@@ -93,6 +96,13 @@ func _ready() -> void:
 		jelly = BlobJellyConfig.new()
 	_build_ring()
 	_apply_size()
+
+
+## Out of the rally (self-destruct): a faint silhouette until the next serve.
+func set_out(out: bool) -> void:
+	var alpha := out_alpha if out else 1.0
+	if not is_equal_approx(modulate.a, alpha):
+		modulate.a = alpha
 
 
 ## `p_jelly` = this character's jelly feel (null keeps the scene's `jelly`).

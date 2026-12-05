@@ -73,16 +73,16 @@ static func step(sim: VolleySim, player: SimPlayer, on_floor: bool) -> void:
 	var targets := PackedFloat64Array()
 	targets.resize(n)
 	var speed := sqrt(player.vx * player.vx + player.vy * player.vy)
-	var stretching := not on_floor and speed > sim.param("soft_stretch_min_mps")
+	var stretching := not on_floor and speed > sim.param("soft_stretch_min_mps", player)
 	var ax := 0.0
 	var ay := 0.0
 	var stretch := 1.0
 	if stretching:
 		ax = player.vx / speed
 		ay = player.vy / speed
-		stretch = minf(1.0 + speed * sim.param("soft_stretch_per_mps"), sim.param("soft_max_stretch"))
-	var floor_limit := sim.param("soft_floor_flatten")
-	var wall_limit := sim.param("soft_wall_flatten")
+		stretch = minf(1.0 + speed * sim.param("soft_stretch_per_mps", player), sim.param("soft_max_stretch", player))
+	var floor_limit := sim.param("soft_floor_flatten", player)
+	var wall_limit := sim.param("soft_wall_flatten", player)
 	for i in n:
 		var target := 0.0
 		if stretching:
@@ -95,13 +95,13 @@ static func step(sim: VolleySim, player: SimPlayer, on_floor: bool) -> void:
 			target += _flatten(xs[i] * float(player.cling), wall_limit)
 		targets[i] = target
 
-	var omega := TAU * sim.param("soft_hz")
+	var omega := TAU * sim.param("soft_hz", player)
 	var stiffness := omega * omega
-	var damping := 2.0 * sim.param("soft_damping") * omega
-	var coupling := stiffness * sim.param("soft_tension")
-	var min_offset := sim.param("soft_min_offset")
-	var max_offset := sim.param("soft_max_offset")
-	var substeps := maxi(int(sim.cfg["physics"]["soft_substeps"]), 1)
+	var damping := 2.0 * sim.param("soft_damping", player) * omega
+	var coupling := stiffness * sim.param("soft_tension", player)
+	var min_offset := sim.param("soft_min_offset", player)
+	var max_offset := sim.param("soft_max_offset", player)
+	var substeps := maxi(sim.param_i("soft_substeps", player), 1)
 	var dt := VolleySim.DT / float(substeps)
 	var off := player.ring_off
 	var vel := player.ring_vel
@@ -128,7 +128,7 @@ static func floor_shift(sim: VolleySim, player: SimPlayer, on_floor: bool) -> fl
 	var reach := -INF
 	for i in player.ring_off.size():
 		reach = maxf(reach, -ys[i] * (1.0 + player.ring_off[i]))
-	return maxf(1.0 - reach, 0.0) * sim.param("blob_radius")
+	return maxf(1.0 - reach, 0.0) * sim.param("blob_radius", player)
 
 
 ## Ball (bx, by, radius `ball_radius`) against the blob outline. Returns [] when apart, else
@@ -137,13 +137,13 @@ static func floor_shift(sim: VolleySim, player: SimPlayer, on_floor: bool) -> fl
 ## the body center to the ball.
 static func contact(sim: VolleySim, player: SimPlayer, on_floor: bool, bx: float, by: float, ball_radius: float) -> Array:
 	var n := player.ring_off.size()
-	var radius := sim.param("blob_radius")
+	var radius := sim.param("blob_radius", player)
 	var cx := player.x
 	var cy := player.y - floor_shift(sim, player, on_floor)
 	var dx := bx - cx
 	var dy := by - cy
 	var dist := sqrt(dx * dx + dy * dy)
-	var reach := radius * (1.0 + sim.param("soft_max_offset")) + ball_radius
+	var reach := radius * (1.0 + sim.param("soft_max_offset", player)) + ball_radius
 	if dist >= reach:
 		return []
 	var ux := 0.0

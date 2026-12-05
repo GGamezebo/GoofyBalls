@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="4_spawn"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/owner_column_placement.gd" id="5_column"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/mirror_next_zone_placement.gd" id="6_mirror"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/portal/portal_ring.tres" id="7_ring"]
+
+[sub_resource type="Resource" id="Resource_column"]
+script = ExtResource("5_column")
+
+[sub_resource type="Resource" id="Resource_mirror"]
+script = ExtResource("6_mirror")
+
+[sub_resource type="Resource" id="Resource_spawn"]
+script = ExtResource("4_spawn")
+hazard = ExtResource("7_ring")
+at = SubResource("Resource_column")
+pair = ExtResource("7_ring")
+pair_at = SubResource("Resource_mirror")
+
+[sub_resource type="Resource" id="Resource_activate"]
+script = ExtResource("2_hook")
+hook = 1
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_spawn")])
+
+[resource]
+script = ExtResource("1_def")
+id = 11
+title = "Портал"
+letter = "П"
+color = Color(0.3, 0.9, 1, 1)
+duration_time = 8.0
+rally_scoped = true
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_activate")])

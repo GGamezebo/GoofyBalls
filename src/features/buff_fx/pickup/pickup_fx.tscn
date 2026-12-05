@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/buff_fx/pickup/pickup_fx.gd" id="1_fx"]
+
+[sub_resource type="Gradient" id="Gradient_orb"]
+offsets = PackedFloat32Array(0, 0.55, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0.75, 1, 1, 1, 0.3, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_orb"]
+gradient = SubResource("Gradient_orb")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="PickupFx" type="Node2D" node_paths=PackedStringArray("orb", "letter_label")]
+script = ExtResource("1_fx")
+orb = NodePath("Orb")
+letter_label = NodePath("Letter")
+
+[node name="Orb" type="Sprite2D" parent="."]
+self_modulate = Color(0.7, 0.4, 1, 1)
+scale = Vector2(0.9, 0.9)
+texture = SubResource("GradientTexture2D_orb")
+
+[node name="Letter" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.05, 0.2, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 36
+text = "Г"
+horizontal_alignment = 1
+vertical_alignment = 1

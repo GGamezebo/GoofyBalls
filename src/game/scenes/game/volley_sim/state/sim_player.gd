@@ -36,6 +36,14 @@ var hit_count: int = 0
 ## direction i (counter-clockwise from +x, y up).
 var ring_off := PackedFloat64Array()
 var ring_vel := PackedFloat64Array()
+## Pickup in the slot (`BuffDef.id`), -1 = empty.
+var slot: int = -1
+## Blew up: out until the next serve (no moves, no touches).
+var out: bool = false
+## Action input was held last tick (a new press = edge).
+var action_held: bool = false
+## Bumps on every teleport: views jump instead of smoothing.
+var warp: int = 0
 
 
 ## Standing still at height `p_y`; the serve phase lines players up.
@@ -53,7 +61,8 @@ func to_dict() -> Dictionary:
 	var d := {
 		"team": team, "x": x, "y": y, "vx": vx, "vy": vy, "jh": 1 if jump_held else 0, "cling": cling,
 		"wg": wall_grace, "wgs": wall_grace_side, "jb": jump_buffer, "jhd": jump_hold, "pk": peak_hold,
-		"wp": wall_phase, "wt": wall_timer, "hc": hit_count,
+		"wp": wall_phase, "wt": wall_timer, "hc": hit_count, "sl": slot, "out": 1 if out else 0,
+		"ah": 1 if action_held else 0, "wr": warp,
 	}
 	if not ring_off.is_empty():
 		d["ro"] = ring_off.duplicate()
@@ -78,6 +87,10 @@ static func from_dict(d: Dictionary) -> SimPlayer:
 	player.wall_phase = d["wp"]
 	player.wall_timer = d["wt"]
 	player.hit_count = d["hc"]
+	player.slot = d["sl"]
+	player.out = int(d["out"]) != 0
+	player.action_held = int(d["ah"]) != 0
+	player.warp = d["wr"]
 	if d.has("ro"):
 		player.ring_off = PackedFloat64Array(Array(d["ro"]))
 		player.ring_vel = PackedFloat64Array(Array(d["rv"]))

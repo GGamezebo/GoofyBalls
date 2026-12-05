@@ -22,6 +22,8 @@ var impact_serial: int = 0
 var impact_nx: float = 0.0
 var impact_ny: float = 0.0
 var impact_power: float = 0.0
+## Bumps on every teleport: views jump instead of smoothing.
+var warp: int = 0
 
 
 ## Rally over: the ball hangs still and lets go of any blob.
@@ -39,6 +41,7 @@ func to_dict() -> Dictionary:
 		"x": x, "y": y, "vx": vx, "vy": vy, "frozen": frozen, "last_toucher": last_toucher, "cooldown": cooldown,
 		"stick": stick, "stick_player": stick_player, "stick_dx": stick_dx, "stick_dy": stick_dy,
 		"impact_serial": impact_serial, "impact_nx": impact_nx, "impact_ny": impact_ny, "impact_power": impact_power,
+		"warp": warp,
 	}
 
 
@@ -59,4 +62,5 @@ static func from_dict(d: Dictionary) -> SimBall:
 	ball.impact_nx = d["impact_nx"]
 	ball.impact_ny = d["impact_ny"]
 	ball.impact_power = d["impact_power"]
+	ball.warp = d["warp"]
 	return ball

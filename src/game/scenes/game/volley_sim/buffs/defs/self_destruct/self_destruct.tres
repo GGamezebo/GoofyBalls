@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuffDef" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/hook_binding.gd" id="2_hook"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/explode_effect.gd" id="4_explode"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/knock_out_effect.gd" id="5_out"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/blast/blast.tres" id="6_blast"]
+
+[sub_resource type="Resource" id="Resource_explode"]
+script = ExtResource("4_explode")
+flash = ExtResource("6_blast")
+
+[sub_resource type="Resource" id="Resource_out"]
+script = ExtResource("5_out")
+
+[sub_resource type="Resource" id="Resource_activate"]
+script = ExtResource("2_hook")
+hook = 1
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_explode"), SubResource("Resource_out")])
+
+[resource]
+script = ExtResource("1_def")
+id = 1
+kind = 3
+title = "Взрыв"
+letter = "💥"
+duration_time = 0.0
+weight = 0.0
+hooks = Array[ExtResource("2_hook")]([SubResource("Resource_activate")])

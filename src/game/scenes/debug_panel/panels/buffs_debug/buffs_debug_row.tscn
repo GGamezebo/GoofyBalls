@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_row.gd" id="1_row"]
+
+[node name="BuffsDebugRow" type="HBoxContainer" node_paths=PackedStringArray("label", "button_a", "button_b")]
+theme_override_constants/separation = 6
+script = ExtResource("1_row")
+label = NodePath("Label")
+button_a = NodePath("A")
+button_b = NodePath("B")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Гигант · 4,2 с"
+text_overrun_behavior = 3
+
+[node name="A" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "В слот"
+
+[node name="B" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 16
+text = "Сейчас"

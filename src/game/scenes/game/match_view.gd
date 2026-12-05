@@ -7,7 +7,9 @@ extends Node2D
 ## - rendered between the last two ticks (smooth on 90/120 Hz screens);
 ## - after a rollback the visible jump is turned into a fading offset (CorrectionSmoother),
 ##   so the ball and the opponent glide to the corrected place instead of teleporting;
-##   only a rollback into another serve (ball and blobs reset) is shown as a jump.
+##   only a rollback into another serve (ball and blobs reset) is shown as a jump;
+## - a body whose `warp` counter changed (portal) is shown where it is: no interpolation, no glide;
+## - buffs' world objects go to `BuffFx` as plain data (it never sees sim types).
 
 const RING := 128
 ## Between two ticks a bigger move than this (m) is a teleport (serve reset): not interpolated.
@@ -17,6 +19,8 @@ const TELEPORT_M := 1.5
 @export var ball_view: BallView
 @export var blobs_parent: Node2D
 @export var blob_template: PackedScene
+## Draws pickups, flashes and other world objects of the buffs.
+@export var buff_fx: BuffFx
 @export var palette: TeamPalette
 ## Jelly feel of each blob character (`SlotSetup.character_id`); null = the blob scene's own.
 @export var blob_jellies: BlobJellySet
@@ -44,6 +48,8 @@ var _pre_tick: int = -1
 var _pre_serve: int = -1
 var _pre_players: Array[Vector2] = []
 var _pre_ball := Vector2.ZERO
+var _pre_warps := PackedInt32Array()
+var _fx_items: Array[Dictionary] = []
 var _seen_touch: int = 0
 var _seen_point: int = 0
 var _seen_impact: int = 0
@@ -94,6 +100,9 @@ func capture(tick: int) -> void:
 	var vy := PackedFloat32Array()
 	var vx := PackedFloat32Array()
 	var cling := PackedInt32Array()
+	var radius := PackedFloat32Array()
+	var out := PackedInt32Array()
+	var warps := PackedInt32Array()
 	var bodies: Array[PackedFloat32Array] = []
 	for player in state.players:
 		bodies.append(PackedFloat32Array(Array(player.ring_off)))
@@ -101,7 +110,11 @@ func capture(tick: int) -> void:
 		vy.append(player.vy)
 		vx.append(player.vx)
 		cling.append(player.cling)
+		radius.append(_sim.param("blob_radius", player))
+		out.append(1 if player.out else 0)
+		warps.append(player.warp)
 	var ball := state.balls[0]
+	warps.append(ball.warp)
 	# A ball stuck to a blob rides it: no flight velocity, pressed flat on the blob side.
 	var ball_v := Vector2(ball.vx, ball.vy)
 	var press := Vector2.ZERO
@@ -111,6 +124,7 @@ func capture(tick: int) -> void:
 	_ring[tick % RING] = {
 		"tick": tick, "serve": _serve_number(state), "p": p, "vy": vy, "vx": vx, "cl": cling, "ro": bodies,
 		"b": Vector2(ball.x, ball.y), "bv": ball_v, "bp": press, "bf": ball.frozen,
+		"r": radius, "out": out, "w": warps, "hz": _capture_hazards(state),
 	}
 	_latest = tick
 
@@ -127,6 +141,7 @@ func on_rolled_back() -> void:
 	_pre_serve = int(entry["serve"])
 	_pre_players.assign(Array(entry["p"]))
 	_pre_ball = entry["b"]
+	_pre_warps = entry["w"]
 	_correction_pending = true
 
 
@@ -142,16 +157,33 @@ func _process(delta: float) -> void:
 		prev = cur
 	var frac := Engine.get_physics_interpolation_fraction()
 
-	var ball_m := _lerp_m(prev["b"], cur["b"], frac) + _smoother.offset(_blobs.size())
+	var warps: PackedInt32Array = cur["w"]
+	var prev_warps: PackedInt32Array = prev["w"]
+	var ball_index := _blobs.size()
+	var ball_from: Vector2 = prev["b"]
+	if warps[ball_index] != prev_warps[ball_index]:
+		ball_from = cur["b"]
+		_smoother.reset(ball_index)
+	var ball_m := _lerp_m(ball_from, cur["b"], frac) + _smoother.offset(ball_index)
 	var ball_px := to_px(ball_m)
 	for i in _blobs.size():
-		var pos_m := _lerp_m(prev["p"][i], cur["p"][i], frac) + _smoother.offset(i)
-		var on_floor := pos_m.y <= _sim.param("blob_radius") + 0.01
+		var from: Vector2 = prev["p"][i]
+		if warps[i] != prev_warps[i]:
+			from = cur["p"][i]
+			_smoother.reset(i)
+		var pos_m := _lerp_m(from, cur["p"][i], frac) + _smoother.offset(i)
+		var radius_m := lerpf(float(prev["r"][i]), float(cur["r"][i]), frac)
+		var radius_px := radius_m * px_per_m
+		if not is_equal_approx(_blobs[i].radius_px, radius_px):
+			_blobs[i].radius_px = radius_px
+		_blobs[i].set_out(int(cur["out"][i]) != 0)
+		var on_floor := pos_m.y <= radius_m + 0.01
 		_blobs[i].set_body(cur["ro"][i])
 		_blobs[i].apply(to_px(pos_m), float(cur["vy"][i]), on_floor, floor_y, ball_px, delta, float(cur["vx"][i]), int(cur["cl"][i]))
 	ball_view.apply(ball_px, cur["bv"], bool(cur["bf"]), cur["bp"], floor_y, px_per_m, delta)
 	_smoother.step(delta)
 	_update_fx()
+	_update_buff_fx(cur["hz"])
 
 
 func to_px(pos_m: Vector2) -> Vector2:
@@ -168,9 +200,14 @@ func _apply_correction() -> void:
 	if int(entry["serve"]) != _pre_serve:
 		_smoother.clear()
 		return
+	var warps: PackedInt32Array = entry["w"]
+	var same := _pre_warps.size() == warps.size()
 	for i in mini(_pre_players.size(), _blobs.size()):
-		_smoother.add(i, _pre_players[i] - entry["p"][i])
-	_smoother.add(_blobs.size(), _pre_ball - entry["b"])
+		if same and _pre_warps[i] == warps[i]: # a teleport is shown, never glided
+			_smoother.add(i, _pre_players[i] - entry["p"][i])
+	var ball_index := _blobs.size()
+	if same and _pre_warps[ball_index] == warps[ball_index]:
+		_smoother.add(ball_index, _pre_ball - entry["b"])
 
 
 func _update_fx() -> void:
@@ -192,11 +229,48 @@ func _update_fx() -> void:
 	_seen_impact = impact_serial
 
 
+## World objects of this tick as plain data (meters, ticks); the buff they carry (`a`) gives the
+## letter and color.
+func _capture_hazards(state: SimState) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state.hazards.is_empty():
+		return out
+	var catalog := _sim.buffs.catalog
+	for hazard in state.hazards:
+		var def := catalog.hazard(hazard.def)
+		var life := _sim.buffs.ticks(def.life_time) if def != null else -1
+		var item := {
+			"uid": hazard.uid, "def": hazard.def, "m": Vector2(hazard.x, hazard.y), "rm": hazard.w,
+			"left": hazard.left, "life": life,
+		}
+		var carried := catalog.buff(hazard.a)
+		if carried != null:
+			item["letter"] = carried.letter
+			item["color"] = carried.color
+		out.append(item)
+	return out
+
+
+func _update_buff_fx(hazards: Array[Dictionary]) -> void:
+	if buff_fx == null:
+		return
+	_fx_items.clear()
+	for hazard in hazards:
+		var left := int(hazard["left"])
+		var life := int(hazard["life"])
+		var item := hazard.duplicate()
+		item["pos"] = to_px(hazard["m"])
+		item["r"] = float(hazard["rm"]) * px_per_m
+		item["left_s"] = float(left) / float(VolleySim.TICK_RATE) if left >= 0 else -1.0
+		item["k"] = 1.0 - float(left) / float(life) if left >= 0 and life > 0 else 0.0
+		_fx_items.append(item)
+	buff_fx.apply(_fx_items)
+
+
 func _layout() -> void:
 	var view := get_viewport_rect().size
-	var arena: Dictionary = _sim.cfg["arena"]
-	var half_width := float(arena["half_width"])
-	var ceiling := float(arena["ceiling"])
+	var half_width := _sim.param("half_width")
+	var ceiling := _sim.param("ceiling")
 	floor_y = view.y - bottom_margin
 	px_per_m = minf((view.x - 2.0 * side_margin) / (2.0 * half_width), (floor_y - top_margin) / ceiling)
 	origin = Vector2(view.x * 0.5, floor_y)

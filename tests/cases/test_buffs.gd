@@ -1,0 +1,287 @@
+extends TestCase
+
+## Buff core: every buff of the catalog runs grant → expire and leaves the numbers as they were;
+## the modifier stack order; a number-only buff works from its .tres alone; save / load with
+## active buffs; the catalog lists every def file once.
+
+const SETUP_PATH := "res://src/common/setups/local_2p.tres"
+const CATALOG_PATH := "res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres"
+const DEFS_DIR := "res://src/game/scenes/game/volley_sim/buffs/defs"
+const FIXTURE_PATH := "res://tests/fixtures/number_only_buff.tres"
+## Knobs checked before / during / after every buff.
+const WATCHED: Array[String] = ["gravity", "ball_gravity", "blob_radius", "jump_velocity", "move_speed", "net_height", "hit_speed"]
+
+
+func _sim(catalog: BuffCatalog) -> VolleySim:
+	var setup := (load(SETUP_PATH) as MatchSetup).duplicate(true) as MatchSetup
+	setup.match_seed = 5
+	var sim := VolleySim.new()
+	sim.reset(setup.to_sim_config(), catalog)
+	return sim
+
+
+func _idle(sim: VolleySim, ticks: int) -> void:
+	for _t in ticks:
+		sim.step([VolleySim.neutral_input(), VolleySim.neutral_input()])
+
+
+func _snapshot(sim: VolleySim) -> Array:
+	var out: Array = []
+	for name in WATCHED:
+		out.append(sim.param(name, sim.state.players[0]))
+		out.append(sim.param(name, sim.state.balls[0]))
+	return out
+
+
+func test_every_buff_grants_and_expires() -> void:
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	catalog.rebuild()
+	for def in catalog.buffs:
+		if def.duration_time < 0.0:
+			continue # passives: checked by their own tests
+		var sim := _sim(catalog)
+		var before := _snapshot(sim)
+		var kind := SimBuff.Target.GLOBAL if def.kind == BuffDef.Kind.ENV else SimBuff.Target.PLAYER
+		var buff := sim.buffs.grant(def.id, kind, 0 if kind == SimBuff.Target.PLAYER else -1, 0)
+		expect(buff != null and sim.state.buffs.has(buff), "%s: granted" % def.title)
+		_idle(sim, sim.buffs.ticks(def.duration_time) + 1)
+		expect(sim.state.buffs.is_empty(), "%s: gone after its time" % def.title)
+		expect_eq(_snapshot(sim), before, "%s: numbers back to the preset" % def.title)
+		for hazard in sim.state.hazards:
+			expect(hazard.source != buff.uid, "%s: its objects are gone" % def.title)
+
+
+func test_modifier_stack_order() -> void:
+	var catalog := BuffCatalog.new()
+	catalog.buffs.append(_def(1, [_mod("move_speed", ModifierDef.Op.MUL, 2.0), _mod("move_speed", ModifierDef.Op.ADD, 1.0)]))
+	catalog.buffs.append(_def(2, [_mod("move_speed", ModifierDef.Op.SET, 10.0)]))
+	catalog.buffs.append(_def(3, [_mod("move_speed", ModifierDef.Op.AT_MOST, 15.0)]))
+	var sim := _sim(catalog)
+	var me := sim.state.players[0]
+	var other := sim.state.players[1]
+	var base := sim.param("move_speed", me)
+	sim.buffs.grant(1, SimBuff.Target.PLAYER, 0)
+	expect_eq(sim.param("move_speed", me), base * 2.0 + 1.0, "MUL then ADD on the target")
+	expect_eq(sim.param("move_speed", other), base, "the other blob is untouched")
+	sim.buffs.grant(2, SimBuff.Target.GLOBAL, -1)
+	expect_eq(sim.param("move_speed", me), 21.0, "SET first, then MUL and ADD")
+	sim.buffs.grant(3, SimBuff.Target.GLOBAL, -1)
+	expect_eq(sim.param("move_speed", me), 15.0, "AT_MOST last")
+	expect_eq(sim.param("move_speed", other), 10.0, "global SET reaches everyone")
+
+
+func test_number_only_buff_from_tres() -> void:
+	var catalog := BuffCatalog.new()
+	catalog.buffs.append(load(FIXTURE_PATH) as BuffDef)
+	var sim := _sim(catalog)
+	var me := sim.state.players[0]
+	var base := sim.param("blob_radius", me)
+	sim.buffs.grant(900, SimBuff.Target.PLAYER, 0)
+	expect_eq(sim.param("blob_radius", me), base * 2.0, "radius doubled by the .tres alone")
+	_idle(sim, 80)
+	expect_eq(sim.param("blob_radius", me), base, "back after 1 s")
+
+
+func test_save_load_with_active_buff() -> void:
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	var sim := _sim(catalog)
+	_idle(sim, 90)
+	sim.buffs.grant(20, SimBuff.Target.GLOBAL, -1)
+	_idle(sim, 30)
+	var saved := sim.save_state()
+	var inputs: Array = []
+	for t in 300:
+		inputs.append([DeterminismProbe.scripted_input(t, 0), DeterminismProbe.scripted_input(t, 1)])
+	for step_inputs in inputs:
+		sim.step(step_inputs)
+	var expected := sim.state_hash()
+	sim.load_state(saved)
+	for step_inputs in inputs:
+		sim.step(step_inputs)
+	expect_eq(sim.state_hash(), expected, "same hash after loading mid-buff")
+
+
+func test_self_destruct() -> void:
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	var sim := _sim(catalog)
+	while sim.state.phase != VolleySim.Phase.PLAY:
+		_idle(sim, 1)
+	var me := sim.state.players[0]
+	var ball := sim.state.balls[0]
+	ball.x = me.x + 1.0
+	ball.y = me.y
+	ball.vx = 0.0
+	ball.vy = 0.0
+	var press := {"x": 0, "j": 0, "a": 1}
+	sim.step([press, VolleySim.neutral_input()])
+	expect(me.out, "blew up: out")
+	expect(ball.vx > 5.0, "the ball flies away from the blast (%.2f)" % ball.vx)
+	expect_eq(ball.last_toucher, 0, "the blast is my touch")
+	var x := me.x
+	sim.step([press, VolleySim.neutral_input()])
+	sim.step([{"x": 100, "j": 1, "a": 0}, VolleySim.neutral_input()])
+	sim.step([press, VolleySim.neutral_input()])
+	expect_eq(me.x, x, "out: no moves, no second blast")
+	while sim.state.phase != VolleySim.Phase.SERVE:
+		_idle(sim, 1)
+	expect(not me.out, "back in play at the next serve")
+	sim.step([press, VolleySim.neutral_input()])
+	expect(not me.out, "no blast while serving")
+
+
+func test_pickups_on_court() -> void:
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	var sim := _sim(catalog)
+	(sim.cfg["rules"] as Dictionary)["pickups_enabled"] = false # placed by hand here
+	while sim.state.phase != VolleySim.Phase.PLAY:
+		_idle(sim, 1)
+	var me := sim.state.players[0]
+	var ball := sim.state.balls[0]
+	var giant := 10
+	# A blob touching it takes it; a full slot leaves the next one lying (default rules).
+	sim.buffs.spawn_hazard(100, me.x, me.y, -1, -1).a = giant
+	_idle(sim, 1)
+	expect_eq(me.slot, giant, "blob took the pickup")
+	expect_eq(sim.buffs.count_hazards(100), 0, "taken pickup is gone")
+	sim.buffs.spawn_hazard(100, me.x, me.y, -1, -1).a = giant
+	me.slot = 20
+	_idle(sim, 1)
+	expect_eq(me.slot, 20, "full slot keeps its pickup")
+	expect_eq(sim.buffs.count_hazards(100), 1, "refused pickup stays on the court")
+	(sim.cfg["rules"] as Dictionary)["pickup_replace_full_slot"] = true
+	_idle(sim, 1)
+	expect_eq(me.slot, giant, "replace_full_slot: the new one replaces it")
+	# The ball: nobody's right after the serve, then its last toucher's.
+	var spot := sim.buffs.spawn_hazard(100, 0.0, 5.0, -1, -1)
+	spot.a = giant
+	ball.last_toucher = -1
+	ball.x = spot.x
+	ball.y = spot.y
+	sim.buffs.ball_overlaps(ball)
+	expect_eq(sim.buffs.count_hazards(100), 1, "ball after the serve passes through")
+	ball.last_toucher = 1
+	ball.x = spot.x
+	ball.y = spot.y
+	sim.buffs.ball_overlaps(ball)
+	expect_eq(sim.state.players[1].slot, giant, "ball gives it to its last toucher")
+	# Lifetime: it goes by itself.
+	sim.buffs.spawn_hazard(100, 0.0, 5.0, -1, -1).left = 3
+	_idle(sim, 3)
+	expect_eq(sim.buffs.count_hazards(100), 0, "pickup goes when its time is up")
+	# Giant: twice the radius after the ramp, still inside its zone.
+	var radius := sim.param("blob_radius", me)
+	sim.step([{"x": 0, "j": 0, "a": 1}, VolleySim.neutral_input()])
+	expect_eq(me.slot, -1, "«Действие» spends the slot")
+	for _t in 30:
+		sim.step([{"x": 100, "j": 0, "a": 0}, VolleySim.neutral_input()])
+	expect(absf(sim.param("blob_radius", me) - radius * 2.0) < 0.0001, "giant doubles the radius")
+	var limits := sim.player_limits(0)
+	expect(me.x <= float(limits[1]) + 0.0001, "giant stays in its zone")
+
+
+func _rally(catalog: BuffCatalog) -> VolleySim:
+	var sim := _sim(catalog)
+	(sim.cfg["rules"] as Dictionary)["pickups_enabled"] = false
+	while sim.state.phase != VolleySim.Phase.PLAY:
+		_idle(sim, 1)
+	return sim
+
+
+func test_portal() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	var buff := sim.buffs.activate(11, 0)
+	expect_eq(sim.state.hazards.size(), 2, "two rings")
+	var a := sim.state.hazards[0]
+	var b := sim.state.hazards[1]
+	expect(a.link == b.uid and b.link == a.uid, "rings linked")
+	expect(absf(a.x + b.x) < 0.0001 and a.y == b.y, "exit mirrors the entrance across the net")
+	var ball := sim.state.balls[0]
+	ball.x = a.x
+	ball.y = a.y
+	ball.vx = 3.0
+	ball.vy = 1.0
+	var warp := ball.warp
+	sim.buffs.ball_overlaps(ball)
+	expect(absf(ball.x - b.x) < 0.0001 and absf(ball.y - b.y) < 0.0001, "ball came out of the other ring")
+	expect(ball.vx == 3.0 and ball.vy == 1.0, "same speed")
+	expect_eq(ball.warp, warp + 1, "warp bumped (views snap)")
+	sim.buffs.ball_overlaps(ball)
+	expect(absf(ball.x - b.x) < 0.0001, "cooldown: no jump straight back")
+	sim.buffs.on_rally_end()
+	expect(not sim.state.buffs.has(buff) and sim.state.hazards.is_empty(), "rally end takes the portal away")
+
+
+func test_super_leg() -> void:
+	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
+	var me := sim.state.players[0]
+	var ball := sim.state.balls[0]
+	# The ball meets the leg: kicked toward the net, my touch, the leg is gone.
+	sim.buffs.activate(12, 0)
+	var leg := sim.state.hazards[0]
+	expect(leg.x > me.x, "leg on the net side")
+	ball.x = leg.x
+	ball.y = leg.y
+	ball.last_toucher = -1
+	sim.buffs.ball_overlaps(ball)
+	expect(ball.vx > 5.0 and ball.vy > 5.0, "kicked up toward the net (%.1f, %.1f)" % [ball.vx, ball.vy])
+	expect_eq(ball.last_toucher, 0, "the kick is my touch")
+	expect(sim.state.buffs.is_empty() and sim.state.hazards.is_empty(), "used up: buff and leg gone")
+	# The ball meets the blob: kicked too, no stick.
+	sim.buffs.activate(12, 0)
+	ball.x = me.x - 0.3
+	ball.y = me.y + sim.param("blob_radius", me) + 0.1
+	ball.vx = 0.0
+	ball.vy = -2.0
+	ball.cooldown = 0
+	ball.last_toucher = -1
+	sim.state.touch_team = -1
+	_idle(sim, 1)
+	expect_eq(ball.stick, 0, "no stick")
+	expect(ball.vx > 5.0, "blob touch kicks it toward the net (%.1f)" % ball.vx)
+	expect(sim.state.hazards.is_empty(), "leg gone after the kick")
+
+
+func test_catalog_lists_every_def_once() -> void:
+	var catalog := load(CATALOG_PATH) as BuffCatalog
+	var listed := {}
+	for def in catalog.buffs:
+		expect(not listed.has(def.resource_path), "%s listed twice" % def.resource_path)
+		listed[def.resource_path] = true
+	for def in catalog.hazards:
+		listed[def.resource_path] = true
+	if catalog.empty_action != null:
+		listed[catalog.empty_action.resource_path] = true
+	var ids := {}
+	for def in catalog.buffs:
+		expect(not ids.has(def.id), "buff id %d used twice" % def.id)
+		ids[def.id] = true
+	for path in _tres_files(DEFS_DIR):
+		var res := load(path)
+		if res is BuffDef or res is HazardDef:
+			expect(listed.has(path), "%s is not in the catalog" % path)
+
+
+static func _tres_files(dir: String) -> Array[String]:
+	var out: Array[String] = []
+	for sub in DirAccess.get_directories_at(dir):
+		out.append_array(_tres_files(dir.path_join(sub)))
+	for file in DirAccess.get_files_at(dir):
+		if file.ends_with(".tres"):
+			out.append(dir.path_join(file))
+	return out
+
+
+static func _def(id: int, mods: Array[ModifierDef]) -> BuffDef:
+	var def := BuffDef.new()
+	def.id = id
+	def.duration_time = 5.0
+	def.modifiers = mods
+	return def
+
+
+static func _mod(param: String, op: ModifierDef.Op, value: float) -> ModifierDef:
+	var mod := ModifierDef.new()
+	mod.param = param
+	mod.op = op
+	mod.value = value
+	return mod

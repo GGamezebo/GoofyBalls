@@ -27,6 +27,11 @@ func offset(index: int) -> Vector2:
 	return _offsets[index]
 
 
+## One body teleported (portal): its offset goes, it is shown where it is.
+func reset(index: int) -> void:
+	_offsets[index] = Vector2.ZERO
+
+
 ## Real teleports (a new serve) are shown as they are.
 func clear() -> void:
 	_offsets.fill(Vector2.ZERO)

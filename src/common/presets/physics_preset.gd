@@ -119,6 +119,8 @@ extends Resource
 @export var hit_floor_vy: float = -10.0
 ## The same blob can't touch the ball again for this many ticks (60 = 1 s).
 @export var touch_cooldown_ticks: int = 12
+## Share of blast pushes (self-destruct, rockets) a blob takes: 1 = as is, 0 = immovable.
+@export_range(0.0, 3.0) var knockback_mult: float = 1.0
 
 @export_group("Ball")
 @export var ball_radius: float = 0.35
@@ -203,7 +205,7 @@ func to_dict() -> Dictionary:
 		"hit_speed": hit_speed, "hit_min_up": hit_min_up,
 		"hit_reflect": hit_reflect, "hit_push": hit_push, "hit_push_increase": hit_push_increase, "hit_floor_vy": hit_floor_vy,
 		"hit_carry_x": hit_carry_x, "hit_carry_y": hit_carry_y, "hit_loft_min": hit_loft_min,
-		"touch_cooldown_ticks": touch_cooldown_ticks, "ball_radius": ball_radius,
+		"touch_cooldown_ticks": touch_cooldown_ticks, "knockback_mult": knockback_mult, "ball_radius": ball_radius,
 		"ball_gravity": ball_gravity, "ball_damp": ball_damp, "ball_bounce": ball_bounce,
 		"ball_grip": ball_grip, "ball_stick_ticks": ball_stick_ticks,
 		"ball_max_speed": ball_max_speed, "ball_substeps": ball_substeps,
