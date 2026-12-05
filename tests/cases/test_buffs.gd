@@ -384,3 +384,16 @@ static func _mod(param: String, op: ModifierDef.Op, value: float) -> ModifierDef
 	mod.op = op
 	mod.value = value
 	return mod
+
+
+func test_editor_lists_every_block() -> void:
+	var types := load("res://src/game/scenes/debug_panel/panels/buffs_debug/buff_block_types.tres") as BuffBlockTypes
+	var listed := {}
+	for script in types.scripts:
+		listed[script.resource_path] = true
+	var root := "res://src/game/scenes/game/volley_sim/buffs/"
+	for folder in ["effects", "placements", "motions", "selectors"]:
+		for file in DirAccess.get_files_at(root + folder):
+			if file.ends_with(".gd"):
+				expect(listed.has(root + folder + "/" + file), "buff editor knows block %s/%s" % [folder, file])
+

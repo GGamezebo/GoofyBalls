@@ -9,6 +9,11 @@ extends DebugTab
 ##   / «Сейчас» (pickups), «Выдать» (passives), «Запустить» / «С предупреждением» (events) for the
 ##   player picked in «Кому»; pickups and world events on / off, «Пикап сейчас», «Событие сейчас»,
 ##   «Убрать всё».
+## - Editor (in the menu too): any buff or world object of the catalog in a `ResourceInspector`;
+##   edits go into the loaded defs at once (the running offline battle uses them: modifiers right
+##   away, new behaviour from the next activation). «Сохранить» / «Откатить» / «Клонировать» /
+##   «Удалить» (clones only) through `BuffCatalogSaver`; unsaved defs carry «●»; an online battle
+##   with unsaved edits gets a red note and a WARN (the opponent plays the saved ones).
 ## Edits `SimState` and `sim.cfg` between ticks, like the «Способности» tab.
 
 @export var status_label: Label
@@ -27,6 +32,18 @@ extends DebugTab
 @export var row_template: PackedScene
 ## Seconds between live refreshes.
 @export var refresh_time: float = 0.1
+@export_group("Editor")
+## The game's buffs (the same loaded Resource the battle uses).
+@export var catalog: BuffCatalog
+@export var block_types: BuffBlockTypes
+@export var editor_pick: OptionButton
+@export var save_button: Button
+@export var revert_button: Button
+@export var clone_button: Button
+@export var delete_button: Button
+@export var editor_status: Label
+@export var unsaved_warning: Label
+@export var inspector: ResourceInspector
 
 var _listener := EventListener.new()
 var _memory: Dictionary = {}
@@ -40,6 +57,9 @@ var _live_rows: Array[BuffsDebugRow] = []
 var _live_targets: Array = []
 var _action_rows: Array[BuffsDebugRow] = []
 var _refresh_left: float = 0.0
+var _saver: BuffCatalogSaver
+## Defs of the editor's list, in list order.
+var _editor_items: Array[Resource] = []
 
 
 func attach(_target: Node, memory: Dictionary) -> void:
@@ -50,6 +70,7 @@ func attach(_target: Node, memory: Dictionary) -> void:
 	_listener.add(env_toggle.toggled, _set_env)
 	_listener.add(event_now_button.pressed, _event_now)
 	_listener.add(clear_button.pressed, _clear_all)
+	_setup_editor()
 	on_target_changed(null)
 
 
@@ -70,6 +91,9 @@ func on_target_changed(target: Node) -> void:
 	_build_actions()
 	_refresh_controls()
 	_refresh_live()
+	_refresh_editor()
+	if _online and not _dirty().is_empty():
+		log_channel.warn("buff_edits_unsaved_online", {"defs": _dirty().size()})
 
 
 func _process(delta: float) -> void:
@@ -361,3 +385,154 @@ func _clear_all() -> void:
 		player.slot = -1
 	log_channel.info("buff_debug_clear", {"tick": state.tick})
 	_refresh_live()
+
+
+# --- editor ------------------------------------------------------------------------------
+
+func _setup_editor() -> void:
+	if not _memory.has("dirty"):
+		_memory["dirty"] = {}
+	_saver = BuffCatalogSaver.new(catalog, log_channel)
+	catalog.ensure_built()
+	inspector.choices = _editor_choices
+	inspector.types = block_types.of_base
+	inspector.skip = PackedStringArray(["id"])
+	_listener.add(inspector.ev_changed, _on_def_edited)
+	_listener.add(editor_pick.item_selected, func(index: int) -> void:
+		_memory["edit_pick"] = index
+		_show_def())
+	_listener.add(save_button.pressed, _save_def)
+	_listener.add(revert_button.pressed, _revert_def)
+	_listener.add(clone_button.pressed, _clone_def)
+	_listener.add(delete_button.pressed, _delete_def)
+	_fill_editor_list()
+	_show_def()
+
+
+func _dirty() -> Dictionary:
+	return _memory.get("dirty", {})
+
+
+func _fill_editor_list() -> void:
+	_editor_items.clear()
+	var titles: Array[String] = []
+	var kinds: Array[String] = ["Пассивка", "Пикап", "Событие", "Действие"]
+	for def in catalog.buffs:
+		if def != null:
+			_editor_items.append(def)
+			titles.append("%s · %s" % [kinds[def.kind], def.title])
+	if catalog.empty_action != null and not catalog.buffs.has(catalog.empty_action):
+		_editor_items.append(catalog.empty_action)
+		titles.append("%s · %s" % [kinds[catalog.empty_action.kind], catalog.empty_action.title])
+	for def in catalog.hazards:
+		if def != null:
+			_editor_items.append(def)
+			titles.append("Объект · %s" % def.title)
+	editor_pick.clear()
+	for k in titles.size():
+		editor_pick.add_item(("● " if _dirty().has(_editor_items[k]) else "") + titles[k])
+	editor_pick.select(clampi(int(_memory.get("edit_pick", 0)), 0, maxi(0, titles.size() - 1)))
+
+
+func _picked_def() -> Resource:
+	var index := editor_pick.selected
+	return _editor_items[index] if index >= 0 and index < _editor_items.size() else null
+
+
+func _show_def() -> void:
+	inspector.inspect(_picked_def())
+	_refresh_editor()
+
+
+## A field of a block holding another buff or world object picks it from the catalog.
+func _editor_choices(base_class: String) -> Array:
+	var out: Array = []
+	if base_class == "HazardDef":
+		for def in catalog.hazards:
+			if def != null:
+				out.append([def.title, def])
+	elif base_class == "BuffDef":
+		for def in catalog.buffs:
+			if def != null:
+				out.append([def.title, def])
+	return out
+
+
+func _on_def_edited(_resource: Resource, key: String) -> void:
+	var def := _picked_def()
+	if def == null:
+		return
+	_dirty()[def] = true
+	catalog.rebuild()
+	if _sim != null:
+		_sim.buffs.mark_dirty()
+	log_channel.debug("buff_def_edit", {"path": def.resource_path, "key": key})
+	editor_pick.set_item_text(editor_pick.selected, "● " + editor_pick.get_item_text(editor_pick.selected).trim_prefix("● "))
+	_refresh_editor()
+
+
+func _refresh_editor() -> void:
+	var def := _picked_def()
+	var editable := not _online
+	var can_save := BuffCatalogSaver.can_save()
+	inspector.set_editable(editable)
+	save_button.disabled = not editable or not can_save or def == null
+	revert_button.disabled = not editable or def == null or def.resource_path.is_empty()
+	clone_button.disabled = not editable or not def is BuffDef
+	delete_button.disabled = not editable or not def is BuffDef or not BuffCatalogSaver.is_clone(def)
+	var lines: Array[String] = []
+	if def != null:
+		lines.append("%s · %s" % [def.resource_path if not def.resource_path.is_empty() else "в памяти",
+			"есть несохранённые правки" if _dirty().has(def) else "совпадает с файлом"])
+	if not can_save:
+		lines.append("Сохранение — только при запуске из редактора.")
+	editor_status.text = "\n".join(lines)
+	unsaved_warning.visible = _online and not _dirty().is_empty()
+
+
+func _save_def() -> void:
+	var def := _picked_def()
+	if def == null or _saver.save(def) != OK:
+		return
+	_dirty().erase(def)
+	_fill_editor_list()
+	_refresh_editor()
+
+
+func _revert_def() -> void:
+	var def := _picked_def()
+	if def == null:
+		return
+	_saver.revert(def)
+	if _sim != null:
+		_sim.buffs.mark_dirty()
+	_dirty().erase(def)
+	_fill_editor_list()
+	_show_def()
+
+
+func _clone_def() -> void:
+	var def := _picked_def() as BuffDef
+	if def == null:
+		return
+	var copy := _saver.clone(def)
+	_fill_editor_list()
+	_memory["edit_pick"] = _editor_items.find(copy)
+	editor_pick.select(int(_memory["edit_pick"]))
+	_build_actions()
+	_refresh_controls()
+	_show_def()
+
+
+func _delete_def() -> void:
+	var def := _picked_def() as BuffDef
+	if def == null or not BuffCatalogSaver.is_clone(def):
+		return
+	_saver.delete_clone(def)
+	_dirty().erase(def)
+	_memory["edit_pick"] = 0
+	_fill_editor_list()
+	_build_actions()
+	_refresh_controls()
+	_show_def()
+
