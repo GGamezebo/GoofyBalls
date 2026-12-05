@@ -5,6 +5,11 @@ extends Resource
 ## Balance knobs: every number the sim uses for movement, hits and the ball lives here, so a
 ## preset is tuned in the inspector (hover a field for what it does).
 
+## Jelly physics: the blob is a soft body inside the sim (knobs in "Soft body" below) and its
+## wobbling outline is the hitbox for the ball. Off = rigid circle and none of that logic runs
+## (no cost, the old snapshot and hash).
+@export var soft_body: bool = true
+
 @export_group("Blob run")
 @export var blob_radius: float = 0.5
 ## Top run speed on the floor (m/s).
@@ -124,6 +129,49 @@ extends Resource
 @export var ball_substeps: int = 4
 
 
+@export_group("Soft body")
+## Blob body as a spring ring inside the sim (Gish tar), on with `soft_body`: its outline is the
+## hitbox, so dents, sagging, stretching and wobble change how the ball bounces.
+## Ring points while `soft_body` is on, rounded down to a power of two (16 or 32 is plenty; 0 =
+## rigid too).
+@export var soft_points: int = 32
+## Wobble frequency (Hz) and damping ratio: low = slow gooey tar, high = rubber.
+@export var soft_hz: float = 2.2
+@export_range(0.0, 2.0) var soft_damping: float = 0.28
+## Neighbour coupling: high = one smooth outline, low = every point wobbles on its own (jagged).
+@export var soft_tension: float = 0.7
+## Limits of a point's radius offset (share of the radius) after the volume correction.
+@export var soft_min_offset: float = -0.6
+@export var soft_max_offset: float = 0.7
+## Integration substeps per tick (more = steadier stiff rings).
+@export var soft_substeps: int = 3
+## Rest shape on the floor: the bottom sags flat to this share of the radius (1 = round). The
+## body sits on the floor, so a sagging blob is lower and wider.
+@export_range(0.1, 1.0) var soft_floor_flatten: float = 0.78
+## In the air the body stretches along its flight: per m/s of speed, the most, and the speed
+## (m/s) below which it stays round.
+@export var soft_stretch_per_mps: float = 0.035
+@export var soft_max_stretch: float = 1.35
+@export var soft_stretch_min_mps: float = 0.5
+## Landing splat: ring speed (radius / s) per m/s of landing speed, how much the sides bulge and
+## what share of it pushes the top down.
+@export var soft_land_per_mps: float = 0.45
+@export var soft_land_bulge: float = 1.3
+@export var soft_land_top_share: float = 0.8
+## Side pressed against a sticky wall flattens to this share of the radius; the splat when it
+## sticks (radius / s) and how much the rest bulges.
+@export_range(0.1, 1.0) var soft_wall_flatten: float = 0.55
+@export var soft_cling_kick: float = 2.2
+@export var soft_cling_bulge: float = 1.0
+## Dent where the ball hits: ring speed (radius / s) per m/s of hit speed, and the share the far
+## side bulges out by.
+@export var soft_hit_dent: float = 0.3
+@export var soft_hit_bulge: float = 0.8
+## Share of the outline's own outward speed (springing back from a dent, a splat) passed to the
+## ball on a touch: the jelly flings it.
+@export_range(0.0, 2.0) var soft_surface_carry: float = 0.5
+
+
 func to_dict() -> Dictionary:
 	return {
 		"blob_radius": blob_radius, "move_speed": move_speed, "ground_accel": ground_accel,
@@ -148,4 +196,13 @@ func to_dict() -> Dictionary:
 		"ball_gravity": ball_gravity, "ball_damp": ball_damp, "ball_bounce": ball_bounce,
 		"ball_grip": ball_grip, "ball_stick_ticks": ball_stick_ticks,
 		"ball_max_speed": ball_max_speed, "ball_substeps": ball_substeps,
+		"soft_body": soft_body, "soft_points": soft_points, "soft_hz": soft_hz, "soft_damping": soft_damping,
+		"soft_tension": soft_tension, "soft_min_offset": soft_min_offset, "soft_max_offset": soft_max_offset,
+		"soft_substeps": soft_substeps, "soft_floor_flatten": soft_floor_flatten,
+		"soft_stretch_per_mps": soft_stretch_per_mps, "soft_max_stretch": soft_max_stretch,
+		"soft_stretch_min_mps": soft_stretch_min_mps, "soft_land_per_mps": soft_land_per_mps,
+		"soft_land_bulge": soft_land_bulge, "soft_land_top_share": soft_land_top_share,
+		"soft_wall_flatten": soft_wall_flatten, "soft_cling_kick": soft_cling_kick,
+		"soft_cling_bulge": soft_cling_bulge, "soft_hit_dent": soft_hit_dent,
+		"soft_hit_bulge": soft_hit_bulge, "soft_surface_carry": soft_surface_carry,
 	}

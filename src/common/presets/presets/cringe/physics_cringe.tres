@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_s")
+soft_body = false
 blob_radius = 0.8
 move_speed = 4.5
 ground_accel = 22.0

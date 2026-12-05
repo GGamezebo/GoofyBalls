@@ -75,6 +75,8 @@ var _look := Vector2.ZERO
 var _ring: SoftRing
 var _uvs := PackedVector2Array()
 var _shift := Vector2.ZERO
+## Outline from the sim's soft body this frame (empty = the view-only jelly ring springs itself).
+var _body := PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -138,23 +140,48 @@ func apply(pos: Vector2, vy_mps: float, on_floor: bool, floor_y: float, look_tar
 	shadow.apply(floor_y - pos.y, radius_px, _size_factor())
 
 
+## The sim's soft body outline (`SimPlayer.ring_off`: radius offsets, counter-clockwise from +x,
+## y up), set before each `apply()`. The body then shows exactly the sim hitbox; empty = the
+## blob's own view-only jelly.
+func set_body(offsets: PackedFloat32Array) -> void:
+	var had_body := not _body.is_empty()
+	_body = offsets
+	if _body.is_empty():
+		if had_body:
+			_build_ring()
+		return
+	if _ring.size() != _body.size():
+		_build_ring(_body.size())
+
+
 ## A new ring for `jelly` (its point count is fixed per ring; the other numbers are read live).
-func _build_ring() -> void:
-	_ring = SoftRing.new(jelly)
+## `points` > 0 overrides the jelly's point count (to match the sim's soft body).
+func _build_ring(points: int = 0) -> void:
+	var config: SoftRingConfig = jelly
+	if points > 0 and points != jelly.ring_points:
+		config = jelly.duplicate() as SoftRingConfig
+		config.ring_points = points
+	_ring = SoftRing.new(config)
 	# Polygon2D UVs are in texture pixels.
 	_uvs = _ring.uvs(light.texture.get_size() if light.texture != null else Vector2.ONE)
 
 
 ## Dent where this blob touched the ball; `toward` = from the blob to the ball (screen space).
 func pulse(toward: Vector2 = Vector2.UP) -> void:
-	if _ring == null:
-		return
+	if _ring == null or not _body.is_empty():
+		return # a sim soft body dents itself
 	_ring.kick(toward.normalized() if toward != Vector2.ZERO else Vector2.UP, jelly.hit_dent, jelly.hit_bulge)
 
 
 func _step_ring(delta: float) -> void:
-	_update_targets()
-	_ring.step(delta)
+	if _body.is_empty():
+		_update_targets()
+		_ring.step(delta)
+	else:
+		# Screen y points down: view point j sits where the sim's point (n - j) % n does.
+		var n := _body.size()
+		for j in n:
+			_ring.offsets[j] = _body[(n - j) % n]
 	# Sit on the floor: the lowest point of a squashed body touches it.
 	_shift = Vector2.ZERO
 	if _on_floor:

@@ -31,3 +31,4 @@ wall_jump_grace_time = 0.1
 hit_min_up = 5.5
 ball_gravity = 5.5
 ball_max_speed = 32.0
+soft_points = 32

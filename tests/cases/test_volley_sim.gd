@@ -20,7 +20,9 @@ func _make_sim(team_sizes: Array, seed_value: int, physics_defaults: bool) -> Vo
 	var setup := load(SETUP_PATH) as MatchSetup
 	var config := setup.to_sim_config()
 	if physics_defaults:
-		config["physics"] = PhysicsPreset.new().to_dict()
+		var physics := PhysicsPreset.new()
+		physics.soft_body = false # rigid circle: the old blob these tests check
+		config["physics"] = physics.to_dict()
 	config["team_sizes"] = team_sizes
 	config["seed"] = seed_value
 	var sim := VolleySim.new()

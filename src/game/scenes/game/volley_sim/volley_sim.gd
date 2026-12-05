@@ -20,8 +20,17 @@ const DT := 1.0 / 60.0
 ## Static per match: physics, arena, rules, team sizes (see MatchSetup.to_sim_config()).
 var cfg: Dictionary = {}
 var state := SimState.new()
+## Jelly physics on (`soft_body` with `soft_points` > 0): players step through
+## `_step_soft_player` and the ball meets their outline. Off = none of the soft code runs.
+var soft_body := false
+## Soft body ring directions (unit x / y per point, counter-clockwise from +x), empty while it is
+## off. Built from the config, never stored in the state.
+var ring_xs := PackedFloat64Array()
+var ring_ys := PackedFloat64Array()
 
 var _fsm: FSM
+## Ring points the soft body was set up for (0 = off, -1 = not set up yet).
+var _ring_wanted := -1
 
 
 static func neutral_input() -> Dictionary:
@@ -58,6 +67,8 @@ func reset(config: Dictionary) -> void:
 		rng = 0x9E3779B9
 	state = SimState.create(rng, scores, zones, nets, players)
 	state.serving_team = _next_random() % teams
+	_ring_wanted = -1
+	_sync_soft_body()
 	_build_phases() # enters SERVE
 
 
@@ -68,6 +79,9 @@ func save_state() -> Dictionary:
 
 func load_state(saved: Dictionary) -> void:
 	state = SimState.from_dict(saved)
+	if soft_body: # a snapshot from before jelly was switched on has no rings yet
+		for player in state.players:
+			SimSoftBody.ensure(player, ring_xs.size())
 
 
 func state_hash() -> int:
@@ -89,9 +103,13 @@ func is_match_over() -> bool:
 ## One tick. `inputs[i]` belongs to player i (MatchSetup slot order); missing = neutral.
 func step(inputs: Array) -> void:
 	state.tick += 1
+	_sync_soft_body()
 	for i in state.players.size():
 		var input: Dictionary = inputs[i] if i < inputs.size() and inputs[i] is Dictionary else {}
-		_step_player(state.players[i], input)
+		if soft_body:
+			_step_soft_player(state.players[i], input)
+		else:
+			_step_player(state.players[i], input)
 
 	# The state may come from `load_state` (rollback) or be edited directly: follow it.
 	if _fsm.get_current_state_id() != state.phase:
@@ -173,6 +191,39 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 		if player.vy < 0.0:
 			player.vy = 0.0
 	_update_wall_contact(player, axis, _clamp_to_zone(player))
+
+
+## Jelly physics: the usual blob step, then a splat on landing (from the fall speed it had) and
+## on sticking to a wall, and one spring tick of the ring toward its rest shape.
+func _step_soft_player(player: SimPlayer, input: Dictionary) -> void:
+	var was_on_floor := _on_floor(player)
+	var was_cling := player.cling
+	var fall_speed := maxf(-player.vy, 0.0)
+	_step_player(player, input)
+	var on_floor := _on_floor(player)
+	if on_floor and not was_on_floor:
+		var land := fall_speed * param("soft_land_per_mps")
+		SimSoftBody.kick(self, player, 0.0, -1.0, land, param("soft_land_bulge"))
+		SimSoftBody.kick(self, player, 0.0, 1.0, land * param("soft_land_top_share"), 0.0)
+	if player.cling != 0 and was_cling == 0:
+		SimSoftBody.kick(self, player, float(player.cling), 0.0, param("soft_cling_kick"), param("soft_cling_bulge"))
+	SimSoftBody.step(self, player, on_floor)
+
+
+## Soft body on / off and its ring size follow `soft_body` / `soft_points` (also when tuned
+## mid-match); a no-op while they stay the same.
+func _sync_soft_body() -> void:
+	var physics: Dictionary = cfg["physics"]
+	var wanted := int(physics.get("soft_points", 0)) if bool(physics.get("soft_body", false)) else 0
+	if wanted == _ring_wanted:
+		return
+	_ring_wanted = wanted
+	var dirs := SimSoftBody.ring_dirs(wanted)
+	ring_xs = dirs[0]
+	ring_ys = dirs[1]
+	soft_body = not ring_xs.is_empty()
+	for player in state.players:
+		SimSoftBody.ensure(player, ring_xs.size())
 
 
 ## Horizontal speed from the stick: floor or air (steering scaled at the top of the jump). A blob
