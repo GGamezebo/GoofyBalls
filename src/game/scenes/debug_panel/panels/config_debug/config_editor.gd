@@ -18,7 +18,7 @@ extends VBoxContainer
 @export var file_label: Label
 @export var fields_box: VBoxContainer
 @export var confirm_dialog: ConfirmationDialog
-## ConfigFieldRow scene, one per field.
+## FieldRow scene, one per field.
 @export var row_template: PackedScene
 ## Label scene for an export group title of the config.
 @export var group_template: PackedScene
@@ -39,7 +39,7 @@ var _config: Resource
 var _memory: Dictionary = {}
 ## Field values as they are in the config file (what "off" and "Сбросить" go back to).
 var _saved: Dictionary = {}
-## Field key → ConfigFieldRow.
+## Field key → FieldRow.
 var _rows: Dictionary = {}
 var _battle: Node
 
@@ -57,7 +57,7 @@ func setup(def: DebugConfigDef, memory: Dictionary, log_channel: LogChannel) -> 
 	for key in _saved:
 		if not values.has(key):
 			values[key] = _saved[key]
-		(_rows[key] as ConfigFieldRow).set_value(values[key])
+		(_rows[key] as FieldRow).set_value(values[key])
 	header.set_enabled(bool(_memory["enabled"]))
 	var can_save := OS.has_feature("editor")
 	save_button.disabled = not can_save
@@ -110,7 +110,7 @@ func _build_block(props: Array) -> void:
 			continue
 		var type := int(prop["type"])
 		var is_field := (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) and (usage & PROPERTY_USAGE_EDITOR) \
-			and (type == TYPE_FLOAT or type == TYPE_INT or type == TYPE_BOOL) and int(prop["hint"]) != PROPERTY_HINT_ENUM
+			and (type == TYPE_FLOAT or type == TYPE_INT or type == TYPE_BOOL)
 		if not is_field:
 			continue
 		if not pending_group.is_empty():
@@ -119,10 +119,13 @@ func _build_block(props: Array) -> void:
 			fields_box.add_child(group_label)
 			pending_group = ""
 		_saved[key] = _config.get(key)
-		var row := row_template.instantiate() as ConfigFieldRow
+		var row := row_template.instantiate() as FieldRow
 		fields_box.add_child(row)
 		if type == TYPE_BOOL:
 			row.setup_bool(key, bool(_saved[key]))
+		elif int(prop["hint"]) == PROPERTY_HINT_ENUM:
+			var options := FieldRow.enum_options(str(prop["hint_string"]))
+			row.setup_pick(key, options[0], options[1], int(_saved[key]))
 		else:
 			var ranged := int(prop["hint"]) == PROPERTY_HINT_RANGE
 			var is_int := type == TYPE_INT
@@ -160,7 +163,7 @@ func _on_enabled_toggled(on: bool) -> void:
 func _on_reset() -> void:
 	_memory["values"] = _saved.duplicate()
 	for key in _rows:
-		(_rows[key] as ConfigFieldRow).set_value(_saved[key])
+		(_rows[key] as FieldRow).set_value(_saved[key])
 	if bool(_memory["enabled"]):
 		_apply(_saved)
 	_log.info("config_reset", {"path": _config.resource_path})

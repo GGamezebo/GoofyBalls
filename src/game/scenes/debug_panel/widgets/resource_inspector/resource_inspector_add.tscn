@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/debug_panel/widgets/resource_inspector/resource_inspector_add.gd" id="1_add"]
+
+[node name="ResourceInspectorAdd" type="HBoxContainer" node_paths=PackedStringArray("title_label", "pick", "add_button")]
+script = ExtResource("1_add")
+title_label = NodePath("Title")
+pick = NodePath("Pick")
+add_button = NodePath("Add")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "+ effects"
+
+[node name="Pick" type="OptionButton" parent="."]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+
+[node name="Add" type="Button" parent="."]
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 14
+text = "+"
