@@ -6,6 +6,11 @@ extends SoftRingConfig
 ## `jelly/` (picked by `SlotSetup.character_id` through `BlobJellySet`), so every future blob can
 ## wobble its own way. View-only: never read by the sim. `BlobView` reads it every frame.
 
+@export_group("Look")
+## Body color of this character (body and goo). Transparent = the team color; the halo and
+## outline always keep the team color, so sides stay readable.
+@export var body_color: Color = Color(0, 0, 0, 0)
+
 @export_group("Jelly")
 ## Rest shape on the floor: the bottom is flattened to this share of the radius.
 @export var rest_flatten: float = 0.94

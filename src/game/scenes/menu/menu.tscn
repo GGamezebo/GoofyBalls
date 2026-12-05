@@ -16,11 +16,11 @@
 [ext_resource type="Script" uid="uid://bb1j5h4a60ooo" path="res://core/lib/window_stack_manager/button_window_stack_transition.gd" id="15_fwd"]
 [ext_resource type="Script" uid="uid://dg8bdljs16a6h" path="res://core/lib/window_stack_manager/button_window_back.gd" id="16_back"]
 [ext_resource type="Resource" path="res://src/game/scenes/menu/hero_idle.tres" id="18_idle"]
-[ext_resource type="PackedScene" path="res://src/ui/components/character_chip/character_chip.tscn" id="30_chip"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="33_jellies"]
 [ext_resource type="Resource" path="res://src/common/characters/characters.tres" id="31_chars"]
 [ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="32_choice"]
 
-[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "p1_chip", "p2_chip")]
+[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,9 +41,12 @@ hero_blob = NodePath("Windows/MainWindow/HeroAnchor/Hero")
 palette = ExtResource("9_pal")
 hero_idle = ExtResource("18_idle")
 characters = ExtResource("31_chars")
+blob_jellies = ExtResource("33_jellies")
 character_choice = ExtResource("32_choice")
-p1_chip = NodePath("Windows/MainWindow/LaunchBlock/Chips/P1")
-p2_chip = NodePath("Windows/MainWindow/LaunchBlock/Chips/P2")
+prev_character_button = NodePath("Windows/MainWindow/HeroAnchor/PrevCharacter")
+next_character_button = NodePath("Windows/MainWindow/HeroAnchor/NextCharacter")
+character_name = NodePath("Windows/MainWindow/HeroAnchor/CharacterName")
+character_hint = NodePath("Windows/MainWindow/HeroAnchor/CharacterHint")
 
 [node name="Background" parent="." unique_id=403175184 instance=ExtResource("11_bg")]
 layout_mode = 1
@@ -119,6 +122,47 @@ color = Color(0.0118, 0.7216, 1, 0.9)
 [node name="Hero" parent="Windows/MainWindow/HeroAnchor" unique_id=102370612 instance=ExtResource("12_blob")]
 position = Vector2(430, 560)
 
+[node name="PrevCharacter" type="Button" parent="Windows/MainWindow/HeroAnchor"]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 480.0
+offset_right = 220.0
+offset_bottom = 600.0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 56
+text = "◀"
+
+[node name="NextCharacter" type="Button" parent="Windows/MainWindow/HeroAnchor"]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 480.0
+offset_right = 740.0
+offset_bottom = 600.0
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 56
+text = "▶"
+
+[node name="CharacterName" type="Label" parent="Windows/MainWindow/HeroAnchor"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 700.0
+offset_right = 720.0
+offset_bottom = 760.0
+theme_override_font_sizes/font_size = 48
+text = "Блоб"
+horizontal_alignment = 1
+
+[node name="CharacterHint" type="Label" parent="Windows/MainWindow/HeroAnchor"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 762.0
+offset_right = 720.0
+offset_bottom = 802.0
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 28
+text = "Обычный"
+horizontal_alignment = 1
+
 [node name="LaunchBlock" type="VBoxContainer" parent="Windows/MainWindow" unique_id=166516451]
 layout_mode = 1
 anchors_preset = 6
@@ -133,17 +177,6 @@ offset_bottom = 330.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_constants/separation = 26
-
-[node name="Chips" type="HBoxContainer" parent="Windows/MainWindow/LaunchBlock"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="P1" parent="Windows/MainWindow/LaunchBlock/Chips" instance=ExtResource("30_chip")]
-layout_mode = 2
-
-[node name="P2" parent="Windows/MainWindow/LaunchBlock/Chips" instance=ExtResource("30_chip")]
-layout_mode = 2
-who = "P2"
 
 [node name="VsAi" type="Button" parent="Windows/MainWindow/LaunchBlock" unique_id=1303391705]
 custom_minimum_size = Vector2(0, 150)

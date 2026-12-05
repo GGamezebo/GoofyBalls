@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_cfg")
+body_color = Color(0.72, 1, 0.24, 1)
 ring_points = 20
 wobble_hz = 4.2
 wobble_damping = 0.14

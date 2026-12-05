@@ -9,7 +9,8 @@ extends Node2D
 ## happens is the character's `BlobJellyConfig` (`jelly`). The script only moves, reshapes and
 ## tints those nodes; view-only, a pure function of what `apply()` / `pulse()` get.
 ## Parts are drawn in white: those in `tinted` take the team color at setup, those in `tinted_light`
-## a lighter one (their alpha stays). Light is white on top of the body, so it lightens any color.
+## a lighter one, those in `tinted_body` the character's `jelly.body_color` (team color when it is
+## transparent); their alpha stays. Light is white on top of the body, so it lightens any color.
 
 ## Blob radius the nodes in the scene are drawn for. Ring geometry is in these units; `Art` is
 ## scaled to the real radius.
@@ -55,6 +56,8 @@ extends Node2D
 @export var tinted: Array[CanvasItem] = []
 ## White parts that take the lighter team color (`light_tint`).
 @export var tinted_light: Array[CanvasItem] = []
+## White parts that take the character's body color (`jelly.body_color`).
+@export var tinted_body: Array[CanvasItem] = []
 @export var name_label: Label
 
 var color: Color = Color("#03B8FF")
@@ -116,6 +119,9 @@ func setup(p_color: Color, p_radius_px: float, display_name: String, is_local: b
 		part.self_modulate = Color(color, part.self_modulate.a)
 	for part in tinted_light:
 		part.self_modulate = Color(light_color, part.self_modulate.a)
+	var body_color := jelly.body_color if jelly.body_color.a > 0.0 else color
+	for part in tinted_body:
+		part.self_modulate = Color(body_color, part.self_modulate.a)
 	if name_label != null:
 		name_label.text = ("ТЫ" if is_local else display_name)
 		name_label.add_theme_color_override("font_color", light_color)
