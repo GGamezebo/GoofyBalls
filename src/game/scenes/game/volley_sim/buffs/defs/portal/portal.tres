@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_effect.gd" id="3_effect"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="4_spawn"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/owner_spot_placement.gd" id="5_column"]
-[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/mirror_own_zone_placement.gd" id="6_mirror"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/mirror_next_zone_placement.gd" id="6_mirror"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/portal/portal_ring.tres" id="7_ring"]
 
 [sub_resource type="Resource" id="Resource_column"]

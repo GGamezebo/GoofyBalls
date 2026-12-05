@@ -191,14 +191,14 @@ func test_portal() -> void:
 	var sim := _rally(load(CATALOG_PATH) as BuffCatalog)
 	var me := sim.state.players[0]
 	var zone := sim.state.zones[me.team]
-	me.x = zone.x_min + 1.0 # off the middle: a clean mirror
+	me.x = zone.x_min + 1.0
 	var buff := sim.buffs.activate(11, 0)
 	expect_eq(sim.state.hazards.size(), 2, "two rings")
 	var a := sim.state.hazards[0]
 	var b := sim.state.hazards[1]
 	expect(a.link == b.uid and b.link == a.uid, "rings linked")
 	expect(a.x == me.x and a.y == me.y, "entrance right where the blob is")
-	expect(absf(a.x + b.x - zone.x_min - zone.x_max) < 0.0001 and a.y == b.y, "exit mirrored inside the own zone")
+	expect(absf(a.x + b.x) < 0.0001 and a.y == b.y, "exit mirrors the entrance across the net")
 	var ball := sim.state.balls[0]
 	ball.x = a.x
 	ball.y = a.y
