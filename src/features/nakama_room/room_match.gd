@@ -11,6 +11,8 @@ var peer_ids: Array[int] = []
 var names: Array[String] = []
 ## Character id of each player (`SlotSetup.character_id`), same order.
 var characters: Array[int] = []
+## TEMPORARY: the host's «Бафы» switch, the same for both players.
+var buffs_on: bool = false
 
 
 func player_count() -> int:

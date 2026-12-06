@@ -226,7 +226,7 @@ func _apply(values: Dictionary) -> void:
 		return
 	var live: Dictionary = sim.cfg[_def.sim_section]
 	for key in values:
-		if live.has(key):
+		if live.has(key) and not _def.battle_skip.has(key):
 			live[key] = values[key]
 	var fresh := VolleySim.new()
 	fresh.reset(sim.cfg)

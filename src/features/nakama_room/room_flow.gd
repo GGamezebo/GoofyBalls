@@ -78,6 +78,8 @@ var client := OnlineClient.new()
 var display_name: String = ""
 ## This player's character (`SlotSetup.character_id`), sent in `hello`; set before create / join.
 var character_id: int = 0
+## TEMPORARY: this player's «Бафы» switch; the host's goes to both players with the round start.
+var buffs_on: bool = false
 
 var _config: OnlineConfig
 var _log: LogChannel
@@ -431,11 +433,11 @@ func _close_transport() -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _rpc_start(round_index: int, host_name: String, guest_name: String, host_character: int, guest_character: int) -> void:
+func _rpc_start(round_index: int, host_name: String, guest_name: String, host_character: int, guest_character: int, host_buffs: bool) -> void:
 	_round = round_index
 	_names[1] = host_name
 	_names[multiplayer.get_unique_id()] = guest_name
-	_emit_ready(host_name, guest_name, clampi(host_character, 0, MAX_CHARACTER_ID), clampi(guest_character, 0, MAX_CHARACTER_ID))
+	_emit_ready(host_name, guest_name, clampi(host_character, 0, MAX_CHARACTER_ID), clampi(guest_character, 0, MAX_CHARACTER_ID), host_buffs)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -467,12 +469,12 @@ func _start_round() -> void:
 	var host_name := display_name
 	var guest_name := str(_names.get(_opponent_peer, "Гость"))
 	var guest_character := int(_characters.get(_opponent_peer, 0))
-	_rpc_start.rpc_id(_opponent_peer, _round, host_name, guest_name, character_id, guest_character)
-	_emit_ready(host_name, guest_name, character_id, guest_character)
+	_rpc_start.rpc_id(_opponent_peer, _round, host_name, guest_name, character_id, guest_character, buffs_on)
+	_emit_ready(host_name, guest_name, character_id, guest_character, buffs_on)
 
 
 ## The host decides both players' characters (from `hello`), so both peers build the same match.
-func _emit_ready(host_name: String, guest_name: String, host_character: int, guest_character: int) -> void:
+func _emit_ready(host_name: String, guest_name: String, host_character: int, guest_character: int, host_buffs: bool) -> void:
 	_fsm.add_event(EV_START)
 	_rematch.clear()
 	var guest_peer := _opponent_peer if multiplayer.is_server() else multiplayer.get_unique_id()
@@ -482,8 +484,9 @@ func _emit_ready(host_name: String, guest_name: String, host_character: int, gue
 	room_match.peer_ids = [1, guest_peer]
 	room_match.names = [host_name, guest_name]
 	room_match.characters = [host_character, guest_character]
+	room_match.buffs_on = host_buffs
 	_log.info("match_ready", {"code": _code, "round": _round, "guest_peer": guest_peer,
-		"characters": "%d,%d" % [host_character, guest_character]})
+		"characters": "%d,%d" % [host_character, guest_character], "buffs": host_buffs})
 	ev_match_ready.emit(room_match)
 
 

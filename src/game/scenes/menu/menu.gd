@@ -29,6 +29,9 @@ extends IScene
 @export var next_character_button: Button
 @export var character_name: Label
 @export var character_hint: Label
+## TEMPORARY «Бафы» switch (off = plain volleyball), shared with the friend room.
+@export var buffs_switch: BuffsSwitch
+@export var buffs_toggle: CheckButton
 
 var _listener := EventListener.new()
 var _log: LogChannel
@@ -43,6 +46,8 @@ func initialize(_data: Dictionary) -> void:
 	_listener.add(platform_caps.changed, _refresh_caps)
 	_listener.add(prev_character_button.pressed, _step_character.bind(-1))
 	_listener.add(next_character_button.pressed, _step_character.bind(1))
+	buffs_toggle.set_pressed_no_signal(buffs_switch.on)
+	_listener.add(buffs_toggle.toggled, _set_buffs)
 	_refresh_caps()
 	friend_window.initialize()
 	_hop = BlobIdle.new(hero_idle)
@@ -77,6 +82,11 @@ func _step_character(step: int) -> void:
 	_log.info("character_pick", {"character": character_choice.p1})
 
 
+func _set_buffs(on: bool) -> void:
+	buffs_switch.on = on
+	_log.info("buffs_switch", {"on": on})
+
+
 func _show_character() -> void:
 	var character := characters.by_id(character_choice.p1)
 	character_name.text = character.title if character != null else ""
@@ -88,9 +98,11 @@ func _show_character() -> void:
 func _start_local(template: MatchSetup) -> void:
 	var match_setup := template.duplicate(true) as MatchSetup
 	match_setup.match_seed = randi()
+	BuffsSwitch.apply(match_setup.rules, buffs_switch.on)
 	var picks: Array = []
 	for slot in match_setup.slots():
 		slot.character_id = character_choice.p1 if slot.local_input == &"p1" else characters.random_id()
 		picks.append(slot.character_id)
-	_log.info("start_local", {"humans": match_setup.local_human_count(), "characters": picks})
+	_log.info("start_local", {"humans": match_setup.local_human_count(), "characters": picks,
+		"buffs": buffs_switch.on})
 	root_events.ev_start_game.emit({"match_setup": match_setup})

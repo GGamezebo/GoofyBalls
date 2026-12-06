@@ -16,6 +16,9 @@ extends Resource
 ## GamePreset property that replaces `config` when the picked preset has it ("" = `sim_section`),
 ## e.g. "jelly" for the blob's jelly.
 @export var preset_field: String = ""
+## Sim configs: fields never written into the running battle (the battle's own value wins). For
+## the rules: the buff flags belong to the menu «Бафы» switch and the «Бафы» tab (TEMPORARY).
+@export var battle_skip: Array[String] = []
 ## Plain configs only: live values go into this Resource instead of `config` (set for a preset's
 ## own copy of a game config, so the game still reads its usual file). null = `config`.
 var apply_to: Resource

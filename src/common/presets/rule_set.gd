@@ -14,6 +14,8 @@ enum Kind { TWO_TEAM_POINTS }
 @export var serve_delay_ticks: int = 60
 ## Pause after a point before the next serve (ticks, 60 = 1 s).
 @export var point_pause_ticks: int = 66
+## Each character's passive buff runs the whole match.
+@export var passives_enabled: bool = true
 ## «Действие» with an empty slot blows the blob up (once per rally, out until the next serve).
 @export var self_destruct_enabled: bool = true
 ## Pickups appear on the court during rallies (`PickupSpawner`).
@@ -51,4 +53,5 @@ func to_dict() -> Dictionary:
 		"env_enabled": env_enabled, "env_interval_min_time": env_interval_min_time,
 		"env_interval_max_time": env_interval_max_time, "env_warning_time": env_warning_time,
 		"themes_enabled": themes_enabled, "theme_chance": theme_chance,
+		"passives_enabled": passives_enabled,
 	}

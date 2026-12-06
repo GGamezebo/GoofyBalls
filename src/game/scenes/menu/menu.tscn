@@ -19,8 +19,9 @@
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="33_jellies"]
 [ext_resource type="Resource" path="res://src/common/characters/characters.tres" id="31_chars"]
 [ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="32_choice"]
+[ext_resource type="Resource" path="res://src/common/setups/buffs_switch.tres" id="34_buffs"]
 
-[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint")]
+[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint", "buffs_toggle")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,6 +44,8 @@ hero_idle = ExtResource("18_idle")
 characters = ExtResource("31_chars")
 blob_jellies = ExtResource("33_jellies")
 character_choice = ExtResource("32_choice")
+buffs_switch = ExtResource("34_buffs")
+buffs_toggle = NodePath("Windows/MainWindow/LaunchBlock/BuffsOn")
 prev_character_button = NodePath("Windows/MainWindow/HeroAnchor/PrevCharacter")
 next_character_button = NodePath("Windows/MainWindow/HeroAnchor/NextCharacter")
 character_name = NodePath("Windows/MainWindow/HeroAnchor/CharacterName")
@@ -198,6 +201,12 @@ layout_mode = 2
 theme_type_variation = &"GhostButton"
 theme_override_font_sizes/font_size = 38
 text = "Вдвоём на одном ПК"
+
+[node name="BuffsOn" type="CheckButton" parent="Windows/MainWindow/LaunchBlock"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 22
+text = "Бафы (временно)"
 
 [node name="Hint" type="Label" parent="Windows/MainWindow/LaunchBlock" unique_id=2044997082]
 layout_mode = 2

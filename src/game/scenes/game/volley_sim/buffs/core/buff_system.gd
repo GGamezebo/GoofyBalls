@@ -301,6 +301,8 @@ func on_rally_end() -> void:
 ## directors start their timers.
 func on_match_start() -> void:
 	var characters: Array = sim.cfg.get("characters", [])
+	if not sim.param_b("passives_enabled"):
+		characters = []
 	for i in mini(characters.size(), sim.state.players.size()):
 		var passive: BuffDef = catalog.character_passives.get(int(characters[i]))
 		if passive != null:

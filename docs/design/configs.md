@@ -248,8 +248,10 @@
 ## 6. Что здесь не описано (бафы)
 
 Эти поля нужны бафам и в обычной игре без них ничего не делают:
-- **Правила:** `self_destruct_enabled`, `pickups_enabled`, `pickup_*`, `pickups_max`, `env_enabled`, `env_*`, `themes_enabled`, `theme_chance`.
+- **Правила:** `passives_enabled` (пассивки персонажей), `self_destruct_enabled`, `pickups_enabled`, `pickup_*`, `pickups_max`, `env_enabled`, `env_*`, `themes_enabled`, `theme_chance`.
 - **Арена:** `water_level`, `gravity_tilt`, `pickup_radius`, `pickup_margin`, `pickup_min_y`, `pickup_max_y`.
 - **Физика:** `water_drag`, `water_max_speed`, `water_ball_drag`.
 
-Быстро отключить все бафы: в `rules_*.tres` поставить `false` четырём флагам `*_enabled`, или переключатель «Все бафы» во вкладке «Бафы» панели отладки. Подробнее о бафах: [`GDD.md`](GDD.md), раздел 4.
+**Временно:** в главном меню есть кнопка «Бафы (временно)», по умолчанию выключена. Выключенная, она гасит эти пять флагов в каждом матче, в онлайне решает кнопка хоста. Вкладка «Конфиги» эти флаги в бой не пишет.
+
+Ещё способы отключить все бафы: в `rules_*.tres` поставить `false` четырём флагам `*_enabled`, или переключатель «Все бафы» во вкладке «Бафы» панели отладки. Подробнее о бафах: [`GDD.md`](GDD.md), раздел 4.

@@ -31,6 +31,7 @@ script = ExtResource("3_def")
 title = "Правила"
 config = ExtResource("6_ru")
 sim_section = "rules"
+battle_skip = Array[String](["self_destruct_enabled", "pickups_enabled", "env_enabled", "themes_enabled", "passives_enabled"])
 save_note = "На этом конфиге стоит тест детерминизма: после сохранения обнови expected_hash в determinism_probe.tres (тест выведет новый хеш)."
 
 [sub_resource type="Resource" id="Resource_blob_jelly"]

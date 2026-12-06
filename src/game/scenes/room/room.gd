@@ -17,6 +17,8 @@ extends IScene
 @export var room_flow: RoomFlow
 ## This player's character pick (the menu's P1 chip).
 @export var character_choice: CharacterChoice
+## TEMPORARY «Бафы» switch from the menu (the host's decides).
+@export var buffs_switch: BuffsSwitch
 
 var _listener := EventListener.new()
 var _log: LogChannel
@@ -27,6 +29,7 @@ func initialize(data: Dictionary) -> void:
 	_log = LogChannel.new("room", log_settings)
 	room_flow.setup(online_config, _log)
 	room_flow.character_id = character_choice.p1 if character_choice != null else 0
+	room_flow.buffs_on = buffs_switch.on if buffs_switch != null else false
 	_listener.add(online_events.ev_rematch_request, room_flow.request_rematch)
 	_listener.add(room_flow.ev_room_created, online_events.ev_room_created.emit)
 	_listener.add(room_flow.ev_status, online_events.ev_room_status.emit)
@@ -93,5 +96,7 @@ func _on_match_ready(room_match: RoomMatch) -> void:
 		if i < room_match.characters.size():
 			slots[i].character_id = room_match.characters[i]
 	setup.match_seed = room_match.match_seed
-	_log.info("start_online_match", {"round": room_match.round_index, "seed": setup.match_seed})
+	BuffsSwitch.apply(setup.rules, room_match.buffs_on)
+	_log.info("start_online_match", {"round": room_match.round_index, "seed": setup.match_seed,
+		"buffs": room_match.buffs_on})
 	root_events.ev_start_game.emit({"match_setup": setup})
