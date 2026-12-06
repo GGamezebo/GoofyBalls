@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buff_block_types.tres" id="4_types"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/widgets/resource_inspector/resource_inspector.tscn" id="5_insp"]
 
-[node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "pickups_toggle", "pickup_now_button", "clear_button", "online_note", "env_label", "env_toggle", "event_now_button", "editor_pick", "save_button", "revert_button", "clone_button", "delete_button", "editor_status", "unsaved_warning", "inspector")]
+[node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "all_toggle", "pickups_toggle", "pickup_now_button", "clear_button", "online_note", "env_label", "env_toggle", "event_now_button", "editor_pick", "save_button", "revert_button", "clone_button", "delete_button", "editor_status", "unsaved_warning", "inspector")]
 theme_override_constants/separation = 8
 script = ExtResource("1_tab")
 status_label = NodePath("Status")
@@ -14,6 +14,7 @@ pickups_label = NodePath("Scroll/Box/Pickups")
 live_box = NodePath("Scroll/Box/Live")
 who_picker = NodePath("Scroll/Box/WhoRow/Who")
 actions_box = NodePath("Scroll/Box/Actions")
+all_toggle = NodePath("Scroll/Box/AllOn")
 pickups_toggle = NodePath("Scroll/Box/PickupsOn")
 pickup_now_button = NodePath("Scroll/Box/Buttons/PickupNow")
 clear_button = NodePath("Scroll/Box/Buttons/Clear")
@@ -107,6 +108,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_override_font_sizes/font_size = 18
+
+[node name="AllOn" type="CheckButton" parent="Scroll/Box"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+button_pressed = true
+text = "Все бафы (выкл = чистый волейбол)"
 
 [node name="PickupsOn" type="CheckButton" parent="Scroll/Box"]
 layout_mode = 2

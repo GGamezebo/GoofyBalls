@@ -22,6 +22,8 @@ extends DebugTab
 @export var live_box: Container
 @export var who_picker: OptionButton
 @export var actions_box: Container
+## Off = every buff rule off and the court cleared, in this and every next battle (kept in the tab memory).
+@export var all_toggle: CheckButton
 @export var pickups_toggle: CheckButton
 @export var pickup_now_button: Button
 @export var env_toggle: CheckButton
@@ -61,10 +63,14 @@ var _saver: BuffCatalogSaver
 ## Defs of the editor's list, in list order.
 var _editor_items: Array[Resource] = []
 
+## Rules the «Все бафы» switch turns off together.
+const ALL_BUFF_RULES: Array[String] = ["self_destruct_enabled", "pickups_enabled", "env_enabled", "themes_enabled"]
+
 
 func attach(_target: Node, memory: Dictionary) -> void:
 	_memory = memory
 	_listener.add(who_picker.item_selected, func(index: int) -> void: _memory["who"] = index)
+	_listener.add(all_toggle.toggled, _set_all)
 	_listener.add(pickups_toggle.toggled, _set_pickups)
 	_listener.add(pickup_now_button.pressed, _pickup_now)
 	_listener.add(env_toggle.toggled, _set_env)
@@ -89,6 +95,8 @@ func on_target_changed(target: Node) -> void:
 	_online = session != null and session.is_online()
 	_fill_names()
 	_build_actions()
+	if _memory.get("all_off", false):
+		_apply_all(false)
 	_refresh_controls()
 	_refresh_live()
 	_refresh_editor()
@@ -278,6 +286,8 @@ func _refresh_controls() -> void:
 	var editable := _can_edit()
 	online_note.visible = _online
 	who_picker.disabled = not editable
+	all_toggle.disabled = not editable
+	all_toggle.set_pressed_no_signal(not _memory.get("all_off", false))
 	pickups_toggle.disabled = not editable
 	pickup_now_button.disabled = not editable
 	env_toggle.disabled = not editable
@@ -370,6 +380,27 @@ func _end_event() -> void:
 	if event != null:
 		_sim.buffs.end_buff(event)
 	_sim.state.env_def = -1
+
+
+func _set_all(on: bool) -> void:
+	if not _can_edit():
+		return
+	_memory["all_off"] = not on
+	_apply_all(on)
+	_refresh_controls()
+
+
+## Every buff rule on / off at once; off also clears what is on the court now.
+func _apply_all(on: bool) -> void:
+	if not _can_edit():
+		return
+	var rules := _sim.cfg["rules"] as Dictionary
+	for key in ALL_BUFF_RULES:
+		rules[key] = on
+	if not on:
+		_end_event()
+		_clear_all()
+	log_channel.info("buff_debug_all", {"on": on, "tick": _sim.state.tick})
 
 
 func _set_pickups(on: bool) -> void:
