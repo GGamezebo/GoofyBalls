@@ -9,6 +9,7 @@ Core rules: `.claude/rules/` (auto-loaded; path-scoped ones load only for matchi
 Read docs ONLY when the task needs them:
 - game design, buffs, modes, monetization → `docs/design/GDD.md`
 - blob movement knobs vs the designer's doc (`concept/movement.pdf`) → `docs/design/movement.md`
+- every preset field (physics, arena, rules, jelly) explained, buffs aside → `docs/design/configs.md`
 - sim/net/server architecture → `docs/tech/architecture.md`
 - development iterations → `docs/roadmap.md`
 - what iteration 1 shipped, playtest/e2e how-to and results → `docs/iteration-1.md`
