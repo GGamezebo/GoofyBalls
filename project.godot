@@ -35,6 +35,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
 
+[editor]
+
+movie_writer/movie_file="D:/Godot/MyProjects/GoofyBalls/bin/movie.avi"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/hfsm_editor/plugin.cfg")
