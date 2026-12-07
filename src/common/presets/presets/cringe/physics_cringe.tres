@@ -15,6 +15,7 @@ air_max_speed = 4.5
 air_accel = 18.0
 air_decel = 14.0
 air_friction = 3.0
+jump_velocity_initial = 5.0
 jump_velocity = 5.0
 jump_hold_time = 0.45
 jump_peak_time = 0.4

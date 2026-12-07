@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GamePreset" format=3]
+
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo_2/arena_goo_2.tres" id="1_pbb8c"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo_2/jelly_goo_2.tres" id="2_rpgsk"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo_2/physics_goo_2.tres" id="3_osmi3"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo_2/rules_goo_2.tres" id="4_suuvw"]
+[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="5_pdo3o"]
+
+[resource]
+script = ExtResource("5_pdo3o")
+title = "goo_2"
+physics = ExtResource("3_osmi3")
+arena = ExtResource("1_pbb8c")
+rules = ExtResource("4_suuvw")
+jelly = ExtResource("2_rpgsk")

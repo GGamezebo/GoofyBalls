@@ -12,6 +12,7 @@ friction_always = true
 air_max_speed = 8.5
 air_accel = 75.0
 air_decel = 60.0
+jump_velocity_initial = 7.5
 jump_velocity = 7.5
 jump_hold_time = 0.3
 jump_peak_time = 0.08

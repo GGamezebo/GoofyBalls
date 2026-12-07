@@ -38,11 +38,16 @@ extends Resource
 @export var air_friction: float = 28.6
 
 @export_group("Blob jump")
-## Upward speed at the jump (m/s): jump height = v² / (2 × gravity) + v × `jump_hold_time`.
+## Short hop (m/s), Hollow Knight style: letting go of the jump during the held rise cuts the
+## upward speed to this, so a tap is a low hop and holding jumps higher. Tap height ≈
+## v² / (2 × gravity). Needs `jump_hold_time` > 0; equal to `jump_velocity` = off.
+@export var jump_velocity_initial: float = 11.6
+## Upward speed at the jump and during the held rise (m/s): full jump height ≈
+## v² / (2 × gravity) + v × `jump_hold_time`.
 @export var jump_velocity: float = 11.6
 ## Held rise (s), floor jumps only: while the jump stays held, the blob keeps rising at
-## `jump_velocity` this long before gravity slows it; letting go ends it at once (0 = off:
-## gravity from the take-off).
+## `jump_velocity` this long before gravity slows it; letting go ends it at once and cuts the
+## speed to `jump_velocity_initial` (0 = off: gravity from the take-off).
 @export var jump_hold_time: float = 0.0
 ## Apex stop (s): with the jump still held at the top, the blob stops there this long before it
 ## falls; letting go drops it at once. Floor and wall jumps (0 = off).
@@ -179,6 +184,7 @@ func to_dict() -> Dictionary:
 		"friction_always": friction_always,
 		"air_max_speed": air_max_speed, "air_accel": air_accel, "air_decel": air_decel,
 		"air_friction": air_friction,
+		"jump_velocity_initial": jump_velocity_initial,
 		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,
 		"jump_peak_time": jump_peak_time, "gravity": gravity,
 		"fall_gravity_mult": fall_gravity_mult, "fall_speed_max": fall_speed_max,

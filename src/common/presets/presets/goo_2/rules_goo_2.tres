@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="RuleSet" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="1_sd1rg"]
+
+[resource]
+script = ExtResource("1_sd1rg")
+win_score = 7000
+max_touches = 3000

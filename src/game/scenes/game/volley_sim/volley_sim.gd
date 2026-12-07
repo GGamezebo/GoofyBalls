@@ -270,11 +270,8 @@ func _try_wall_jump(player: SimPlayer, axis: float, on_floor: bool, jump_request
 ## rising there slows down by plain gravity.
 func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
 	if player.jump_hold > 0: # the held rise of a floor jump goes on along the wall; brake after it
-		if jump_held:
-			player.jump_hold -= 1
-			player.vy = param("jump_velocity")
+		if _step_held_rise(player, jump_held):
 			return
-		player.jump_hold = 0
 	if player.wall_phase == SimPlayer.WallPhase.DECEL and param("wall_decel") <= 0.0:
 		player.wall_phase = SimPlayer.WallPhase.SLIDE # turned off mid-touch (live tuning, buffs)
 	if player.wall_phase == SimPlayer.WallPhase.DECEL:
@@ -300,12 +297,8 @@ func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
 ## (`jump_peak_time`), else gravity. Reaching the top with the jump held starts the apex stop;
 ## letting go of the jump ends either at once.
 func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
-	if player.jump_hold > 0:
-		if jump_held:
-			player.jump_hold -= 1
-			player.vy = param("jump_velocity")
-			return
-		player.jump_hold = 0
+	if player.jump_hold > 0 and _step_held_rise(player, jump_held):
+		return
 	if player.peak_hold > 0:
 		if jump_held:
 			player.peak_hold -= 1
@@ -318,6 +311,20 @@ func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
 	if rising and player.vy <= 0.0 and jump_held and peak > 0:
 		player.vy = 0.0
 		player.peak_hold = peak - 1 # this tick is the first one at the top
+
+
+## One tick of the held rise of a floor jump (`jump_hold > 0`). Held: rises at `jump_velocity`,
+## returns true (no gravity this tick). Let go: the rise ends for good and the upward speed is cut
+## to `jump_velocity_initial` (a tap = a short hop, Hollow Knight style), returns false so gravity
+## goes on from there.
+func _step_held_rise(player: SimPlayer, jump_held: bool) -> bool:
+	if jump_held:
+		player.jump_hold -= 1
+		player.vy = param("jump_velocity")
+		return true
+	player.jump_hold = 0
+	player.vy = minf(player.vy, param("jump_velocity_initial"))
+	return false
 
 
 ## A press that did not jump is kept `jump_buffer_time`; a jump uses it up.

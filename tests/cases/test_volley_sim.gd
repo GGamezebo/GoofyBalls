@@ -423,6 +423,44 @@ func _held_rise_ticks(hold_time: int, held: int) -> int:
 	return count
 
 
+func test_jump_release_cuts_to_short_hop() -> void:
+	# Held: rises at jump_velocity for the whole jump_hold_time, as before.
+	var sim := _short_hop_sim()
+	for _t in 20:
+		sim.step([{"x": 0, "j": 1, "a": 0}, VolleySim.neutral_input()])
+		expect_eq(sim.state.players[0].vy, 9.0, "held: rises at jump_velocity")
+
+	# Let go during the held rise: the speed drops to jump_velocity_initial, then gravity.
+	sim = _short_hop_sim()
+	for t in 4:
+		sim.step([{"x": 0, "j": 1 if t < 3 else 0, "a": 0}, VolleySim.neutral_input()])
+	expect(sim.state.players[0].vy < 3.0, "released: cut to jump_velocity_initial, gravity on it")
+
+	expect(_jump_top_held(_short_hop_sim(), 3) + 1.0 < _jump_top_held(_short_hop_sim(), 60),
+		"tap = low hop, held = high jump")
+	var plain := _short_hop_sim()
+	plain.cfg["physics"]["jump_velocity_initial"] = 9.0
+	expect(_jump_top_held(_short_hop_sim(), 3) + 0.5 < _jump_top_held(plain, 3),
+		"jump_velocity_initial = jump_velocity: release keeps the speed (off)")
+
+
+func _short_hop_sim() -> VolleySim:
+	var sim := _hold_sim(30)
+	sim.cfg["physics"]["jump_velocity_initial"] = 3.0
+	sim.cfg["physics"]["jump_velocity"] = 9.0
+	sim.cfg["physics"]["jump_peak_time"] = 0.0
+	return sim
+
+
+## Top of a floor jump with the jump held for `held` ticks.
+func _jump_top_held(sim: VolleySim, held: int) -> float:
+	var top := 0.0
+	for t in 90:
+		sim.step([{"x": 0, "j": 1 if t < held else 0, "a": 0}, VolleySim.neutral_input()])
+		top = maxf(top, sim.state.players[0].y)
+	return top
+
+
 func _jump_top_with_hold(hold_time: int) -> float:
 	var sim := _hold_sim(hold_time)
 	var top := 0.0
