@@ -8,8 +8,8 @@ on:
     branches: [develop, main]
 
 env:
-  GODOT_VERSION: 4.7.1-stable
-  GODOT_TEMPLATES_DIR: 4.7.1.stable
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATES_DIR: 4.8.stable
 
 jobs:
   test:
@@ -104,7 +104,7 @@ jobs:
           # the same way, so a new APK installs over the old one. Release signing needs real secrets.
           cp ci/debug.keystore "$HOME/debug.keystore"
           mkdir -p ~/.config/godot
-          for f in editor_settings-4.tres editor_settings-4.7.tres; do
+          for f in editor_settings-4.tres editor_settings-4.8.tres; do
             printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' \
               "export/android/android_sdk_path = \"$ANDROID_HOME\"" \
               "export/android/java_sdk_path = \"$JAVA_HOME\"" \

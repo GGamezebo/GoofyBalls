@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 # Goofy Ball
-Godot 4.7 2D online slime volleyball (Blobby Volley + chaotic buffs). Mobile first, then web/PC.
+Godot 4.8 2D online slime volleyball (Blobby Volley + chaotic buffs). Mobile first, then web/PC.
 Technical approaches mirror `GGamezebo/quizmatik` (structure, HFSM, scene isolation, Resource events, editor-first UI).
 Core rules: `.claude/rules/` (auto-loaded; path-scoped ones load only for matching files).
 Read docs ONLY when the task needs them:
@@ -18,7 +18,7 @@ Read docs ONLY when the task needs them:
 - UI screens, navigation, UI principles → `concept/ui.md`
 
 ## Commands
-Godot 4.7.1 (CI pins `4.7.1-stable`). Locally `godot` = `D:\Godot\Godot_v4.7.1-stable_win64.exe\Godot_v4.7.1-stable_win64_console.exe` (console build, so output reaches the shell).
+Godot 4.8 (CI pins `4.8-stable`). Locally `godot` = `D:\Godot\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe` (console build, so output reaches the shell).
 - Unit tests: `godot --headless --path . --script res://tests/run_all.gd` — runs every `test_*` method of every `tests/cases/test_*.gd` (`extends TestCase`, `expect` / `expect_eq`); non-zero exit on failure. No per-test filter: to run one case, temporarily narrow `run_all.gd` or run the whole suite.
 - CI also fails on any `SCRIPT ERROR:` / `ERROR:` / `Parse Error` line in the log (except "resources still in use at exit"), so check the log, not only the exit code.
 - Import after adding assets/scripts: `godot --headless --path . --import`.

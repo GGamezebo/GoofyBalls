@@ -33,7 +33,7 @@
 
 ## 2. Запуск
 
-**Из редактора.** Открыть проект в Godot 4.7.1, F5. Каждая сцена запускается и отдельно (F6):
+**Из редактора.** Открыть проект в Godot 4.8, F5. Каждая сцена запускается и отдельно (F6):
 `game.tscn` сразу начинает матч против AI, `post_battle.tscn` показывает пример итогов.
 
 **Готовая сборка Windows.** `bin/windows/GoofyBall.exe` (собирается командой из раздела 9 или скачивается из CI).
@@ -217,7 +217,7 @@ godot --headless --path . --script res://tests/e2e/nakama_peer.gd -- role=guest 
 
 ## 9. Сборки
 
-Локально (нужны шаблоны экспорта 4.7.1; для Android — SDK и debug-ключ в настройках редактора):
+Локально (нужны шаблоны экспорта 4.8; для Android — SDK и debug-ключ в настройках редактора):
 
 ```powershell
 godot --headless --path . --export-debug "Windows Desktop" bin/windows/GoofyBall.exe

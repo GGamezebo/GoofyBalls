@@ -3,7 +3,7 @@
 > Геймдизайн — [`../design/GDD.md`](../design/GDD.md). Итерации — [`../roadmap.md`](../roadmap.md).
 
 ## 1. Стек
-- **Клиент:** Godot 4.7, 2D, рендерер **Compatibility** (нужен для веба и слабых мобильных), GDScript.
+- **Клиент:** Godot 4.8, 2D, рендерер **Compatibility** (нужен для веба и слабых мобильных), GDScript.
 - **Бэкенд:** Nakama + Postgres (Docker Compose локально, Heroic Cloud или VPS в продакшне).
 - **Сетевой матч:** детерминированная симуляция + rollback (`godot-rollback-netcode`), Nakama работает как relay.
 
@@ -111,7 +111,7 @@ MatchSession: Local | Rollback(P2P или relay)
 
 ## 7. Отображение
 - Блоб: кольцо из 16–24 точек на пружинах, гладкий контур, блик, обводка.
-- Glow: `WorldEnvironment` + 2D HDR. **Проверить работу в Compatibility на Godot 4.7.** Если не работает, используем additive-ореолы спрайтами.
+- Glow: `WorldEnvironment` + 2D HDR. **Проверить работу в Compatibility на Godot 4.8.** Если не работает, используем additive-ореолы спрайтами.
 - Визуал объектов бафов лежит в `src/features/buff_fx/<name>/` (шаблон по id объекта через `buff_fx_set.tres`), определения — в `src/game/scenes/game/volley_sim/buffs/defs/<name>/`; поведения — блоки, а не скрипт на баф. Поворот мира — `MatchView` по `param("view_angle")`.
 
 ## 8. Сеть

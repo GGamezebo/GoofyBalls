@@ -4,7 +4,7 @@ paths:
   - "**/*.tscn"
 ---
 # GDScript conventions
-- Typed GDScript, Godot 4.7. Files `snake_case`, shared types `PascalCase` + `class_name`.
+- Typed GDScript, Godot 4.8. Files `snake_case`, shared types `PascalCase` + `class_name`.
 - Signals `ev_*`; subscribe via `EventListener`, tear down in `deinit`/`_exit_tree`.
 - Wire deps with `@export`; config copies via `ResourceUtils.update_resource()`.
 - Pure logic → `RefCounted`; Nodes stay thin.
