@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 SyncManager="*res://addons/godot-rollback-netcode/SyncManager.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [debug]
 
@@ -41,7 +42,7 @@ movie_writer/movie_file="D:/Godot/MyProjects/GoofyBalls/bin/movie.avi"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/hfsm_editor/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/hfsm_editor/plugin.cfg")
 
 [gui]
 
