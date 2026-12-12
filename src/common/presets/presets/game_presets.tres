@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GamePresetList" format=3]
+[gd_resource type="Resource" script_class="GamePresetList" format=3 uid="uid://cpfvjlbkuhp8l"]
 
 [ext_resource type="Script" path="res://src/common/presets/presets/game_preset_list.gd" id="1_list"]
 [ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="2_gp"]
