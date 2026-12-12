@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GamePreset" format=3]
+
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic2/arena_classic2.tres" id="1_nsu31"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic2/jelly_classic2.tres" id="2_g2oux"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic2/physics_classic2.tres" id="3_ercer"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic2/rules_classic2.tres" id="4_yvxbo"]
+[ext_resource type="Script" path="res://src/common/presets/game_preset.gd" id="5_720s8"]
+
+[resource]
+script = ExtResource("5_720s8")
+title = "classic2"
+physics = ExtResource("3_ercer")
+arena = ExtResource("1_nsu31")
+rules = ExtResource("4_yvxbo")
+jelly = ExtResource("2_g2oux")

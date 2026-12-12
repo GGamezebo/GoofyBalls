@@ -6,12 +6,14 @@
 [ext_resource type="Resource" path="res://src/common/presets/presets/fast/fast.tres" id="4_fast"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/cringe/cringe.tres" id="5_cringe"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/goo_2/goo_2.tres" id="6_cfc74"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/classic2/classic2.tres" id="7_classic2"]
 [ext_resource type="Resource" path="res://src/common/presets/presets/goo/goo.tres" id="6_goo"]
 
 [resource]
 script = ExtResource("1_list")
 presets = Dictionary[String, ExtResource("2_gp")]({
 "classic": ExtResource("3_classic"),
+"classic2": ExtResource("7_classic2"),
 "cringe": ExtResource("5_cringe"),
 "fast": ExtResource("4_fast"),
 "goo": ExtResource("6_goo"),
