@@ -279,9 +279,9 @@ func _update_buff_fx(hazards: Array[Dictionary]) -> void:
 		item["r"] = float(hazard["rm"]) * px_per_m
 		item["left_s"] = float(left) / float(VolleySim.TICK_RATE) if left >= 0 else -1.0
 		item["k"] = 1.0 - float(left) / float(life) if left >= 0 and life > 0 else 0.0
-		var owner := int(hazard["owner"])
-		if owner >= 0 and owner < _blobs.size():
-			item["owner_color"] = _blobs[owner].body_color()
+		var owner_slot := int(hazard["owner"])
+		if owner_slot >= 0 and owner_slot < _blobs.size():
+			item["owner_color"] = _blobs[owner_slot].body_color()
 		_fx_items.append(item)
 	buff_fx.apply(_fx_items)
 
