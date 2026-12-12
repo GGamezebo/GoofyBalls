@@ -1,0 +1,11 @@
+{
+  "name": "goofyball-mods",
+  "owner": { "name": "Goofy Ball" },
+  "plugins": [
+    {
+      "name": "manager",
+      "source": "./manager",
+      "description": "Goofy Ball manager: game clients, unit tests, deploy to the test host and host access (/manager)"
+    }
+  ]
+}

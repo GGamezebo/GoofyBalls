@@ -1,0 +1,6 @@
+{
+  "name": "manager",
+  "version": "0.1.0",
+  "description": "Goofy Ball manager pane: game clients, unit tests, test host state, deploy and host access over the Python utilities in .claude/utils",
+  "types": "./types/index.d.ts"
+}

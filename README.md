@@ -12,7 +12,7 @@
 |---|---|
 | Геймдизайн, бафы, режимы, монетизация | [`docs/design/GDD.md`](docs/design/GDD.md) |
 | Архитектура симуляции, сети и сервера | [`docs/tech/architecture.md`](docs/tech/architecture.md) |
-| Итерации разработки | [`docs/roadmap.md`](docs/roadmap.md) |
+| Итерации разработки | [`.claude/roadmap/roadmap.md`](.claude/roadmap/roadmap.md) |
 | Итерация 1: что сделано и как пользоваться | [`docs/iteration-1.md`](docs/iteration-1.md) |
 | Свой сервер Nakama | [`server/README.md`](server/README.md) |
 | Арт-направление и концепты | [`concept/art-direction.md`](concept/art-direction.md) |

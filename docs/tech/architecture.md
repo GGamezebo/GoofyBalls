@@ -1,6 +1,6 @@
 # Goofy Ball — техническая архитектура
 
-> Геймдизайн — [`../design/GDD.md`](../design/GDD.md). Итерации — [`../roadmap.md`](../roadmap.md).
+> Геймдизайн — [`../design/GDD.md`](../design/GDD.md). Итерации — [`.claude/roadmap/roadmap.md`](../../.claude/roadmap/roadmap.md).
 
 ## 1. Стек
 - **Клиент:** Godot 4.8, 2D, рендерер **Compatibility** (нужен для веба и слабых мобильных), GDScript.

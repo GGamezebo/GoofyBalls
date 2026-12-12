@@ -146,7 +146,7 @@
 
 ### Шаг 14: Хаос-тесты, e2e, CI, замер, документы ✅
 - **Цель:** всё покрыто тестами в CI, цена тика известна, документы описывают итог.
-- **Файлы:** `tests/cases/{test_buffs,test_determinism,test_rollback}.gd`, `determinism_probe` (хаос-эталон), `tests/e2e/{online_peer.gd,input_driver.gd}`, `.github/workflows/build.yml`, `docs/design/GDD.md`, `docs/tech/architecture.md`, `docs/roadmap.md`, `.claude/rules/{buffs,sim,view,project}.md`.
+- **Файлы:** `tests/cases/{test_buffs,test_determinism,test_rollback}.gd`, `determinism_probe` (хаос-эталон), `tests/e2e/{online_peer.gd,input_driver.gd}`, `.github/workflows/build.yml`, `docs/design/GDD.md`, `docs/tech/architecture.md`, `.claude/roadmap/i3-chaos.md`, `.claude/rules/{buffs,sim,view,project}.md`.
 - **Что сделать:**
   - хаос-прогон: долгий матч со случайной выдачей бафов всего каталога + save/load посреди + две симуляции на одном каталоге; хаос-эталон с нажатиями `a`;
   - `test_rollback` — второй тест с хаосом и `a`;

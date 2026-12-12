@@ -217,7 +217,7 @@ SimSystem                   tick(sys) / on_rally_end(sys) / on_serve(sys) ← д
 | `config_debug/config_editor.gd`, `config_debug_tab.tscn` | Строки — через `ResourceInspector` (enum-поля заработают и у пресетов); новые ручки `RuleSet` / `ArenaPreset` / `PhysicsPreset` |
 | `debug_panel.tscn` | Вкладка «Бафы» в `tab_defs` |
 | `determinism_probe.tres`, `tests/cases/test_determinism.gd`, `test_rollback.gd`, `tests/e2e/online_peer.gd`, `input_driver.gd`, `.github/workflows/build.yml` | Новый эталон, прогоны с хаосом и «Действием» |
-| `docs/tech/architecture.md` §4–5, `.claude/rules/buffs.md`, `sim.md`, `docs/design/GDD.md`, `docs/roadmap.md` | Составные бафы, отличия от §4 (нет `pickups[]`, `modifiers[]`, `state.view`) |
+| `docs/tech/architecture.md` §4–5, `.claude/rules/buffs.md`, `sim.md`, `docs/design/GDD.md`, `.claude/roadmap/i3-chaos.md` | Составные бафы, отличия от §4 (нет `pickups[]`, `modifiers[]`, `state.view`) |
 
 ## API и контракты
 ```gdscript

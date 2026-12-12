@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "goofyball-mods": {
+      "source": {
+        "source": "directory",
+        "path": "D:\\Godot\\MyProjects\\GoofyBalls\\.claude\\mods"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "manager@goofyball-mods": true
+  }
+}

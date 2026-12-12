@@ -11,7 +11,7 @@ Read docs ONLY when the task needs them:
 - blob movement knobs vs the designer's doc (`concept/movement.pdf`) → `docs/design/movement.md`
 - every preset field (physics, arena, rules, jelly) explained, buffs aside → `docs/design/configs.md`
 - sim/net/server architecture → `docs/tech/architecture.md`
-- development iterations → `docs/roadmap.md`
+- development plan: current iteration, what is done / missing → `.claude/roadmap/roadmap.md` (+ the iteration's `i<N>-*.md`); feature plans → `.claude/plans/`
 - what iteration 1 shipped, playtest/e2e how-to and results → `docs/iteration-1.md`
 - Nakama server setup, ports, security → `server/README.md`
 - art style → `concept/art-direction.md`
@@ -26,7 +26,13 @@ Godot 4.8 (CI pins `4.8-stable`). Locally `godot` = `D:\Godot\Godot_v4.8-stable_
 - e2e through a real Nakama (`server/` running): `tests/e2e/nakama_peer.gd -- role=host|guest code_file=<path> --profile=e2e_host|e2e_guest`; `GOOFY_P2P=0` on the host forces relay. A stale `user://online.cfg` in an e2e profile can beat `online_local.tres`; set `GOOFY_NAKAMA_HOST` / `GOOFY_NAKAMA_PORT` to pick the server explicitly.
 - Local server: `cd server && docker compose up -d` (needs `server/.env` from `.env.example`).
 - Exports (CI `export` job): `godot --headless --path . --export-debug "Windows Desktop" bin/windows/GoofyBall.exe`, `--export-debug "Android" bin/android/GoofyBall.apk`.
-- Web (not in CI, uploaded to the VPS by hand): `--export-debug "Web" bin/web/index.html`. Debug on purpose for now, so the browser build has the debug panel; switch to `--export-release` for the public web build (roadmap iteration 5).
+- Web (not in CI): `--export-debug "Web" bin/web/index.html`. Debug on purpose for now, so the browser build has the debug panel; switch to `--export-release` for the public web build (roadmap iteration 5).
+- Deploy to the test host `https://goofy-ball.duckdns.org` (web export + `server/nakama/modules/*.lua`, Nakama restarted only when a module changed, health check): `python .claude/utils/deploy_host.py` (`--dry-run`, `--skip-web`, `--skip-server`, `--release`); host state: `check_host.py`; console tunnel / host shell / container: `host_access.py`. Same through the `deploy-host` / `host-check` subagents and the `manager` mod pane (`/manager`, opens at session start: clients, tests, host, deploy). Deploy only when the user asks: the VPS is shared with other games.
+
+## Agent workspace (`.claude/`)
+- `roadmap/` development plan: `roadmap.md` (state, iteration list) + `i<N>-<slug>.md` per iteration · `plans/<feature>/` plan of a feature in progress, deleted when done (`rules/planning.md`; the `new-feature` skill's `.claude/plan/` = `.claude/plans/` here).
+- `agents/` project subagents (`deploy-host`, `host-check`, `run-tests`) · `utils/` Python CLI utilities for agents, the mod and people (`deploy_host`, `check_host`, `host_access`, `run_clients`, `run_tests`) · before adding one, read `rules/agents.md` / `rules/utils.md`.
+- `mods/` Claude app mods, enabled in `.claude/settings.json` (`manager`).
 
 ## Server address in builds
 `OnlineConfig` (`src/features/nakama_room/online_config.gd`): defaults → `res://online_local.tres` (git-ignored, the developer's server host/port/`server_key`, baked into every build; template `online_local.tres.example`) = the build's address. Release builds use only that. Debug builds also apply `user://online.cfg` (written by the debug panel «Сервер» tab) and then env `GOOFY_NAKAMA_HOST` / `_PORT` / `_KEY`. `server_key` must equal `NAKAMA_SERVER_KEY` in the server's `.env`.
