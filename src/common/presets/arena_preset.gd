@@ -6,7 +6,7 @@ extends Resource
 
 ## Half of the court width: walls at ±half_width.
 @export var half_width: float = 7.0
-## The ball bounces off the ceiling here.
+## The ball bounces off the ceiling here; a blob stops against it (its rise and held rise end).
 @export var ceiling: float = 6.6
 @export var net_height: float = 2.4
 ## Half of the net thickness.

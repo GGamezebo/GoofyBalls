@@ -38,17 +38,18 @@ extends Resource
 @export var air_friction: float = 28.6
 
 @export_group("Blob jump")
+## Full floor jump height (m), jump held all the way up, without the apex stop. The jump speed is
+## worked out from it: height = v × `jump_speed_up_time` + rise under `gravity` (with the soft
+## hang). Changing gravity, the held rise or the soft hang keeps this height.
+@export var jump_height: float = 3.06
 ## Short hop (m/s), Hollow Knight style: letting go of the jump during the held rise cuts the
 ## upward speed to this, so a tap is a low hop and holding jumps higher. Tap height ≈
-## v² / (2 × gravity). Needs `jump_hold_time` > 0; equal to `jump_velocity` = off.
+## v² / (2 × gravity). Needs `jump_speed_up_time` > 0; at or above the jump speed = off.
 @export var jump_velocity_initial: float = 11.6
-## Upward speed at the jump and during the held rise (m/s): full jump height ≈
-## v² / (2 × gravity) + v × `jump_hold_time`.
-@export var jump_velocity: float = 11.6
-## Held rise (s), floor jumps only: while the jump stays held, the blob keeps rising at
-## `jump_velocity` this long before gravity slows it; letting go ends it at once and cuts the
-## speed to `jump_velocity_initial` (0 = off: gravity from the take-off).
-@export var jump_hold_time: float = 0.0
+## Held rise (s), floor jumps only: while the jump stays held, the blob keeps rising at the jump
+## speed this long before gravity slows it; letting go ends it at once and cuts the speed to
+## `jump_velocity_initial` (0 = off: gravity from the take-off).
+@export var jump_speed_up_time: float = 0.0
 ## Apex stop (s): with the jump still held at the top, the blob stops there this long before it
 ## falls; letting go drops it at once. Floor and wall jumps (0 = off).
 @export var jump_peak_time: float = 0.0
@@ -100,6 +101,10 @@ extends Resource
 ## Base speed the ball gets from a touch (m/s), multiplied by `hit_push`.
 @export var hit_speed: float = 8.8
 @export var hit_push: float = 0.75
+## Each touch of the ball by a blob adds this to that blob's push (each blob counts its own):
+## push = `hit_push` + its touches so far × this, so its first touch uses `hit_push`. Every blob
+## is back to `hit_push` after a point. 0 = off.
+@export var hit_push_increase: float = 0.0
 ## Share of the ball's incoming speed that bounces back off the blob.
 @export_range(0.0, 1.0) var hit_reflect: float = 0.4
 ## Share of the blob's own run speed passed to the ball.
@@ -185,7 +190,7 @@ func to_dict() -> Dictionary:
 		"air_max_speed": air_max_speed, "air_accel": air_accel, "air_decel": air_decel,
 		"air_friction": air_friction,
 		"jump_velocity_initial": jump_velocity_initial,
-		"jump_velocity": jump_velocity, "jump_hold_time": jump_hold_time,
+		"jump_height": jump_height, "jump_speed_up_time": jump_speed_up_time,
 		"jump_peak_time": jump_peak_time, "gravity": gravity,
 		"fall_gravity_mult": fall_gravity_mult, "fall_speed_max": fall_speed_max,
 		"jump_hang_speed_threshold": jump_hang_speed_threshold, "jump_hang_gravity_mult": jump_hang_gravity_mult,
@@ -196,7 +201,7 @@ func to_dict() -> Dictionary:
 		"wall_jump_force_base_y": wall_jump_force_base_y, "wall_jump_force_x": wall_jump_force_x,
 		"wall_jump_grace_time": wall_jump_grace_time,
 		"hit_speed": hit_speed, "hit_min_up": hit_min_up,
-		"hit_reflect": hit_reflect, "hit_push": hit_push, "hit_floor_vy": hit_floor_vy,
+		"hit_reflect": hit_reflect, "hit_push": hit_push, "hit_push_increase": hit_push_increase, "hit_floor_vy": hit_floor_vy,
 		"hit_carry_x": hit_carry_x, "hit_carry_y": hit_carry_y, "hit_loft_min": hit_loft_min,
 		"touch_cooldown_ticks": touch_cooldown_ticks, "ball_radius": ball_radius,
 		"ball_gravity": ball_gravity, "ball_damp": ball_damp, "ball_bounce": ball_bounce,

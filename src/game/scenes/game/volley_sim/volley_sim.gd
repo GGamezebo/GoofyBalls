@@ -173,8 +173,8 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 
 	var jumped := _try_wall_jump(player, axis, on_floor, jump_request)
 	if not jumped and on_floor and (jump_held or jump_request):
-		player.vy = param("jump_velocity")
-		player.jump_hold = _ticks("jump_hold_time")
+		player.vy = jump_velocity()
+		player.jump_hold = _ticks("jump_speed_up_time")
 		player.peak_hold = 0
 		on_floor = false
 		jumped = true
@@ -190,6 +190,12 @@ func _step_player(player: SimPlayer, input: Dictionary) -> void:
 		player.y = radius
 		if player.vy < 0.0:
 			player.vy = 0.0
+	var top := float(cfg["arena"]["ceiling"]) - radius
+	if player.y >= top: # head against the ceiling: stops rising, the held rise ends
+		player.y = top
+		if player.vy > 0.0:
+			player.vy = 0.0
+		player.jump_hold = 0
 	_update_wall_contact(player, axis, _clamp_to_zone(player))
 
 
@@ -293,7 +299,7 @@ func _step_wall_vertical(player: SimPlayer, jump_held: bool) -> void:
 		_step_air_vertical(player, jump_held)
 
 
-## Vertical speed in the air: the held rise at `jump_velocity` (`jump_hold_time`), the apex stop
+## Vertical speed in the air: the held rise at `jump_velocity()` (`jump_speed_up_time`), the apex stop
 ## (`jump_peak_time`), else gravity. Reaching the top with the jump held starts the apex stop;
 ## letting go of the jump ends either at once.
 func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
@@ -313,18 +319,41 @@ func _step_air_vertical(player: SimPlayer, jump_held: bool) -> void:
 		player.peak_hold = peak - 1 # this tick is the first one at the top
 
 
-## One tick of the held rise of a floor jump (`jump_hold > 0`). Held: rises at `jump_velocity`,
+## One tick of the held rise of a floor jump (`jump_hold > 0`). Held: rises at `jump_velocity()`,
 ## returns true (no gravity this tick). Let go: the rise ends for good and the upward speed is cut
 ## to `jump_velocity_initial` (a tap = a short hop, Hollow Knight style), returns false so gravity
 ## goes on from there.
 func _step_held_rise(player: SimPlayer, jump_held: bool) -> bool:
 	if jump_held:
 		player.jump_hold -= 1
-		player.vy = param("jump_velocity")
+		player.vy = jump_velocity()
 		return true
 	player.jump_hold = 0
 	player.vy = minf(player.vy, param("jump_velocity_initial"))
 	return false
+
+
+## Floor jump speed (m/s) that reaches `jump_height`: solves for v
+## height = v × held rise + rise from v under `gravity`, the soft hang (`jump_hang_*`) included.
+## Ticked gravity (speed first, then position) rises v × DT / 2 less than the continuous arc, so the
+## held rise counts half a tick less; the ticked jump tops out within a few cm of `jump_height`.
+func jump_velocity() -> float:
+	var height := param("jump_height")
+	var gravity := param("gravity")
+	if height <= 0.0 or gravity <= 0.0:
+		return 0.0
+	var hold := (float(_ticks("jump_speed_up_time")) - 0.5) / float(TICK_RATE)
+	var hang := param("jump_hang_speed_threshold")
+	var hang_gravity := gravity * param("jump_hang_gravity_mult")
+	var extra := 0.0 # height the soft hang adds over plain gravity
+	if hang > 0.0 and hang_gravity > 0.0:
+		# The whole rise inside the soft hang (v <= hang): v² / (2 × hang_gravity) + v × hold = height.
+		var low := -hang_gravity * hold + sqrt(hang_gravity * hang_gravity * hold * hold + 2.0 * hang_gravity * height)
+		if low <= hang:
+			return low
+		extra = hang * hang / (2.0 * hang_gravity) - hang * hang / (2.0 * gravity)
+	# v² / (2 × gravity) + v × hold + extra = height.
+	return -gravity * hold + sqrt(gravity * gravity * hold * hold + 2.0 * gravity * maxf(height - extra, 0.0))
 
 
 ## A press that did not jump is kept `jump_buffer_time`; a jump uses it up.
@@ -395,7 +424,7 @@ func _in_jump_hang(vy: float) -> bool:
 
 
 ## Blob gravity this tick: soft hang near the top, `fall_gravity_mult` while falling. Jump height
-## comes from how long the jump is held (`jump_hold_time`), as in the designer's code.
+## comes from `jump_height`; how long the jump is held (`jump_speed_up_time`) sets tap vs full.
 func _blob_gravity(vy: float) -> float:
 	var gravity := param("gravity")
 	if _in_jump_hang(vy):
