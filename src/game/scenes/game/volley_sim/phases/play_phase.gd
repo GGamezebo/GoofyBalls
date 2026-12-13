@@ -254,6 +254,8 @@ func _collide_players(sim: VolleySim, ball: SimBall) -> bool:
 	return false
 
 
+## Launches the ball off the blob. Its push grows by `hit_push_increase` with each of its own
+## touches (every blob reset on the serve after a point).
 func _apply_hit(sim: VolleySim, player: SimPlayer, ball: SimBall, nx: float, ny: float) -> void:
 	var loft := clampf(ny, 0.0, 1.0)
 	var ivx := ball.vx
@@ -261,7 +263,9 @@ func _apply_hit(sim: VolleySim, player: SimPlayer, ball: SimBall, nx: float, ny:
 	var dot := ivx * nx + ivy * ny
 	var bx := ivx - 2.0 * dot * nx
 	var by := ivy - 2.0 * dot * ny
-	var hit := sim.param("hit_speed") * sim.param("hit_push")
+	var push := sim.param("hit_push") + float(player.hit_count) * sim.param("hit_push_increase")
+	player.hit_count += 1
+	var hit := sim.param("hit_speed") * push
 	var reflect := sim.param("hit_reflect")
 	var nvx := bx * reflect + nx * hit + player.vx * sim.param("hit_carry_x")
 	var nvy := by * reflect + ny * hit + player.vy * sim.param("hit_carry_y")

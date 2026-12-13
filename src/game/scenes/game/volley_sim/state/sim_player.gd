@@ -21,7 +21,7 @@ var wall_grace: int = 0
 var wall_grace_side: int = 0
 ## Ticks a jump press that did not jump yet is still kept (jump buffer).
 var jump_buffer: int = 0
-## Ticks left of the held rise at `jump_velocity` after a floor jump.
+## Ticks left of the held rise at `VolleySim.jump_velocity()` after a floor jump.
 var jump_hold: int = 0
 ## Ticks left of the apex stop (vertical speed held at 0 while the jump is held).
 var peak_hold: int = 0
@@ -29,6 +29,8 @@ var peak_hold: int = 0
 var wall_phase: int = WallPhase.DECEL
 ## Ticks left of the wall hang.
 var wall_timer: int = 0
+## This blob's ball touches since the last point (`hit_push_increase` grows its push with it).
+var hit_count: int = 0
 ## Soft body (`soft_points` > 0, else empty): radius offset of each ring point (share of the
 ## radius, 0 = on the circle) and its speed (radius / s). Point i lies along `VolleySim`'s ring
 ## direction i (counter-clockwise from +x, y up).
@@ -51,7 +53,7 @@ func to_dict() -> Dictionary:
 	var d := {
 		"team": team, "x": x, "y": y, "vx": vx, "vy": vy, "jh": 1 if jump_held else 0, "cling": cling,
 		"wg": wall_grace, "wgs": wall_grace_side, "jb": jump_buffer, "jhd": jump_hold, "pk": peak_hold,
-		"wp": wall_phase, "wt": wall_timer,
+		"wp": wall_phase, "wt": wall_timer, "hc": hit_count,
 	}
 	if not ring_off.is_empty():
 		d["ro"] = ring_off.duplicate()
@@ -75,6 +77,7 @@ static func from_dict(d: Dictionary) -> SimPlayer:
 	player.peak_hold = d["pk"]
 	player.wall_phase = d["wp"]
 	player.wall_timer = d["wt"]
+	player.hit_count = d["hc"]
 	if d.has("ro"):
 		player.ring_off = PackedFloat64Array(Array(d["ro"]))
 		player.ring_vel = PackedFloat64Array(Array(d["rv"]))

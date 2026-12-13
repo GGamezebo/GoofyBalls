@@ -44,10 +44,12 @@ static func create(p_rng: int, p_scores: Array[int], p_zones: Array[SimZone], p_
 	return state
 
 
-## New rally: nobody has touched the ball yet.
+## New rally: nobody has touched the ball yet, every blob's push is back to `hit_push`.
 func reset_touches() -> void:
 	touch_team = -1
 	touch_count = 0
+	for player in players:
+		player.hit_count = 0
 
 
 ## Snapshot form (rollback / hash): same keys, order and types as the old Dictionary state.
