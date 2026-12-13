@@ -15,8 +15,8 @@ value = 0.85
 
 [sub_resource type="Resource" id="Resource_jump"]
 script = ExtResource("2_mod")
-param = "jump_velocity"
-value = 0.95
+param = "jump_height"
+value = 0.9
 
 [sub_resource type="Resource" id="Resource_knock"]
 script = ExtResource("2_mod")

@@ -9,7 +9,7 @@ const CATALOG_PATH := "res://src/game/scenes/game/volley_sim/buffs/buff_catalog.
 const DEFS_DIR := "res://src/game/scenes/game/volley_sim/buffs/defs"
 const FIXTURE_PATH := "res://tests/fixtures/number_only_buff.tres"
 ## Knobs checked before / during / after every buff.
-const WATCHED: Array[String] = ["gravity", "ball_gravity", "blob_radius", "jump_velocity", "move_speed", "net_height", "hit_speed"]
+const WATCHED: Array[String] = ["gravity", "ball_gravity", "blob_radius", "jump_height", "move_speed", "net_height", "hit_speed"]
 
 
 func _sim(catalog: BuffCatalog) -> VolleySim:
@@ -332,9 +332,9 @@ func test_character_passives() -> void:
 	sim.reset(setup.to_sim_config(), load(CATALOG_PATH) as BuffCatalog)
 	var jumper := sim.state.players[0]
 	var fatty := sim.state.players[1]
-	var base_jump := plain.param("jump_velocity", plain.state.players[0])
+	var base_jump := plain.param("jump_height", plain.state.players[0])
 	var base_move := plain.param("move_speed", plain.state.players[0])
-	expect(absf(sim.param("jump_velocity", jumper) - base_jump * 1.12) < 0.0001, "jumper jumps higher")
+	expect(absf(sim.param("jump_height", jumper) - base_jump * 1.25) < 0.0001, "jumper jumps higher")
 	expect(absf(sim.param("knockback_mult", jumper) - 1.4) < 0.0001, "jumper flies off further")
 	expect(absf(sim.param("move_speed", fatty) - base_move * 0.85) < 0.0001, "fatty is slower")
 	expect(absf(sim.param("knockback_mult", fatty) - 0.5) < 0.0001, "fatty hard to push")
@@ -342,7 +342,7 @@ func test_character_passives() -> void:
 	_idle(sim, 600)
 	var saved := sim.save_state()
 	sim.load_state(saved)
-	expect(absf(sim.param("jump_velocity", sim.state.players[0]) - base_jump * 1.12) < 0.0001, "the passive lasts the match (and save / load)")
+	expect(absf(sim.param("jump_height", sim.state.players[0]) - base_jump * 1.25) < 0.0001, "the passive lasts the match (and save / load)")
 
 
 func test_catalog_lists_every_def_once() -> void:
