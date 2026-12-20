@@ -44,6 +44,22 @@ var env_ticks: int = 0
 var env_def: int = -1
 var env_warn: int = 0
 var env_last: int = -1
+## Event pick after a goal (`EventPickPhase`): the team picking and its player (-1 = no pick
+## running), the offered event ids and the picked offer (-1 = none yet). Offers and choice stay
+## after the pick (log, views) until the next one.
+var pick_team: int = -1
+var pick_player: int = -1
+var pick_offers: Array[int] = []
+var pick_choice: int = -1
+## Per player: events it picked this match and their levels, flat [def id, level, ...] in pick
+## order (`EventPool`).
+var event_levels: Array[PackedInt32Array] = []
+## Per player: its pick is ready (true at the start; a pick uses it up, a point of its team brings
+## it back, `EventPool`).
+var pick_ready: Array[bool] = []
+## Teams that touched a ball in this rally, one bit per team (`VolleySim.register_touch`); a point
+## whose scoring team's bit is clear is an own goal.
+var rally_teams: int = 0
 
 
 ## Tick 0, phase SERVE, no score, one frozen ball.
@@ -55,6 +71,9 @@ static func create(p_rng: int, p_scores: Array[int], p_zones: Array[SimZone], p_
 	state.nets = p_nets
 	state.players = p_players
 	state.balls = [SimBall.new()]
+	for _player in p_players:
+		state.event_levels.append(PackedInt32Array())
+		state.pick_ready.append(true)
 	return state
 
 
@@ -62,6 +81,7 @@ static func create(p_rng: int, p_scores: Array[int], p_zones: Array[SimZone], p_
 func reset_touches() -> void:
 	touch_team = -1
 	touch_count = 0
+	rally_teams = 0
 	for player in players:
 		player.hit_count = 0
 
@@ -89,6 +109,15 @@ func to_dict() -> Dictionary:
 	var hazard_list: Array = []
 	for hazard in hazards:
 		hazard_list.append(hazard.to_dict())
+	var offer_list: Array = []
+	for offer in pick_offers:
+		offer_list.append(offer)
+	var level_list: Array = []
+	for levels in event_levels:
+		level_list.append(levels.duplicate())
+	var ready_list: Array = []
+	for ready in pick_ready:
+		ready_list.append(ready)
 	return {
 		"tick": tick,
 		"phase": phase,
@@ -117,6 +146,13 @@ func to_dict() -> Dictionary:
 		"env_def": env_def,
 		"env_warn": env_warn,
 		"env_last": env_last,
+		"pick_team": pick_team,
+		"pick_player": pick_player,
+		"pick_offers": offer_list,
+		"pick_choice": pick_choice,
+		"event_levels": level_list,
+		"pick_ready": ready_list,
+		"rally_teams": rally_teams,
 	}
 
 
@@ -156,4 +192,14 @@ static func from_dict(d: Dictionary) -> SimState:
 	state.env_def = d["env_def"]
 	state.env_warn = d["env_warn"]
 	state.env_last = d["env_last"]
+	state.pick_team = d["pick_team"]
+	state.pick_player = d["pick_player"]
+	for offer in d["pick_offers"]:
+		state.pick_offers.append(offer)
+	state.pick_choice = d["pick_choice"]
+	for levels in d["event_levels"]:
+		state.event_levels.append(PackedInt32Array(levels))
+	for ready in d["pick_ready"]:
+		state.pick_ready.append(bool(ready))
+	state.rally_teams = d["rally_teams"]
 	return state

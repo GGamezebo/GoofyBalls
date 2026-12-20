@@ -96,7 +96,7 @@ func _on_match_ready(room_match: RoomMatch) -> void:
 		if i < room_match.characters.size():
 			slots[i].character_id = room_match.characters[i]
 	setup.match_seed = room_match.match_seed
-	BuffsSwitch.apply(setup.rules, room_match.buffs_on)
+	BuffsSwitch.apply(setup, room_match.buffs_on)
 	_log.info("start_online_match", {"round": room_match.round_index, "seed": setup.match_seed,
 		"buffs": room_match.buffs_on})
 	root_events.ev_start_game.emit({"match_setup": setup})

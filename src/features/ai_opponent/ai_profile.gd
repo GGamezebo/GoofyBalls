@@ -26,6 +26,10 @@ extends Resource
 ## Seconds the bot holds a pickup before it uses it (with the ball on its side).
 @export var pickup_use_delay: float = 1.5
 
+@export_group("Event pick")
+## Seconds the bot "thinks" before it picks a random offered event (the timer runs meanwhile).
+@export var event_pick_delay: float = 1.5
+
 @export_group("Jumping")
 ## Jump only when the ball is this close horizontally.
 @export var jump_range_x: float = 0.9

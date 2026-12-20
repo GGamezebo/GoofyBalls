@@ -22,7 +22,10 @@
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/overlapping_selector.gd" id="20_s"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/owner_selector.gd" id="21_s"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/random_in_play_selector.gd" id="22_s"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/selectors/target_team_selector.gd" id="23_s"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/event_level.gd" id="24_s"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/level_value.gd" id="25_s"]
 
 [resource]
 script = ExtResource("1_types")
-scripts = Array[Script]([ExtResource("2_s"), ExtResource("3_s"), ExtResource("4_s"), ExtResource("5_s"), ExtResource("6_s"), ExtResource("7_s"), ExtResource("8_s"), ExtResource("9_s"), ExtResource("10_s"), ExtResource("11_s"), ExtResource("12_s"), ExtResource("13_s"), ExtResource("14_s"), ExtResource("15_s"), ExtResource("16_s"), ExtResource("17_s"), ExtResource("18_s"), ExtResource("19_s"), ExtResource("20_s"), ExtResource("21_s"), ExtResource("22_s")])
+scripts = Array[Script]([ExtResource("2_s"), ExtResource("3_s"), ExtResource("4_s"), ExtResource("5_s"), ExtResource("6_s"), ExtResource("7_s"), ExtResource("8_s"), ExtResource("9_s"), ExtResource("10_s"), ExtResource("11_s"), ExtResource("12_s"), ExtResource("13_s"), ExtResource("14_s"), ExtResource("15_s"), ExtResource("16_s"), ExtResource("17_s"), ExtResource("18_s"), ExtResource("19_s"), ExtResource("20_s"), ExtResource("21_s"), ExtResource("22_s"), ExtResource("23_s"), ExtResource("24_s"), ExtResource("25_s")])

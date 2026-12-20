@@ -15,6 +15,9 @@ enum To { TARGET, BALL, TARGET_TEAM, OPPONENTS, ALL, NET }
 @export var to: To = To.TARGET
 @export var op: Op = Op.MUL
 @export var value: float = 1.0
+## Empty = `value`; else the number with this key of the buff's event level (`BuffDef.levels`),
+## `value` when the buff has no level or the level has no such key.
+@export var value_key: String = ""
 ## Seconds to fade in after the grant (0 = at once).
 @export var ramp_in_time: float = 0.0
 ## Seconds to fade out before the buff ends (0 = at once).

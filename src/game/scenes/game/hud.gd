@@ -30,6 +30,10 @@ extends CanvasLayer
 @export var env_timer: HudTimer
 ## Per local player: time bar of the buff on it that ends soonest.
 @export var buff_timers: Array[HudTimer] = []
+## Per local player: the «С» event pick sign above its buff slot (P1 left, P2 right). On a touch
+## screen P1's sign sits above the «Действие» button instead (`touch_pick_badge`).
+@export var pick_badges: Array[HudPickBadge] = []
+@export var touch_pick_badge: HudPickBadge
 
 var _listener := EventListener.new()
 var _info: Dictionary = {}
@@ -46,6 +50,7 @@ func _ready() -> void:
 	_listener.add(game_events.ev_env_changed, _on_env_changed)
 	_listener.add(game_events.ev_buff_timer, _on_buff_timer)
 	_listener.add(game_events.ev_theme_changed, _on_theme_changed)
+	_listener.add(game_events.ev_pick_ready_changed, _on_pick_ready_changed)
 	_listener.add(pause_button.pressed, _open_pause)
 	_listener.add(resume_button.pressed, _close_pause)
 	_listener.add(exit_button.pressed, func() -> void: game_events.ev_exit_requested.emit())
@@ -60,6 +65,9 @@ func _ready() -> void:
 	theme_label.visible = false
 	for timer in buff_timers:
 		timer.visible = false
+	for badge in pick_badges:
+		badge.visible = false
+	touch_pick_badge.visible = false
 
 
 func _exit_tree() -> void:
@@ -137,6 +145,13 @@ func _on_slot_changed(local_index: int, info: Dictionary) -> void:
 		slots[local_index].visible = false
 	else:
 		slots[local_index].show_slot(info)
+
+
+func _on_pick_ready_changed(local_index: int, info: Dictionary) -> void:
+	if local_index == 0 and virtual_controls.visible:
+		touch_pick_badge.show_badge(info)
+	elif local_index < pick_badges.size():
+		pick_badges[local_index].show_badge(info)
 
 
 func _on_env_changed(info: Dictionary) -> void:

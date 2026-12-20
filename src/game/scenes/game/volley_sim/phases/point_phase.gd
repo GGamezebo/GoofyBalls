@@ -2,7 +2,9 @@ class_name PointPhase
 extends SimPhase
 
 ## A rally was lost: the other team scores and serves next, the ball freezes.
-## After `point_pause_ticks` → MATCH_END when someone reached `win_score`, else the next SERVE.
+## The scoring team's event picks are ready again (`EventPool.on_point`).
+## After `point_pause_ticks` → MATCH_END when someone reached `win_score`, else EVENT_PICK when the
+## team that let the ball in may pick an event (`EventPool.can_pick`), else the next SERVE.
 
 
 func _init(sim: VolleySim) -> void:
@@ -21,6 +23,7 @@ func enter(prev_state: FSMState, event_data: Dictionary) -> void:
 	state.point_serial += 1
 	state.point_team = scoring_team
 	state.point_reason = int(event_data["reason"]) as VolleySim.Reason
+	EventPool.on_point(state, scoring_team)
 	super(prev_state, event_data)
 	for ball in state.balls:
 		ball.freeze()
@@ -35,5 +38,7 @@ func tick() -> void:
 	var winner := TwoTeamPoints.match_winner(state.scores, sim.param_i("win_score"))
 	if winner >= 0:
 		add_event(SimPhaseEvents.MATCH_WON, {"winner_team": winner})
+	elif EventPool.can_pick(sim):
+		add_event(SimPhaseEvents.PICK_EVENT)
 	else:
 		add_event(SimPhaseEvents.NEXT_SERVE)

@@ -8,7 +8,9 @@ extends Resource
 @export var setup: MatchSetup
 ## The game's buffs.
 @export var buff_catalog: BuffCatalog
-## Off = no pickups, no world events, no rally themes (the plain-physics golden hash); on = chaos golden (step 14).
+## Off = no pickups, no world events, no rally themes, no event pick (the plain-physics golden
+## hash); on = chaos golden (step 14): all of them, the event timer too (off by default); nobody
+## picks events, the pick timer does.
 @export var chaos: bool = false
 @export var ticks: int = 3600
 ## Recorded by `tests/cases/test_determinism.gd` (prints it when it differs).
@@ -19,10 +21,13 @@ extends Resource
 func run() -> Dictionary:
 	var sim := VolleySim.new()
 	var config := setup.to_sim_config()
-	if not chaos:
+	if chaos:
+		(config["rules"] as Dictionary)["env_enabled"] = true
+	else:
 		(config["rules"] as Dictionary)["pickups_enabled"] = false
 		(config["rules"] as Dictionary)["env_enabled"] = false
 		(config["rules"] as Dictionary)["themes_enabled"] = false
+		(config["rules"] as Dictionary)["event_pick_enabled"] = false
 	sim.reset(config, buff_catalog)
 	var count := sim.player_count()
 	for tick in ticks:

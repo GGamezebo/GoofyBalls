@@ -7,8 +7,10 @@
 [ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="6_th"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_slot.tscn" id="7_slot"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_timer.tscn" id="8_timer"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/event_pick/event_pick.tscn" id="9_pick"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/hud_pick_badge.tscn" id="10_badge"]
 
-[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots", "env_label", "env_timer", "buff_timers", "theme_label")]
+[node name="Hud" type="CanvasLayer" node_paths=PackedStringArray("score_labels", "name_labels", "point_label", "point_sub_label", "status_label", "pause_button", "pause_overlay", "resume_button", "exit_button", "pause_note", "virtual_controls", "slots", "env_label", "env_timer", "buff_timers", "theme_label", "pick_badges", "touch_pick_badge")]
 script = ExtResource("1_hud")
 game_events = ExtResource("2_ev")
 palette = ExtResource("3_pal")
@@ -28,6 +30,8 @@ env_label = NodePath("Root/EnvBanner")
 env_timer = NodePath("Root/EnvTimer")
 theme_label = NodePath("Root/ThemeBanner")
 buff_timers = [NodePath("Root/BuffTimerA"), NodePath("Root/BuffTimerB")]
+pick_badges = [NodePath("Root/PickBadgeA"), NodePath("Root/PickBadgeB")]
+touch_pick_badge = NodePath("Root/PickBadgeTouch")
 
 [node name="Root" type="Control" parent="."]
 layout_mode = 3
@@ -143,6 +147,45 @@ offset_bottom = -108.0
 grow_horizontal = 0
 grow_vertical = 0
 
+[node name="PickBadgeA" parent="Root" instance=ExtResource("10_badge")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -240.0
+offset_right = 88.0
+offset_bottom = -176.0
+grow_vertical = 0
+
+[node name="PickBadgeB" parent="Root" instance=ExtResource("10_badge")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -88.0
+offset_top = -240.0
+offset_right = -24.0
+offset_bottom = -176.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="PickBadgeTouch" parent="Root" instance=ExtResource("10_badge")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -192.0
+offset_top = -410.0
+offset_right = -128.0
+offset_bottom = -346.0
+grow_horizontal = 0
+grow_vertical = 0
+
 [node name="ScorePanel" type="PanelContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 5
@@ -207,6 +250,9 @@ theme_override_font_sizes/font_size = 28
 text = "Игрок 2"
 vertical_alignment = 1
 text_overrun_behavior = 3
+
+[node name="EventPick" parent="Root" instance=ExtResource("9_pick")]
+layout_mode = 1
 
 [node name="PauseButton" type="Button" parent="Root"]
 layout_mode = 0

@@ -4,7 +4,7 @@ extends BuffEffect
 ## Puts a world object of the buff (it goes when the buff ends) at `at`, or where the hook is
 ## (the object, else the owner). With `pair` a second object is put at `pair_at` (it sees the
 ## first as `ctx.anchor`) and the two are linked (portal rings). With `aim` it is launched at the
-## chosen player's blob at `speed` m/s (rocket).
+## chosen player's blob at `speed` m/s (rocket; `level_keys` may take it from the event level).
 
 @export var hazard: HazardDef
 ## Empty = where the hook is.
@@ -45,16 +45,17 @@ func _spawn(sys: BuffSystem, ctx: BuffContext, def: HazardDef, placement: Hazard
 
 
 func _launch(sys: BuffSystem, ctx: BuffContext, spot: SimHazard) -> void:
+	var launch_speed := num(sys, ctx, "speed")
 	var picked := aim.select(sys, ctx)
 	if picked.is_empty():
-		spot.vy = -speed
+		spot.vy = -launch_speed
 		return
 	var target := sys.sim.state.players[picked[0]]
 	var dx := target.x - spot.x
 	var dy := target.y - spot.y
 	var length := sqrt(dx * dx + dy * dy)
 	if length < 0.001:
-		spot.vy = -speed
+		spot.vy = -launch_speed
 		return
-	spot.vx = dx / length * speed
-	spot.vy = dy / length * speed
+	spot.vx = dx / length * launch_speed
+	spot.vy = dy / length * launch_speed

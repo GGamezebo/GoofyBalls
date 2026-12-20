@@ -29,8 +29,9 @@ enum Kind { TWO_TEAM_POINTS }
 @export_range(1.0, 60.0, 0.5) var pickup_life_time: float = 15.0
 ## A pickup touched with a full slot replaces the one in it (off = it stays on the court).
 @export var pickup_replace_full_slot: bool = false
-## World events happen (`EnvDirector`).
-@export var env_enabled: bool = true
+## World events for everyone on a timer (`EnvDirector`). Off by default: events come from the
+## pick after a goal (`event_pick_enabled`).
+@export var env_enabled: bool = false
 ## Seconds between events (from the match start or the end of the last one): random in between.
 @export_range(3.0, 120.0, 0.5) var env_interval_min_time: float = 12.0
 @export_range(3.0, 120.0, 0.5) var env_interval_max_time: float = 18.0
@@ -40,6 +41,17 @@ enum Kind { TWO_TEAM_POINTS }
 @export var themes_enabled: bool = true
 ## Chance a rally gets a theme at its serve.
 @export_range(0.0, 1.0, 0.05) var theme_chance: float = 0.25
+## After a goal the team that let it in picks an event for the scoring team (`EventPickPhase`):
+## the game stands still while it picks.
+@export var event_pick_enabled: bool = true
+## Seconds to pick; then the chosen offer (or a random one) applies by itself.
+@export_range(1.0, 60.0, 0.5) var event_pick_time: float = 10.0
+## Different events offered in one pick.
+@export_range(1, 6) var event_pick_offers: int = 3
+## Highest level of an event; an event at it leaves that player's pool.
+@export_range(1, 10) var event_max_level: int = 4
+## Seconds a picked event lasts; -1 = until the match ends.
+@export_range(-1.0, 120.0, 0.5) var event_pick_duration_time: float = -1.0
 
 
 func to_dict() -> Dictionary:
@@ -54,4 +66,7 @@ func to_dict() -> Dictionary:
 		"env_interval_max_time": env_interval_max_time, "env_warning_time": env_warning_time,
 		"themes_enabled": themes_enabled, "theme_chance": theme_chance,
 		"passives_enabled": passives_enabled,
+		"event_pick_enabled": event_pick_enabled, "event_pick_time": event_pick_time,
+		"event_pick_offers": event_pick_offers, "event_max_level": event_max_level,
+		"event_pick_duration_time": event_pick_duration_time,
 	}

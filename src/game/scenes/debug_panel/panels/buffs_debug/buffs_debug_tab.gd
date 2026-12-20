@@ -63,8 +63,10 @@ var _saver: BuffCatalogSaver
 ## Defs of the editor's list, in list order.
 var _editor_items: Array[Resource] = []
 
-## Rules the «Все бафы» switch turns off together.
-const ALL_BUFF_RULES: Array[String] = ["self_destruct_enabled", "pickups_enabled", "env_enabled", "themes_enabled"]
+## Rules the «Все бафы» switch turns on and off together. The event timer (`env_enabled`) only
+## goes off with them: it is off by default (the pick after a goal replaces it), its own switch
+## turns it on.
+const ALL_BUFF_RULES: Array[String] = ["self_destruct_enabled", "pickups_enabled", "themes_enabled", "event_pick_enabled"]
 
 
 func attach(_target: Node, memory: Dictionary) -> void:
@@ -128,13 +130,17 @@ func _refresh_live() -> void:
 		" · онлайн (только просмотр)" if _online else ""]
 	pickups_label.text = _pickups_text()
 	env_label.text = _env_text()
+	var pick := _pick_text()
+	if not pick.is_empty():
+		env_label.text += "\n" + pick
 	var entries: Array = []
 	for i in state.players.size():
 		var player := state.players[i]
 		var slot := _buff_title(player.slot) if player.slot >= 0 else "пусто"
-		entries.append(["%s: слот «%s»%s" % [_who(i), slot, " · выбыл" if player.out else ""], -1, 0])
+		entries.append(["%s: слот «%s»%s%s" % [_who(i), slot, " · выбыл" if player.out else "", _levels_text(i)], -1, 0])
 	for buff in state.buffs:
-		entries.append(["%s · %s · %s" % [_buff_title(buff.def), _target_text(buff), _time_text(buff.left)], 0, buff.uid])
+		var level := " · ур. %d" % buff.level if buff.level > 0 else ""
+		entries.append(["%s%s · %s · %s" % [_buff_title(buff.def), level, _target_text(buff), _time_text(buff.left)], 0, buff.uid])
 	for hazard in state.hazards:
 		var def := _catalog.hazard(hazard.def)
 		var carried := _catalog.buff(hazard.a)
@@ -200,6 +206,32 @@ func _env_text() -> String:
 	if event != null:
 		return "События: идёт «%s»" % _buff_title(event.def)
 	return "События: следующее через %s" % _time_text(state.env_ticks)
+
+
+## « · события: НЛО 2, Луна 1» = levels of the events player `i` picked this match.
+func _levels_text(i: int) -> String:
+	var state := _sim.state
+	if i >= state.event_levels.size() or state.event_levels[i].is_empty():
+		return ""
+	var parts: Array[String] = []
+	var flat := state.event_levels[i]
+	for k in range(0, flat.size() - 1, 2):
+		parts.append("%s %d" % [_buff_title(flat[k]), flat[k + 1]])
+	return " · события: " + ", ".join(parts)
+
+
+## Event pick in progress or off; empty while the rules have it on and nobody picks.
+func _pick_text() -> String:
+	var state := _sim.state
+	if not _sim.param_b("event_pick_enabled"):
+		return "Выбор события после гола: выкл."
+	if state.pick_team < 0:
+		return ""
+	var offers: Array[String] = []
+	for def_id in state.pick_offers:
+		offers.append(_buff_title(def_id))
+	var left := _sim.buffs.ticks(_sim.param("event_pick_time")) - state.phase_ticks
+	return "Выбор события: %s выбирает из %s, %s" % [_who(state.pick_player), ", ".join(offers), _time_text(left)]
 
 
 func _buff_title(def_id: int) -> String:
@@ -398,6 +430,7 @@ func _apply_all(on: bool) -> void:
 	for key in ALL_BUFF_RULES:
 		rules[key] = on
 	if not on:
+		rules["env_enabled"] = false
 		_end_event()
 		_clear_all()
 	log_channel.info("buff_debug_all", {"on": on, "tick": _sim.state.tick})
@@ -441,7 +474,7 @@ func _setup_editor() -> void:
 	catalog.ensure_built()
 	inspector.choices = _editor_choices
 	inspector.types = block_types.of_base
-	inspector.skip = PackedStringArray(["id"])
+	inspector.skip = PackedStringArray(["id", "icon"]) # pictures are set in the Godot inspector
 	_listener.add(inspector.ev_changed, _on_def_edited)
 	_listener.add(editor_pick.item_selected, func(index: int) -> void:
 		_memory["edit_pick"] = index

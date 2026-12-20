@@ -257,8 +257,9 @@
 ## 6. Что здесь не описано (бафы)
 
 Эти поля нужны бафам и в обычной игре без них ничего не делают:
-- **Правила:** `self_destruct_enabled`, `pickups_enabled`, `pickup_*`, `pickups_max`, `env_enabled`, `env_*`, `themes_enabled`, `theme_chance`.
+- **Правила:** `self_destruct_enabled`, `pickups_enabled`, `pickup_*`, `pickups_max`, `env_enabled`, `env_*`, `themes_enabled`, `theme_chance`, `event_pick_enabled`, `event_pick_time`, `event_pick_offers`, `event_max_level`, `event_pick_duration_time`.
+  - События по умолчанию приходят из выбора после гола: `event_pick_enabled` включён, на выбор `event_pick_time` = 10 с, предложений `event_pick_offers` = 3, уровней `event_max_level` = 4, событие действует `event_pick_duration_time` = −1 (до конца матча). Таймер событий для всех `env_enabled` по умолчанию выключен.
 - **Арена:** `water_level`, `gravity_tilt`, `pickup_radius`, `pickup_margin`, `pickup_min_y`, `pickup_max_y`.
 - **Физика:** `water_drag`, `water_max_speed`, `water_ball_drag`.
 
-Быстро отключить все бафы: в `rules_*.tres` поставить `false` четырём флагам `*_enabled`, или переключатель «Все бафы» во вкладке «Бафы» панели отладки. Подробнее о бафах: [`GDD.md`](design/GDD.md), раздел 4.
+Быстро отключить все бафы: в `rules_*.tres` поставить `false` всем флагам `*_enabled`, или переключатель «Все бафы» во вкладке «Бафы» панели отладки. Подробнее о бафах: [`GDD.md`](design/GDD.md), раздел 4.

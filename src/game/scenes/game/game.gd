@@ -38,6 +38,10 @@ var _env_shown: Array = []
 ## Last [text, share %] of each local player's buff timer.
 var _timer_shown: Array = []
 var _theme_shown: int = -2
+## Last [player, offers, selected, seconds, local] of the event pick window ([] = closed).
+var _pick_shown: Array = []
+## Last [shown, ready] of each local player's «С» sign.
+var _ready_shown: Array = []
 
 
 func initialize(data: Dictionary) -> void:
@@ -71,6 +75,8 @@ func initialize(data: Dictionary) -> void:
 	_listener.add(game_events.ev_pause_requested, func() -> void: _session.set_paused(true))
 	_listener.add(game_events.ev_resume_requested, func() -> void: _session.set_paused(false))
 	_listener.add(game_events.ev_exit_requested, _on_exit_requested)
+	_listener.add(game_events.ev_event_pick_selected, func(index: int) -> void: _inputs.set_pick(index + 1, false))
+	_listener.add(game_events.ev_event_pick_confirmed, func() -> void: _inputs.set_pick(_inputs.pick_offer(), true))
 
 	var local_slots := _inputs.local_slots()
 	match_view.setup(_sim, _setup, local_slots)
@@ -83,6 +89,10 @@ func initialize(data: Dictionary) -> void:
 	_update_buff_timers()
 	_theme_shown = -2
 	_update_theme()
+	_pick_shown = []
+	_update_event_pick()
+	_ready_shown.clear()
+	_update_pick_ready()
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
@@ -117,6 +127,8 @@ func _process(_delta: float) -> void:
 	_update_env()
 	_update_buff_timers()
 	_update_theme()
+	_update_event_pick()
+	_update_pick_ready()
 	if _gate.is_over_confirmed() and _sim.state.phase_ticks >= end_linger_ticks:
 		_finish(false, MatchSession.AbortReason.NONE)
 
@@ -202,6 +214,76 @@ func _update_buff_timers() -> void:
 			continue
 		_timer_shown[k] = shown
 		game_events.ev_buff_timer.emit(k, info)
+
+
+## Event pick window (predicted ticks too, like the slot: the pick starts a point pause after the
+## goal, which is confirmed by then): «choose» when a player on this device picks, else «wait».
+## The local pick shows at once; the sim's copy of it follows on the next tick.
+func _update_event_pick() -> void:
+	var state := _sim.state
+	if state.phase != VolleySim.Phase.EVENT_PICK or state.pick_team < 0:
+		if _pick_shown.is_empty():
+			return
+		_pick_shown = []
+		_inputs.clear_pick()
+		game_events.ev_event_pick_changed.emit({"mode": ""})
+		return
+	var local := _inputs.local_slots().has(state.pick_player)
+	var left := maxi(0, _sim.buffs.ticks(_sim.param("event_pick_time")) - state.phase_ticks)
+	var seconds := ceili(float(left) / float(VolleySim.TICK_RATE))
+	var selected := state.pick_choice
+	if local and _inputs.pick_offer() > 0:
+		selected = _inputs.pick_offer() - 1
+	var shown := [state.pick_player, state.pick_offers.duplicate(), selected, seconds, local]
+	if shown == _pick_shown:
+		return
+	_pick_shown = shown
+	var offers: Array = []
+	if local:
+		for def_id in state.pick_offers:
+			offers.append(_offer_info(def_id, state.pick_player))
+	game_events.ev_event_pick_changed.emit({
+		"mode": "choose" if local else "wait", "seconds": seconds, "selected": selected, "offers": offers,
+	})
+
+
+## Each local player's «С» sign (predicted ticks too, like the slot): shown while the rules have
+## the event pick, ready while its pick is ready and its pool is not empty.
+func _update_pick_ready() -> void:
+	var local_slots := _inputs.local_slots()
+	_ready_shown.resize(local_slots.size())
+	var shown := _sim.param_b("event_pick_enabled")
+	for k in local_slots.size():
+		var i := local_slots[k]
+		var ready := shown and EventPool.is_ready(_sim.state, i) and not EventPool.available(_sim, i).is_empty()
+		var now := [shown, ready]
+		if _ready_shown[k] == now:
+			continue
+		_ready_shown[k] = now
+		game_events.ev_pick_ready_changed.emit(k, {"shown": shown, "ready": ready})
+
+
+## What the pick window shows of event `def_id` for player `player`: its level after this pick and
+## that level's numbers.
+func _offer_info(def_id: int, player: int) -> Dictionary:
+	var def := buff_catalog.buff(def_id)
+	if def == null:
+		return {"title": "#%d" % def_id, "letter": "?", "color": Color.WHITE, "level": 1, "params": []}
+	var level := mini(EventPool.level_of(_sim.state, player, def_id) + 1, _sim.param_i("event_max_level"))
+	var params: Array = []
+	for row: Array in def.level_rows(level):
+		params.append([row[0], _number_text(float(row[1]))])
+	return {
+		"title": def.title, "letter": def.letter, "color": def.color, "icon": def.icon,
+		"description": def.description, "level": level, "params": params,
+	}
+
+
+## «15», «1.5», «0.25»: whole numbers without a fraction, at most two decimals.
+static func _number_text(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(roundi(value))
+	return String.num(value, 2)
 
 
 static func _share_left(buff: SimBuff) -> float:

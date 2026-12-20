@@ -350,6 +350,22 @@ corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
+[sub_resource type="StyleBoxFlat" id="pick_p"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.2, 0.1255, 0.3529, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.7, 0.4, 1, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 32
@@ -410,6 +426,18 @@ MutedLabel/base_type = &"Label"
 MutedLabel/colors/font_color = Color(0.651, 0.7059, 0.8235, 1)
 MutedLabel/font_sizes/font_size = 26
 PanelContainer/styles/panel = SubResource("panel")
+PickButton/base_type = &"Button"
+PickButton/colors/font_color = Color(0.9098, 0.9412, 1, 1)
+PickButton/colors/font_focus_color = Color(0.9098, 0.9412, 1, 1)
+PickButton/colors/font_hover_color = Color(0.9098, 0.9412, 1, 1)
+PickButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+PickButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+PickButton/styles/disabled = SubResource("btn_disabled")
+PickButton/styles/focus = SubResource("focus")
+PickButton/styles/hover = SubResource("btn_h")
+PickButton/styles/hover_pressed = SubResource("pick_p")
+PickButton/styles/normal = SubResource("btn_n")
+PickButton/styles/pressed = SubResource("pick_p")
 PillPanel/base_type = &"PanelContainer"
 PillPanel/styles/panel = SubResource("pill")
 PrimaryButton/base_type = &"Button"

@@ -54,7 +54,8 @@ func test_probe_matches_recorded_hash() -> void:
 	expect(int(scores[0]) + int(scores[1]) > 0, "probe actually plays rallies")
 
 
-## Chaos: pickups, world events, «Действие» presses and every catalog buff handed out at random
+## Chaos: pickups, world events, event picks after goals (left to the timer), «Действие» presses
+## and every catalog buff handed out at random
 ## (by a test-side LCG, the same in both runs); a save / load in the middle changes nothing.
 func test_chaos_same_inputs_same_hash() -> void:
 	var a := _chaos_run(4000, 2000)
@@ -67,6 +68,7 @@ func _chaos_run(ticks: int, reload_at: int) -> int:
 	setup.match_seed = 4321
 	var config := setup.to_sim_config()
 	config["rules"]["win_score"] = 99
+	config["rules"]["env_enabled"] = true # the event timer is off by default; the pick stays on
 	var catalog := load(CATALOG_PATH) as BuffCatalog
 	var sim := VolleySim.new()
 	sim.reset(config, catalog)

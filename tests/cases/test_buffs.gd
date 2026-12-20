@@ -12,12 +12,17 @@ const FIXTURE_PATH := "res://tests/fixtures/number_only_buff.tres"
 const WATCHED: Array[String] = ["gravity", "ball_gravity", "blob_radius", "jump_height", "move_speed", "net_height", "hit_speed"]
 
 
-func _sim(catalog: BuffCatalog) -> VolleySim:
+## `rules` = rule values set before the match starts (directors read some at the start).
+func _sim(catalog: BuffCatalog, rules: Dictionary = {}) -> VolleySim:
 	var setup := (load(SETUP_PATH) as MatchSetup).duplicate(true) as MatchSetup
 	setup.match_seed = 5
+	var config := setup.to_sim_config()
+	(config["rules"] as Dictionary).merge(rules, true)
 	var sim := VolleySim.new()
-	sim.reset(setup.to_sim_config(), catalog)
+	sim.reset(config, catalog)
 	(sim.cfg["rules"] as Dictionary)["themes_enabled"] = false # each test picks its own buffs
+	# No event pick after the idle blobs' points: the world would stand still meanwhile.
+	(sim.cfg["rules"] as Dictionary)["event_pick_enabled"] = false
 	return sim
 
 
@@ -247,7 +252,7 @@ func test_super_leg() -> void:
 
 
 func test_env_director() -> void:
-	var sim := _sim(load(CATALOG_PATH) as BuffCatalog)
+	var sim := _sim(load(CATALOG_PATH) as BuffCatalog, {"env_enabled": true}) # off by default
 	var rules: Dictionary = sim.cfg["rules"]
 	rules["pickups_enabled"] = false
 	rules["win_score"] = 999 # idle blobs lose points fast: keep the match going

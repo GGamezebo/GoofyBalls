@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/event_pick/event_param_row.gd" id="1_row"]
+
+[node name="EventParamRow" type="HBoxContainer" node_paths=PackedStringArray("name_label", "value_label")]
+theme_override_constants/separation = 16
+script = ExtResource("1_row")
+name_label = NodePath("Name")
+value_label = NodePath("Value")
+
+[node name="Name" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 26
+text = "Скорость снаряда"
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "10"
+horizontal_alignment = 2

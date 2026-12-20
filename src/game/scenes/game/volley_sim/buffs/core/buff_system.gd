@@ -55,17 +55,20 @@ func param(name: String, target: RefCounted = null) -> float:
 			continue
 		touched = true
 		var k := _ramp(buff, mod)
+		var mod_value := mod.value
+		if not mod.value_key.is_empty():
+			mod_value = _level_value(buff, mod.value_key, mod_value)
 		match mod.op:
 			ModifierDef.Op.SET:
-				value = base + (mod.value - base) * k
+				value = base + (mod_value - base) * k
 			ModifierDef.Op.MUL:
-				mul *= 1.0 + (mod.value - 1.0) * k
+				mul *= 1.0 + (mod_value - 1.0) * k
 			ModifierDef.Op.ADD:
-				add += mod.value * k
+				add += mod_value * k
 			ModifierDef.Op.AT_LEAST:
-				lo = maxf(lo, mod.value)
+				lo = maxf(lo, mod_value)
 			ModifierDef.Op.AT_MOST:
-				hi = minf(hi, mod.value)
+				hi = minf(hi, mod_value)
 	if not touched:
 		return base
 	return catalog.clamp_param(name, clampf(value * mul + add, lo, hi))
@@ -159,8 +162,9 @@ func _team_of(buff: SimBuff) -> int:
 # --- buffs -------------------------------------------------------------------------------
 
 ## Starts buff `def_id` on a target (`SimBuff.Target` + index) or refreshes the running one
-## (`BuffDef.stack`). Returns the buff, null for an unknown id.
-func grant(def_id: int, kind: int, target: int, source: int = -1) -> SimBuff:
+## (`BuffDef.stack`). `level` = event level of a picked event (0 = none), set before GRANT runs.
+## Returns the buff, null for an unknown id.
+func grant(def_id: int, kind: int, target: int, source: int = -1, level: int = 0) -> SimBuff:
 	var def := catalog.buff(def_id)
 	if def == null:
 		push_error("BuffSystem: unknown buff %d" % def_id)
@@ -171,6 +175,7 @@ func grant(def_id: int, kind: int, target: int, source: int = -1) -> SimBuff:
 			same.left = ticks(def.duration_time)
 		return same
 	var buff := SimBuff.create(next_uid(), def_id, kind, target, source, ticks(def.duration_time))
+	buff.level = level
 	buff.touch0 = sim.state.touch_serial
 	sim.state.buffs.append(buff)
 	_dirty = true
@@ -203,6 +208,31 @@ func find_buff(def_id: int, kind: int, target: int) -> SimBuff:
 		if buff.def == def_id and buff.target_kind == kind and buff.target == target:
 			return buff
 	return null
+
+
+## The active buff with `uid`, null = none (ended or never).
+func buff_by_uid(uid: int) -> SimBuff:
+	if uid < 0:
+		return null
+	for buff in sim.state.buffs:
+		if buff.uid == uid:
+			return buff
+	return null
+
+
+## Number `key` of the event level of the buff with `uid` (`BuffDef.levels`); `fallback` when
+## the buff is gone, has no level or its level has no such key. Blocks reach it through
+## `BuffEffect.num` / `ModifierDef.value_key`.
+func level_value(uid: int, key: String, fallback: float) -> float:
+	var buff := buff_by_uid(uid)
+	return _level_value(buff, key, fallback) if buff != null else fallback
+
+
+func _level_value(buff: SimBuff, key: String, fallback: float) -> float:
+	if buff.level <= 0:
+		return fallback
+	var def := catalog.buff(buff.def)
+	return def.level_value(buff.level, key, fallback) if def != null else fallback
 
 
 ## Once per tick after the phase: TICK hooks, ages and timers; ended buffs run EXPIRE.

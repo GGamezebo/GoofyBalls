@@ -2,7 +2,7 @@ class_name BuffBlockTypes
 extends Resource
 
 ## Every block class the buff editor may create or switch to (effects, placements, motions,
-## selectors, modifiers, hook bindings). Grouped by base class at runtime. A new block script =
+## selectors, modifiers, hook bindings, event levels and their numbers). Grouped by base class at runtime. A new block script =
 ## a line here (a test checks that every block file is listed).
 
 @export var scripts: Array[Script] = []

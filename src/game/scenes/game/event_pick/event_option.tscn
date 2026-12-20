@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/event_pick/event_option.gd" id="1_opt"]
+
+[node name="EventOption" type="Button" node_paths=PackedStringArray("icon_rect", "letter_label", "title_label")]
+custom_minimum_size = Vector2(180, 210)
+theme_type_variation = &"PickButton"
+toggle_mode = true
+script = ExtResource("1_opt")
+icon_rect = NodePath("Box/IconSlot/Icon")
+letter_label = NodePath("Box/IconSlot/Letter")
+title_label = NodePath("Box/Title")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 14.0
+offset_right = -10.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="IconSlot" type="Control" parent="Box"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Box/IconSlot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Letter" type="Label" parent="Box/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 72
+text = "Н"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "НЛО"
+horizontal_alignment = 1
+autowrap_mode = 3

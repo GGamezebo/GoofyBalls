@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/event_pick/event_info.gd" id="1_info"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/event_pick/event_param_row.tscn" id="2_row"]
+
+[node name="EventInfo" type="PanelContainer" node_paths=PackedStringArray("icon_rect", "letter_label", "title_label", "description_label", "level_label", "params_box")]
+custom_minimum_size = Vector2(380, 440)
+theme_type_variation = &"CardPanel"
+script = ExtResource("1_info")
+row_template = ExtResource("2_row")
+icon_rect = NodePath("Box/Top/IconSlot/Icon")
+letter_label = NodePath("Box/Top/IconSlot/Letter")
+title_label = NodePath("Box/Top/Title")
+description_label = NodePath("Box/Description")
+level_label = NodePath("Box/Bottom/LevelRow/Level")
+params_box = NodePath("Box/Bottom/Params")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Top" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+
+[node name="IconSlot" type="Control" parent="Box/Top"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="Box/Top/IconSlot"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Letter" type="Label" parent="Box/Top/IconSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.5, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 48
+text = "Н"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="Box/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "НЛО"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Spacer" type="Control" parent="Box/Top"]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Box"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 26
+text = "Под потолком летает НЛО и стреляет ракетами по блобам соперника. Взрыв ракеты отбрасывает мяч и блобов."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bottom" type="VBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LevelRow" type="HBoxContainer" parent="Box/Bottom"]
+layout_mode = 2
+alignment = 1
+
+[node name="LevelTitle" type="Label" parent="Box/Bottom/LevelRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 28
+text = "Уровень:"
+
+[node name="Level" type="Label" parent="Box/Bottom/LevelRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
+theme_override_font_sizes/font_size = 32
+text = "1"
+
+[node name="Params" type="VBoxContainer" parent="Box/Bottom"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EventParamRow" parent="Box/Bottom/Params" instance=ExtResource("2_row")]
+layout_mode = 2

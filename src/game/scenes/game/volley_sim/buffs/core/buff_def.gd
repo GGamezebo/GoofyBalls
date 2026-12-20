@@ -26,3 +26,34 @@ enum Stack { REFRESH, STACK, IGNORE }
 @export var weight: float = 1.0
 @export var modifiers: Array[ModifierDef] = []
 @export var hooks: Array[HookBinding] = []
+@export_group("Event pick")
+## Picture in the event pick window (empty = the `letter`).
+@export var icon: Texture2D
+## How the event works, shown in the event pick window.
+@export_multiline var description: String = ""
+## Numbers of levels 1, 2… of an event picked after a goal (`EventPool`). A level past the last
+## one keeps the last; empty = the blocks' own numbers. Level 0 (a buff not picked: the event
+## timer, pickups) always uses the blocks' own numbers.
+@export var levels: Array[EventLevel] = []
+
+
+## Number `key` of level `level` (1…); `fallback` for level 0, no levels or no such key.
+func level_value(level: int, key: String, fallback: float) -> float:
+	if level <= 0 or levels.is_empty():
+		return fallback
+	var entry := levels[mini(level, levels.size()) - 1]
+	return entry.value(key, fallback) if entry != null else fallback
+
+
+## The numbers shown for level `level` (1…): [[title, value], ...]; titled ones only.
+func level_rows(level: int) -> Array:
+	var rows: Array = []
+	if level <= 0 or levels.is_empty():
+		return rows
+	var entry := levels[mini(level, levels.size()) - 1]
+	if entry == null:
+		return rows
+	for value in entry.values:
+		if value != null and not value.title.is_empty():
+			rows.append([value.title, value.value])
+	return rows

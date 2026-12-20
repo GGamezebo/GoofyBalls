@@ -11,7 +11,8 @@ extends RefCounted
 signal ev_point(team: int, reason: int, scores: Array, tick: int)
 signal ev_match_over(winner_team: int, tick: int)
 ## A buff / world event line for the log: `event` = buff_grant | buff_activate | buff_expire |
-## self_destruct | pickup_spawn | env_warn | env_start | env_end; `data` = ids and values.
+## self_destruct | pickup_spawn | env_warn | env_start | env_end | theme_start | theme_end |
+## event_pick_start | event_pick | event_pick_skip; `data` = ids and values.
 signal ev_buff(event: String, data: Dictionary, tick: int)
 
 const EV_BUFF_GRANT := "buff_grant"
@@ -24,6 +25,9 @@ const EV_ENV_START := "env_start"
 const EV_ENV_END := "env_end"
 const EV_THEME_START := "theme_start"
 const EV_THEME_END := "theme_end"
+const EV_PICK_START := "event_pick_start"
+const EV_PICK := "event_pick"
+const EV_PICK_SKIP := "event_pick_skip"
 
 var _sim: VolleySim
 ## `point_serial` along the timeline the sim is on now.
@@ -37,6 +41,8 @@ var _over_released: bool = false
 var _buffs: Dictionary = {}
 var _pickups: Dictionary = {}
 var _env_def: int = -1
+## Team picking an event along the current timeline (-1 = no pick).
+var _pick_team: int = -1
 ## Which players are out (a self-destruct buff lives 0 ticks: the player going out is what shows).
 var _out: Array[bool] = []
 ## Buff lines seen but not confirmed yet, oldest first: {tick, event, data}.
@@ -64,6 +70,7 @@ func on_ticked(tick: int) -> void:
 			"serial": serial, "tick": tick, "team": state.point_team,
 			"reason": state.point_reason, "scores": state.scores.duplicate(),
 		})
+		_skip_line(tick)
 	_serial = serial
 	if _over_tick < 0 and _sim.is_match_over():
 		_over_tick = tick
@@ -118,6 +125,7 @@ func _snapshot_buffs() -> void:
 		if _is_pickup(hazard):
 			_pickups[hazard.uid] = true
 	_env_def = state.env_def
+	_pick_team = state.pick_team
 	_out.clear()
 	for player in state.players:
 		_out.append(player.out)
@@ -177,6 +185,38 @@ func _diff_buffs(tick: int) -> void:
 		if state.env_def >= 0:
 			_add_line(tick, EV_ENV_WARN, {"buff": state.env_def, "ticks": state.env_warn})
 		_env_def = state.env_def
+	if state.pick_team != _pick_team:
+		_pick_lines(tick)
+		_pick_team = state.pick_team
+
+
+## The point just scored gives no event pick: who misses it and why (`EventPool.skip_reason`:
+## own goal, pick used up, empty pool). Quiet when the rules have no pick or the point won the match.
+func _skip_line(tick: int) -> void:
+	var state := _sim.state
+	if TwoTeamPoints.match_winner(state.scores, _sim.param_i("win_score")) >= 0:
+		return
+	var reason := EventPool.skip_reason(_sim)
+	if reason.is_empty() or reason == EventPool.SKIP_OFF or reason == EventPool.SKIP_NOBODY:
+		return
+	var player := EventPool.chooser(state)
+	_add_line(tick, EV_PICK_SKIP, {"player": player, "team": state.players[player].team, "reason": reason})
+
+
+## Event pick started (who picks, what is offered) or ended (what was applied, at which level).
+func _pick_lines(tick: int) -> void:
+	var state := _sim.state
+	if state.pick_team >= 0:
+		_add_line(tick, EV_PICK_START, {"player": state.pick_player, "team": state.pick_team,
+			"offers": ",".join(state.pick_offers.map(func(id: int) -> String: return str(id)))})
+		return
+	if state.pick_choice < 0 or state.pick_choice >= state.pick_offers.size():
+		return
+	var def_id := state.pick_offers[state.pick_choice]
+	var def := _sim.buffs.catalog.buff(def_id)
+	_add_line(tick, EV_PICK, {"player": state.pick_player, "team": state.point_team, "buff": def_id,
+		"name": def.resource_path.get_file().get_basename() if def != null else "",
+		"level": EventPool.level_of(state, state.pick_player, def_id)})
 
 
 func _add_line(tick: int, event: String, data: Dictionary) -> void:

@@ -7,7 +7,8 @@ extends RefCounted
 ## Works for any team zone: positions are mirrored into "net at u = 0, my zone at u > 0" space.
 ## How it plays (distances, timing, jump window) comes from an AiProfile `.tres`.
 ## A pickup in the slot is used `pickup_use_delay` after it came, once the ball is on our side;
-## the bot never blows itself up.
+## the bot never blows itself up. When it picks an event after a goal it takes a random offer
+## after `event_pick_delay`.
 
 const DT := 1.0 / 60.0
 
@@ -36,6 +37,9 @@ func decide(state: SimState, physics: Dictionary, arena: Dictionary, radius: flo
 	var blob_radius := radius if radius > 0.0 else float(physics["blob_radius"])
 	var ball_radius := float(physics["ball_radius"])
 	var step := profile.axis_smooth * DT
+	if state.phase == VolleySim.Phase.EVENT_PICK:
+		_axis = 0.0
+		return _pick_event(state)
 	if ball.frozen and state.phase != VolleySim.Phase.SERVE:
 		_axis = move_toward(_axis, 0.0, step)
 		return {"x": roundi(_axis * 100.0), "j": 0, "a": 0}
@@ -68,6 +72,18 @@ func decide(state: SimState, physics: Dictionary, arena: Dictionary, radius: flo
 	# Keep holding while rising: the held rise (`jump_speed_up_time`) gives the full jump.
 	var rising := not on_floor and player.vy > 0.0
 	return {"x": roundi(_axis * 100.0), "j": 1 if jump or rising else 0, "a": 1 if _use_pickup(state, player, ball_u) else 0}
+
+
+## Event pick input: nothing until `event_pick_delay`, then a random offer, applied at once.
+## The pick is a plain input, so reading the sim's rng word here changes nothing in the match.
+func _pick_event(state: SimState) -> Dictionary:
+	var input := {"x": 0, "j": 0, "a": 0}
+	if state.pick_player != player_index or state.pick_offers.is_empty() \
+			or float(state.phase_ticks) * DT < profile.event_pick_delay:
+		return input
+	input["e"] = 1 + state.rng % state.pick_offers.size()
+	input["c"] = 1
+	return input
 
 
 func _use_pickup(state: SimState, player: SimPlayer, ball_u: float) -> bool:

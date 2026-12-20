@@ -9,12 +9,19 @@ extends Resource
 var on: bool = false
 
 
-## Turns the buff rules off in `rules` (a match's own copy) unless `buffs_on`.
-static func apply(rules: RuleSet, buffs_on: bool) -> void:
-	if buffs_on or rules == null:
+## Gives `setup` its own copy of its rules and turns the buff rules off in it unless `buffs_on`.
+## The copy matters: `MatchSetup.duplicate(true)` keeps the preset's rules `.tres` shared, so
+## changing it in place would switch the buffs off in every later match of the run.
+static func apply(setup: MatchSetup, buffs_on: bool) -> void:
+	if setup == null or setup.rules == null:
 		return
+	setup.rules = setup.rules.duplicate()
+	if buffs_on:
+		return
+	var rules := setup.rules
 	rules.self_destruct_enabled = false
 	rules.pickups_enabled = false
 	rules.env_enabled = false
 	rules.themes_enabled = false
 	rules.passives_enabled = false
+	rules.event_pick_enabled = false

@@ -9,9 +9,11 @@ extends RefCounted
 ## - Never emits signals or FX: views read `state` and edge-detect the `*_serial` counters.
 ## - Match phases = FSM (`core/lib/fsm`) of `SimPhase` states in `phases/`; `state.phase` stays
 ##   the truth and the FSM is re-synced from it every tick (rollback / save-load safe).
-## Input per player: {"x": -100..100, "j": 0|1, "a": 0|1}.
+## Input per player: {"x": -100..100, "j": 0|1, "a": 0|1} and, for the event pick,
+## "e": 0 (none) | 1..n (offer), "c": 0|1 (apply the picked offer); a missing key = 0.
 
-enum Phase { SERVE, PLAY, POINT, MATCH_END }
+## Values are stored in snapshots: append new phases, never reorder.
+enum Phase { SERVE, PLAY, POINT, MATCH_END, EVENT_PICK }
 enum Reason { NONE, FLOOR, TOUCHES }
 
 const TICK_RATE := 60
@@ -33,6 +35,8 @@ var ring_xs := PackedFloat64Array()
 var ring_ys := PackedFloat64Array()
 
 var _fsm: FSM
+## Inputs of the tick being stepped (phases read them through `input`).
+var _inputs: Array = []
 ## Ring points the soft body was set up for (0 = off, -1 = not set up yet).
 var _ring_wanted := -1
 
@@ -111,6 +115,14 @@ func is_match_over() -> bool:
 ## One tick. `inputs[i]` belongs to player i (MatchSetup slot order); missing = neutral.
 func step(inputs: Array) -> void:
 	state.tick += 1
+	_inputs = inputs
+	# The state may come from `load_state` (rollback) or be edited directly: follow it.
+	if _fsm.get_current_state_id() != state.phase:
+		_fsm.restore_state(state.phase)
+	var phase := _fsm.get_current_state() as SimPhase
+	if phase.freezes_world():
+		phase.tick()
+		return
 	_sync_soft_body()
 	buffs.update_geometry()
 	for i in state.players.size():
@@ -130,10 +142,6 @@ func step(inputs: Array) -> void:
 		if pressed and not player.out and state.phase == Phase.PLAY:
 			buffs.on_action(i)
 	buffs.tick_hazards()
-
-	# The state may come from `load_state` (rollback) or be edited directly: follow it.
-	if _fsm.get_current_state_id() != state.phase:
-		_fsm.restore_state(state.phase)
 	(_fsm.get_current_state() as SimPhase).tick()
 	buffs.tick_buffs()
 	buffs.age_hazards()
@@ -171,10 +179,12 @@ func _ticks(name: String, target: RefCounted = null) -> int:
 	return roundi(param(name, target) * TICK_RATE)
 
 
-## Counts a touch of player `player_index` for its team; one too many ends the rally (TOUCHES).
+## Counts a touch of player `player_index` for its team (and marks the team in `rally_teams`);
+## one too many ends the rally (TOUCHES).
 ## Returns true when it did.
 func register_touch(player_index: int) -> bool:
 	var team := state.players[player_index].team
+	state.rally_teams |= 1 << team
 	if team != state.touch_team:
 		state.touch_team = team
 		state.touch_count = 1
@@ -191,6 +201,11 @@ func lose_rally(losing_team: int, reason: Reason) -> void:
 	if state.phase != Phase.PLAY:
 		return
 	(_fsm.get_current_state() as SimPhase).add_event(SimPhaseEvents.RALLY_LOST, {"losing_team": losing_team, "reason": reason})
+
+
+## Input of player `i` on the tick being stepped (empty = neutral).
+func input(i: int) -> Dictionary:
+	return _input(_inputs, i)
 
 
 func _input(inputs: Array, i: int) -> Dictionary:
@@ -520,7 +535,8 @@ func _blob_gravity(player: SimPlayer, vy: float) -> float:
 
 
 # --- phases ----------------------------------------------------------------------------
-# SERVE → (serve delay) → PLAY → (floor / too many touches) → POINT → NEXT_SERVE | MATCH_END.
+# SERVE → (serve delay) → PLAY → (floor / too many touches) → POINT → NEXT_SERVE | MATCH_END |
+# EVENT_PICK (the world stands still) → SERVE.
 
 func _build_phases() -> void:
 	if _fsm:
@@ -532,8 +548,11 @@ func _build_phases() -> void:
 			{"src": Phase.PLAY, "dst": Phase.POINT, "event": SimPhaseEvents.RALLY_LOST},
 			{"src": Phase.POINT, "dst": Phase.SERVE, "event": SimPhaseEvents.NEXT_SERVE},
 			{"src": Phase.POINT, "dst": Phase.MATCH_END, "event": SimPhaseEvents.MATCH_WON},
+			{"src": Phase.POINT, "dst": Phase.EVENT_PICK, "event": SimPhaseEvents.PICK_EVENT},
+			{"src": Phase.EVENT_PICK, "dst": Phase.SERVE, "event": SimPhaseEvents.PICK_DONE},
 		],
-		"states": [ServePhase.new(self), PlayPhase.new(self), PointPhase.new(self), MatchEndPhase.new(self)],
+		"states": [ServePhase.new(self), PlayPhase.new(self), PointPhase.new(self), MatchEndPhase.new(self),
+			EventPickPhase.new(self)],
 		"final": Phase.MATCH_END,
 	})
 

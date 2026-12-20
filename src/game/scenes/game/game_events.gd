@@ -30,6 +30,21 @@ signal ev_theme_changed(info: Dictionary)
 ## `share` (0..1 of its time left).
 @warning_ignore("unused_signal")
 signal ev_buff_timer(local_index: int, info: Dictionary)
+## Event pick after a goal (game → pick window): `mode` ("" closes it, "choose" = a player on this
+## device picks, "wait" = the opponent picks), `seconds` left, `selected` offer (-1 = none),
+## `offers`: per offer `title`, `letter`, `color`, `icon` (Texture2D or null), `description`,
+## `level` (after this pick), `params` ([[title, value text], ...] of that level).
+@warning_ignore("unused_signal")
+signal ev_event_pick_changed(info: Dictionary)
+## «С» sign of local player `local_index` (game → HUD): `shown` (the rules have the event pick),
+## `ready` (its pick is ready and its pool not empty: the next goal against it gives a pick).
+@warning_ignore("unused_signal")
+signal ev_pick_ready_changed(local_index: int, info: Dictionary)
+## Pick window → game: offer `index` (0…) picked; the picked offer confirmed.
+@warning_ignore("unused_signal")
+signal ev_event_pick_selected(index: int)
+@warning_ignore("unused_signal")
+signal ev_event_pick_confirmed
 ## Short status line ("" hides it).
 @warning_ignore("unused_signal")
 signal ev_status(text: String)

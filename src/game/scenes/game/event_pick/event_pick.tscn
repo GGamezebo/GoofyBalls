@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/game/event_pick/event_pick_window.gd" id="1_win"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/game_events.tres" id="2_ev"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/event_pick/event_option.tscn" id="3_opt"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/game/event_pick/event_info.tscn" id="4_info"]
+[ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="5_th"]
+
+[node name="EventPick" type="Control" node_paths=PackedStringArray("options_box", "info_panel", "choose_root", "wait_root", "seconds_label", "wait_seconds_label", "confirm_button")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("5_th")
+script = ExtResource("1_win")
+game_events = ExtResource("2_ev")
+option_template = ExtResource("3_opt")
+options_box = NodePath("Choose/Row/PickBox/OptionsPanel/Options")
+info_panel = NodePath("Choose/Row/Info")
+choose_root = NodePath("Choose")
+wait_root = NodePath("Wait")
+seconds_label = NodePath("Choose/Row/PickBox/Seconds")
+wait_seconds_label = NodePath("Wait/Panel/Box/Seconds")
+confirm_button = NodePath("Choose/Row/PickBox/Confirm")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.0078, 0.0392, 0.55)
+
+[node name="Wait" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Wait"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Box" type="VBoxContainer" parent="Wait/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Wait/Panel/Box"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Оппонент выбирает событие"
+horizontal_alignment = 1
+
+[node name="Seconds" type="Label" parent="Wait/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
+theme_override_font_sizes/font_size = 48
+text = "10"
+horizontal_alignment = 1
+
+[node name="Choose" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Choose"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Info" parent="Choose/Row" instance=ExtResource("4_info")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PickBox" type="VBoxContainer" parent="Choose/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 18
+
+[node name="Seconds" type="Label" parent="Choose/Row/PickBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
+theme_override_colors/font_outline_color = Color(0.0039, 0.0118, 0.0627, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 56
+text = "10"
+horizontal_alignment = 1
+
+[node name="OptionsPanel" type="PanelContainer" parent="Choose/Row/PickBox"]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Options" type="HBoxContainer" parent="Choose/Row/PickBox/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="EventOption" parent="Choose/Row/PickBox/OptionsPanel/Options" instance=ExtResource("3_opt")]
+layout_mode = 2
+
+[node name="EventOption2" parent="Choose/Row/PickBox/OptionsPanel/Options" instance=ExtResource("3_opt")]
+layout_mode = 2
+
+[node name="EventOption3" parent="Choose/Row/PickBox/OptionsPanel/Options" instance=ExtResource("3_opt")]
+layout_mode = 2
+
+[node name="Confirm" type="Button" parent="Choose/Row/PickBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+disabled = true
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 36
+text = "Подтвердить"
+
+[node name="Spacer" type="Control" parent="Choose/Row"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+mouse_filter = 2

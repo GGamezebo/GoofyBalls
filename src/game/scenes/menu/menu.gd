@@ -98,7 +98,7 @@ func _show_character() -> void:
 func _start_local(template: MatchSetup) -> void:
 	var match_setup := template.duplicate(true) as MatchSetup
 	match_setup.match_seed = randi()
-	BuffsSwitch.apply(match_setup.rules, buffs_switch.on)
+	BuffsSwitch.apply(match_setup, buffs_switch.on)
 	var picks: Array = []
 	for slot in match_setup.slots():
 		slot.character_id = character_choice.p1 if slot.local_input == &"p1" else characters.random_id()

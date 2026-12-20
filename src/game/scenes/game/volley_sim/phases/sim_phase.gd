@@ -26,9 +26,16 @@ func enter(_prev_state: FSMState, _event_data: Dictionary) -> void:
 	state.phase_ticks = 0
 
 
-## One sim tick while this phase is active (players have already moved).
+## One sim tick while this phase is active (players have already moved, unless the phase
+## freezes the world).
 func tick() -> void:
 	pass
+
+
+## True = while this phase is active the world stands still: `VolleySim.step` runs only `tick`
+## (no players, ball, buffs, world objects or directors).
+func freezes_world() -> bool:
+	return false
 
 
 func _sim() -> VolleySim:

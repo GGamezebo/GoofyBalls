@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/effects/spawn_hazard_effect.gd" id="4_spawn"]
 [ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/placements/below_ceiling_placement.gd" id="5_top"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/ufo_ship.tres" id="6_ship"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/event_level.gd" id="7_level"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/level_value.gd" id="8_value"]
 
 [sub_resource type="Resource" id="Resource_top"]
 script = ExtResource("5_top")
@@ -20,6 +22,70 @@ script = ExtResource("2_hook")
 hook = 1
 effects = Array[ExtResource("3_effect")]([SubResource("Resource_spawn")])
 
+[sub_resource type="Resource" id="Resource_speed1"]
+script = ExtResource("8_value")
+key = "rocket_speed"
+title = "Скорость снаряда"
+value = 10.0
+
+[sub_resource type="Resource" id="Resource_period1"]
+script = ExtResource("8_value")
+key = "fire_period"
+title = "Выстрел раз в, с"
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_level1"]
+script = ExtResource("7_level")
+values = Array[ExtResource("8_value")]([SubResource("Resource_speed1"), SubResource("Resource_period1")])
+
+[sub_resource type="Resource" id="Resource_speed2"]
+script = ExtResource("8_value")
+key = "rocket_speed"
+title = "Скорость снаряда"
+value = 15.0
+
+[sub_resource type="Resource" id="Resource_period2"]
+script = ExtResource("8_value")
+key = "fire_period"
+title = "Выстрел раз в, с"
+value = 1.5
+
+[sub_resource type="Resource" id="Resource_level2"]
+script = ExtResource("7_level")
+values = Array[ExtResource("8_value")]([SubResource("Resource_speed2"), SubResource("Resource_period2")])
+
+[sub_resource type="Resource" id="Resource_speed3"]
+script = ExtResource("8_value")
+key = "rocket_speed"
+title = "Скорость снаряда"
+value = 20.0
+
+[sub_resource type="Resource" id="Resource_period3"]
+script = ExtResource("8_value")
+key = "fire_period"
+title = "Выстрел раз в, с"
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_level3"]
+script = ExtResource("7_level")
+values = Array[ExtResource("8_value")]([SubResource("Resource_speed3"), SubResource("Resource_period3")])
+
+[sub_resource type="Resource" id="Resource_speed4"]
+script = ExtResource("8_value")
+key = "rocket_speed"
+title = "Скорость снаряда"
+value = 25.0
+
+[sub_resource type="Resource" id="Resource_period4"]
+script = ExtResource("8_value")
+key = "fire_period"
+title = "Выстрел раз в, с"
+value = 0.8
+
+[sub_resource type="Resource" id="Resource_level4"]
+script = ExtResource("7_level")
+values = Array[ExtResource("8_value")]([SubResource("Resource_speed4"), SubResource("Resource_period4")])
+
 [resource]
 script = ExtResource("1_def")
 id = 24
@@ -29,3 +95,5 @@ letter = "Н"
 color = Color(0.5, 1, 0.4, 1)
 duration_time = 10.0
 hooks = Array[ExtResource("2_hook")]([SubResource("Resource_activate")])
+description = "Под потолком летает НЛО и стреляет ракетами по блобам соперника. Взрыв ракеты отбрасывает мяч и блобов."
+levels = Array[ExtResource("7_level")]([SubResource("Resource_level1"), SubResource("Resource_level2"), SubResource("Resource_level3"), SubResource("Resource_level4")])
