@@ -33,3 +33,4 @@ teams = Array[ExtResource("2_ts")]([SubResource("Resource_team_a"), SubResource(
 physics = ExtResource("4_ph")
 arena = ExtResource("5_ar")
 rules = ExtResource("6_ru")
+bot_level_open = true

@@ -10,8 +10,10 @@
 [ext_resource type="PackedScene" path="res://src/ui/backgrounds/neon_background/neon_background.tscn" id="8_bg"]
 [ext_resource type="PackedScene" path="res://src/entities/blob/blob_view.tscn" id="9_blob"]
 [ext_resource type="Resource" path="res://src/game/scenes/post_battle/hero_idle.tres" id="10_idle"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_levels.tres" id="11_levels"]
+[ext_resource type="Resource" path="res://src/common/setups/bot_level_choice.tres" id="12_level"]
 
-[node name="PostBattle" type="Control" node_paths=PackedStringArray("title_label", "score_label", "subtitle_label", "status_label", "rematch_button", "next_button", "hero_blob")]
+[node name="PostBattle" type="Control" node_paths=PackedStringArray("title_label", "score_label", "subtitle_label", "status_label", "rematch_button", "next_button", "level_row", "prev_level_button", "next_level_button", "level_label", "hero_blob")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,6 +33,12 @@ subtitle_label = NodePath("Left/Box/Subtitle")
 status_label = NodePath("Right/Box/Status")
 rematch_button = NodePath("Right/Box/Buttons/Rematch")
 next_button = NodePath("Right/Box/Buttons/Next")
+ai_levels = ExtResource("11_levels")
+bot_level_choice = ExtResource("12_level")
+level_row = NodePath("Right/Box/BotLevel")
+prev_level_button = NodePath("Right/Box/BotLevel/Prev")
+next_level_button = NodePath("Right/Box/BotLevel/Next")
+level_label = NodePath("Right/Box/BotLevel/Level")
 hero_blob = NodePath("Left/HeroAnchor/Hero")
 hero_idle = ExtResource("10_idle")
 
@@ -129,6 +137,31 @@ theme_override_colors/font_color = Color(1, 0.8235, 0.0392, 1)
 theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="BotLevel" type="HBoxContainer" parent="Right/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Prev" type="Button" parent="Right/Box/BotLevel"]
+custom_minimum_size = Vector2(110, 96)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 60
+text = "‹"
+
+[node name="Level" type="Label" parent="Right/Box/BotLevel"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+text = "Сложность 5"
+horizontal_alignment = 1
+
+[node name="Next" type="Button" parent="Right/Box/BotLevel"]
+custom_minimum_size = Vector2(110, 96)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 60
+text = "›"
 
 [node name="Buttons" type="HBoxContainer" parent="Right/Box"]
 layout_mode = 2

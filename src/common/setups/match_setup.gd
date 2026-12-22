@@ -9,6 +9,8 @@ extends Resource
 @export var arena: ArenaPreset
 @export var rules: RuleSet
 @export var match_seed: int = 1
+## The player may change the bots' difficulty (on the results screen). Off = the scenario fixes it.
+@export var bot_level_open: bool = false
 
 
 func slots() -> Array[SlotSetup]:
@@ -41,6 +43,13 @@ func local_human_count() -> int:
 		if not slot.is_bot and not slot.local_input.is_empty():
 			count += 1
 	return count
+
+
+## Every bot plays at `level` (see `SlotSetup.bot_level`).
+func set_bot_level(level: int) -> void:
+	for slot in slots():
+		if slot.is_bot:
+			slot.bot_level = level
 
 
 ## Plain data for the deterministic sim (no Resources inside).

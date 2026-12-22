@@ -20,10 +20,9 @@
 [ext_resource type="Resource" path="res://src/common/characters/characters.tres" id="31_chars"]
 [ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="32_choice"]
 [ext_resource type="Resource" path="res://src/common/setups/buffs_switch.tres" id="34_buffs"]
-[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_levels.tres" id="35_levels"]
 [ext_resource type="Resource" path="res://src/common/setups/bot_level_choice.tres" id="36_level"]
 
-[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint", "buffs_toggle", "prev_level_button", "next_level_button", "level_label")]
+[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint", "buffs_toggle")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,11 +47,7 @@ blob_jellies = ExtResource("33_jellies")
 character_choice = ExtResource("32_choice")
 buffs_switch = ExtResource("34_buffs")
 buffs_toggle = NodePath("Windows/MainWindow/LaunchBlock/BuffsOn")
-ai_levels = ExtResource("35_levels")
 bot_level_choice = ExtResource("36_level")
-prev_level_button = NodePath("Windows/MainWindow/LaunchBlock/BotLevel/Prev")
-next_level_button = NodePath("Windows/MainWindow/LaunchBlock/BotLevel/Next")
-level_label = NodePath("Windows/MainWindow/LaunchBlock/BotLevel/Level")
 prev_character_button = NodePath("Windows/MainWindow/HeroAnchor/PrevCharacter")
 next_character_button = NodePath("Windows/MainWindow/HeroAnchor/NextCharacter")
 character_name = NodePath("Windows/MainWindow/HeroAnchor/CharacterName")
@@ -194,31 +189,6 @@ layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 58
 text = "Против AI"
-
-[node name="BotLevel" type="HBoxContainer" parent="Windows/MainWindow/LaunchBlock"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Prev" type="Button" parent="Windows/MainWindow/LaunchBlock/BotLevel"]
-custom_minimum_size = Vector2(110, 96)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 60
-text = "‹"
-
-[node name="Level" type="Label" parent="Windows/MainWindow/LaunchBlock/BotLevel"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 40
-text = "Сложность 5"
-horizontal_alignment = 1
-
-[node name="Next" type="Button" parent="Windows/MainWindow/LaunchBlock/BotLevel"]
-custom_minimum_size = Vector2(110, 96)
-layout_mode = 2
-theme_type_variation = &"GhostButton"
-theme_override_font_sizes/font_size = 60
-text = "›"
 
 [node name="Friend" type="Button" parent="Windows/MainWindow/LaunchBlock" unique_id=926993031]
 custom_minimum_size = Vector2(0, 150)

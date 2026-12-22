@@ -1,7 +1,7 @@
 class_name BotLevelChoice
 extends Resource
 
-## Bot difficulty picked in the main menu for «Против AI» (runtime only, kept while the game runs,
+## Bot difficulty of «Против AI», picked on the results screen (runtime only, kept while the game runs,
 ## never saved). Other modes and scenarios set the level in their own `MatchSetup`
 ## (`SlotSetup.bot_level`) and never read this.
 

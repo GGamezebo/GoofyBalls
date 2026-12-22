@@ -30,6 +30,37 @@ func test_slot_fixes_the_level() -> void:
 	expect_eq(setup.to_sim_config(), VS_AI.to_sim_config(), "the sim does not know the level")
 
 
+func test_results_screen_picks_the_level() -> void:
+	var choice := preload("res://src/common/setups/bot_level_choice.tres") as BotLevelChoice
+	var before := choice.level
+	choice.level = 9
+	var started: Array = []
+	var results := (load("res://src/game/scenes/post_battle/post_battle.tscn") as PackedScene).instantiate()
+	tree.root.add_child(results)
+	var on_start := func(data: Dictionary) -> void: started.append(data["match_setup"])
+	results.root_events.ev_start_game.connect(on_start)
+	var result: Dictionary = results._preview_result()
+	results.initialize(result)
+	expect(results.level_row.visible, "vs AI: the level can be changed")
+	results.next_level_button.pressed.emit()
+	expect(results.next_level_button.disabled, "level 10 is the last one")
+	results.rematch_button.pressed.emit()
+	expect_eq((started[0] as MatchSetup).slots()[1].bot_level, 10, "the rematch plays at the picked level")
+	results._listener.deinit()
+
+	var fixed := VS_AI.duplicate(true) as MatchSetup
+	fixed.bot_level_open = false
+	fixed.slots()[1].bot_level = 3
+	result["match_setup"] = fixed
+	results.initialize(result)
+	expect(not results.level_row.visible, "a scenario with a fixed level shows no picker")
+	results.rematch_button.pressed.emit()
+	expect_eq((started[1] as MatchSetup).slots()[1].bot_level, 3, "its rematch keeps the level")
+	results.root_events.ev_start_game.disconnect(on_start)
+	results.queue_free()
+	choice.level = before
+
+
 func test_same_seed_same_match() -> void:
 	expect_eq(_play("goo", 3, 6, 11, 2), _play("goo", 3, 6, 11, 2), "bot mistakes repeat with the seed")
 

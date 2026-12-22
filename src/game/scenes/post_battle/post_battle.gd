@@ -3,6 +3,8 @@ extends IScene
 ## Results context (concept/ui-results): «ПОБЕДА!» / «ПОРАЖЕНИЕ» (or the winner's name when two
 ## players share one PC), final score, «↻ Реванш» and «Дальше ›». An online rematch starts when
 ## both players pressed it (App/Online handles that through OnlineEvents).
+## ‹ Сложность › (only where `MatchSetup.bot_level_open`): bot difficulty of the rematch and of the
+## next «Против AI», kept in the shared `bot_level_choice`.
 
 @export var root_events: RootEvents
 @export var online_events: OnlineEvents
@@ -16,6 +18,12 @@ extends IScene
 @export var status_label: Label
 @export var rematch_button: Button
 @export var next_button: Button
+@export var ai_levels: AiLevelSet
+@export var bot_level_choice: BotLevelChoice
+@export var level_row: Control
+@export var prev_level_button: Button
+@export var next_level_button: Button
+@export var level_label: Label
 @export var hero_blob: BlobView
 ## Idle hop of the hero blob.
 @export var hero_idle: BlobIdleConfig
@@ -36,9 +44,14 @@ func initialize(data: Dictionary) -> void:
 	_online = bool(_result.get("online", false))
 	_listener.add(rematch_button.pressed, _on_rematch)
 	_listener.add(next_button.pressed, _on_next)
+	_listener.add(prev_level_button.pressed, _step_level.bind(-1))
+	_listener.add(next_level_button.pressed, _step_level.bind(1))
 	_listener.add(online_events.ev_rematch_status, func(status: RoomFlow.RematchStatus) -> void: _set_status(_rematch_text(status)))
 	_listener.add(online_events.ev_opponent_left, _on_opponent_left)
 	_show_result()
+	level_row.visible = not _online and _played_setup().bot_level_open
+	bot_level_choice.level = ai_levels.resolve(bot_level_choice.level)
+	_show_level()
 	next_button.grab_focus()
 
 
@@ -96,13 +109,29 @@ func _on_rematch() -> void:
 		rematch_button.disabled = true
 		online_events.ev_rematch_request.emit()
 		return
-	var setup := (_result.get("match_setup") as MatchSetup)
-	if setup == null:
-		setup = preview_setup
-	var next := setup.duplicate(true) as MatchSetup
+	var next := _played_setup().duplicate(true) as MatchSetup
 	next.match_seed = randi()
+	if next.bot_level_open:
+		next.set_bot_level(bot_level_choice.level)
 	_log.info("rematch_local")
 	root_events.ev_start_game.emit({"match_setup": next})
+
+
+func _played_setup() -> MatchSetup:
+	var setup := _result.get("match_setup") as MatchSetup
+	return setup if setup != null else preview_setup
+
+
+func _step_level(step: int) -> void:
+	bot_level_choice.level = clampi(bot_level_choice.level + step, 1, ai_levels.count())
+	_show_level()
+	_log.info("bot_level_pick", {"level": bot_level_choice.level})
+
+
+func _show_level() -> void:
+	level_label.text = "Сложность %d" % bot_level_choice.level
+	prev_level_button.disabled = bot_level_choice.level <= 1
+	next_level_button.disabled = bot_level_choice.level >= ai_levels.count()
 
 
 ## Back to the menu closes an online room by itself (HFSM App/Online/Room).
