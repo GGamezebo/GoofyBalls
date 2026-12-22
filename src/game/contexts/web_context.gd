@@ -1,9 +1,10 @@
 class_name WEBContext
 extends PlatformContext
 
-## Web build (later iteration). Kept so the router has a branch for every platform.
+## Web build: one player per device, always landscape (`WebLandscape`).
 
 
 func _enter() -> void:
 	if platform_caps != null:
 		platform_caps.local_multiplayer = false
+	WebLandscape.install()
