@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AiLevelSet" format=3]
+
+[ext_resource type="Script" path="res://src/features/ai_opponent/ai_level_set.gd" id="1_set"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_easiest.tres" id="2_easy"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_hardest.tres" id="3_hard"]
+
+[resource]
+script = ExtResource("1_set")
+easiest = ExtResource("2_easy")
+hardest = ExtResource("3_hard")
+skill = PackedFloat32Array(0, 0.15, 0.26, 0.37, 0.5, 0.62, 0.71, 0.8, 0.9, 1)
+default_level = 5

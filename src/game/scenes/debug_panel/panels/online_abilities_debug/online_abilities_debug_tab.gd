@@ -28,7 +28,7 @@ func accepts(target: Node) -> bool:
 func attach(target: Node, memory: Dictionary) -> void:
 	_sim = target.get("_sim") as VolleySim
 	_memory = memory
-	var ai_profile := target.get("ai_profile") as AiProfile
+	var ai_levels := target.get("ai_levels") as AiLevelSet
 	var inputs: Array = target.get("_session").get("_inputs")
 	for slot in inputs.size():
 		var node := inputs[slot] as RollbackInput
@@ -36,7 +36,7 @@ func attach(target: Node, memory: Dictionary) -> void:
 			continue # another peer's slot
 		_nodes.append(node)
 		_own_samples.append(node.sample)
-		_bots.append(AiOpponent.new(slot, ai_profile))
+		_bots.append(AiOpponent.new(slot, ai_levels.profile(0) if ai_levels != null else null))
 		node.sample = _sample.bind(_nodes.size() - 1)
 	autopilot_toggle.set_pressed_no_signal(bool(_memory.get("autopilot", false)))
 	autopilot_toggle.disabled = _nodes.is_empty()

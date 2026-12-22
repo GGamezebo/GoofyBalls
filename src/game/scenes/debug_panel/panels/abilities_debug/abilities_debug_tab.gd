@@ -75,9 +75,9 @@ func attach(target: Node, memory: Dictionary) -> void:
 		_memory["enabled"] = enabled_by_default
 	var inputs := target.get("_inputs") as MatchInputs
 	_local_slots = inputs.local_slots() if inputs != null else []
-	var ai_profile := target.get("ai_profile") as AiProfile
+	var ai_levels := target.get("ai_levels") as AiLevelSet
 	for slot in _local_slots:
-		_bots[slot] = AiOpponent.new(slot, ai_profile)
+		_bots[slot] = AiOpponent.new(slot, ai_levels.profile(0) if ai_levels != null else null)
 
 	_orig_step = _session._step
 	_orig_sample = _session._sample

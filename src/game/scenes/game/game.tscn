@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dpumtuyf8ke7q" path="res://src/entities/blob/blob_view.tscn" id="18_blob"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/game/hud.tscn" id="19_hud"]
 [ext_resource type="Resource" path="res://src/common/net/net_link.tres" id="23_link"]
-[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_normal.tres" id="24_ai"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_levels.tres" id="24_ai"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="30_jelly"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres" id="31_buffs"]
 [ext_resource type="PackedScene" path="res://src/features/buff_fx/buff_fx.tscn" id="32_fx"]
@@ -27,7 +27,7 @@ default_setup = ExtResource("5_setup")
 palette = ExtResource("6_pal")
 log_settings = ExtResource("7_log")
 net_tuning = ExtResource("8_tune")
-ai_profile = ExtResource("24_ai")
+ai_levels = ExtResource("24_ai")
 buff_catalog = ExtResource("31_buffs")
 net_link = ExtResource("23_link")
 match_view = NodePath("MatchView")

@@ -203,7 +203,7 @@ godot --headless --path . --script res://tests/e2e/nakama_peer.gd -- role=guest 
 | Что | Файл |
 |---|---|
 | Физика: бег, прыжок, управление в воздухе, удар (сила, отскок, перенос скорости блоба в мяч), мяч | `src/common/presets/presets/classic/physics_classic.tres` |
-| Бот: где стоит, как быстро бегает, когда прыгает | `src/features/ai_opponent/ai_normal.tres` (бой берёт его из `Game.ai_profile`) |
+| Бот: где стоит, как быстро бегает, когда прыгает | `src/features/ai_opponent/ai_easiest.tres` и `ai_hardest.tres`, уровни между ними — `ai_levels.tres` |
 | Вид мяча, блоба, корта и сетки | `src/entities/ball/`, `src/entities/blob/`, `src/features/court_view/` (`.tscn`, ноды); общее кольцо — `core/lib/soft_ring/`; желейность — конфиги `src/entities/blob/jelly/*.tres` (свой у каждого персонажа) и `src/entities/ball/ball_squish.tres`; тень — `src/entities/components/floor_shadow/` |
 | Сглаживание после отката | `MatchView` в `src/game/scenes/game/game.tscn` |
 | Корт (ширина, сетка, высота подачи) | `src/common/presets/presets/classic/arena_classic.tres` |

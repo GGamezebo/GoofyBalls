@@ -12,8 +12,8 @@ extends IScene
 @export var net_tuning: NetTuning
 ## Every buff, world object and director of the game.
 @export var buff_catalog: BuffCatalog
-## How bots play (balance knobs).
-@export var ai_profile: AiProfile
+## Bot difficulty levels (`SlotSetup.bot_level` picks one).
+@export var ai_levels: AiLevelSet
 ## Direct link to the opponent, put there by App/Online (null = relay only).
 @export var net_link: NetLink
 @export var match_view: MatchView
@@ -55,7 +55,7 @@ func initialize(data: Dictionary) -> void:
 
 	var my_id := multiplayer.get_unique_id() if multiplayer.has_multiplayer_peer() else 0
 	_online = _setup.has_remote_peers(my_id)
-	_inputs = MatchInputs.new(_setup, my_id, _sim, ai_profile)
+	_inputs = MatchInputs.new(_setup, my_id, _sim, ai_levels)
 
 	var transport: PeerTransport = net_link.transport if net_link != null else null
 	_session = MatchSessionFactory.create(_online, net_tuning, transport)
@@ -96,12 +96,21 @@ func initialize(data: Dictionary) -> void:
 
 	_log.info("match_start", {
 		"mode": _mode_name(), "seed": _setup.match_seed, "players": _sim.player_count(),
-		"teams": _sim.team_count(), "me": my_id,
+		"teams": _sim.team_count(), "me": my_id, "bots": _bot_levels(),
 	})
 	var slot_peers: Array[int] = []
 	for slot in _setup.slots():
 		slot_peers.append(slot.peer_id)
 	_session.setup(slot_peers, LogChannel.new("net", log_settings))
+
+
+## Levels the bots of this match play at (log).
+func _bot_levels() -> Array[int]:
+	var out: Array[int] = []
+	for slot in _setup.slots():
+		if slot.is_bot and ai_levels != null:
+			out.append(ai_levels.resolve(slot.bot_level))
+	return out
 
 
 func deinit() -> void:

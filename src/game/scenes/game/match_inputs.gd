@@ -2,7 +2,7 @@ class_name MatchInputs
 extends RefCounted
 
 ## Per-slot input sources for this machine, picked from MatchSetup data:
-## bot → AiOpponent, slot of another peer → remote (the session fills it), else → InputMap
+## bot → AiOpponent of the slot's `bot_level`, slot of another peer → remote (the session fills it), else → InputMap
 ## actions `<prefix>_move_left/right`, `<prefix>_jump`, `<prefix>_action` (touch presses p1_*).
 ## Event pick after a goal: the window's choice (`set_pick`) goes into every local slot's input as
 ## "e" / "c" (the sim reads them only from the picking player).
@@ -18,7 +18,7 @@ var _pick_offer: int = 0
 var _pick_confirm: bool = false
 
 
-func _init(match_setup: MatchSetup, my_peer_id: int, sim: VolleySim, ai_profile: AiProfile = null) -> void:
+func _init(match_setup: MatchSetup, my_peer_id: int, sim: VolleySim, ai_levels: AiLevelSet = null) -> void:
 	_sim = sim
 	var slots := match_setup.slots()
 	# A single human on this machine may use either key set (WASD or arrows) and the touch pad.
@@ -28,7 +28,7 @@ func _init(match_setup: MatchSetup, my_peer_id: int, sim: VolleySim, ai_profile:
 		if slot.is_bot:
 			_kinds.append(Kind.BOT)
 			_prefixes.append([])
-			_bots[index] = AiOpponent.new(index, ai_profile)
+			_bots[index] = AiOpponent.new(index, ai_levels.profile(slot.bot_level) if ai_levels != null else null)
 		elif slot.peer_id != 0 and slot.peer_id != my_peer_id:
 			_kinds.append(Kind.REMOTE)
 			_prefixes.append([])

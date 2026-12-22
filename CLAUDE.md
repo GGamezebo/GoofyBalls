@@ -31,7 +31,7 @@ Godot 4.8 (CI pins `4.8-stable`). Locally `godot` = `D:\Godot\Godot_v4.8-stable_
 
 ## Agent workspace (`.claude/`)
 - `roadmap/` development plan: `roadmap.md` (state, iteration list) + `i<N>-<slug>.md` per iteration · `plans/<feature>/` plan of a feature in progress, deleted when done (`rules/planning.md`; the `new-feature` skill's `.claude/plan/` = `.claude/plans/` here).
-- `agents/` project subagents (`deploy-host`, `host-check`, `run-tests`) · `utils/` Python CLI utilities for agents, the mod and people (`deploy_host`, `check_host`, `host_access`, `run_clients`, `run_tests`) · before adding one, read `rules/agents.md` / `rules/utils.md`.
+- `agents/` project subagents (`deploy-host`, `host-check`, `run-tests`) · `utils/` Python CLI utilities for agents, the mod and people (`deploy_host`, `check_host`, `host_access`, `run_clients`, `run_tests`, `measure_bots`) · before adding one, read `rules/agents.md` / `rules/utils.md`.
 - `mods/` Claude app mods, enabled in `.claude/settings.json` (`manager`).
 
 ## Server address in builds

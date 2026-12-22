@@ -27,6 +27,7 @@ python .claude/utils/<имя>.py <аргументы> --json   # вывод дл
 | `host_access.py` | консоль Nakama через ssh-туннель (`--console`, `--close-tunnel`, `--status`), окно ssh на хост (`--shell`) или в контейнер Nakama (`--container`) | `python .claude/utils/host_access.py --console` |
 | `run_clients.py` | запустить N клиентов рядом, каждый под своим гостем (`--profile=pN`), `--list`, `--close` | `python .claude/utils/run_clients.py --count 2` |
 | `run_tests.py` | юнит-тесты headless с проверкой лога как в CI, полный лог в `bin/test.log` | `python .claude/utils/run_tests.py` |
+| `measure_bots.py` | матчи бот против бота headless на всех пресетах: кто сильнее и насколько; `--ladder` — каждый уровень против 5-го | `python .claude/utils/measure_bots.py --ladder --preset goo` |
 
 `_lib.py` — общие помощники (корень проекта, Godot, ssh/scp к хосту, общий `main`), не утилита. `_template.py` — образец новой утилиты.
 

@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jumper.tres" id="20_jumper"]
 [ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_fatty.tres" id="21_fatty"]
 [ext_resource type="Resource" path="res://src/entities/ball/ball_squish.tres" id="8_ball"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_easiest.tres" id="30_easy"]
+[ext_resource type="Resource" path="res://src/features/ai_opponent/ai_hardest.tres" id="31_hard"]
 
 [sub_resource type="Resource" id="Resource_physics"]
 script = ExtResource("3_def")
@@ -58,10 +60,22 @@ script = ExtResource("3_def")
 title = "Мяч"
 config = ExtResource("8_ball")
 
+[sub_resource type="Resource" id="Resource_bot_easiest"]
+script = ExtResource("3_def")
+title = "Бот: слабый"
+config = ExtResource("30_easy")
+save_note = "Уровни 1–10 — смесь «Бот: слабый» и «Бот: сильный» (ai_levels.tres). Новые числа действуют со следующего боя; после сохранения проверь шаг между уровнями: .claude/utils/measure_bots.py --ladder."
+
+[sub_resource type="Resource" id="Resource_bot_hardest"]
+script = ExtResource("3_def")
+title = "Бот: сильный"
+config = ExtResource("31_hard")
+save_note = "Уровни 1–10 — смесь «Бот: слабый» и «Бот: сильный» (ai_levels.tres). Новые числа действуют со следующего боя; после сохранения проверь шаг между уровнями: .claude/utils/measure_bots.py --ladder."
+
 [node name="ConfigDebugTab" type="VBoxContainer" node_paths=PackedStringArray("preset_picker", "name_edit", "save_button", "delete_button", "preset_status", "config_tabs")]
 theme_override_constants/separation = 8
 script = ExtResource("1_tab")
-configs = Array[ExtResource("3_def")]([SubResource("Resource_physics"), SubResource("Resource_arena"), SubResource("Resource_rules"), SubResource("Resource_blob_jelly"), SubResource("Resource_jumper_jelly"), SubResource("Resource_fatty_jelly"), SubResource("Resource_ball_squish")])
+configs = Array[ExtResource("3_def")]([SubResource("Resource_physics"), SubResource("Resource_arena"), SubResource("Resource_rules"), SubResource("Resource_blob_jelly"), SubResource("Resource_jumper_jelly"), SubResource("Resource_fatty_jelly"), SubResource("Resource_ball_squish"), SubResource("Resource_bot_easiest"), SubResource("Resource_bot_hardest")])
 preset_list = ExtResource("9_presets")
 preset_picker = NodePath("PresetRow/Picker")
 name_edit = NodePath("PresetFileRow/Name")
