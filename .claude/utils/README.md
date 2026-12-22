@@ -12,6 +12,10 @@ python .claude/utils/<имя>.py <аргументы>
 python .claude/utils/<имя>.py <аргументы> --json   # вывод для агентов и мода: один JSON на stdout, ход работы — в stderr
 ```
 
+Если на машине другие пути, они задаются в `.claude/settings.local.json` (не в git), общие файлы не правим:
+- `env.GODOT` — консольный exe Godot; `env.GOOFY_PYTHON` — Python 3 для мода `manager`, когда `python` в PATH другой;
+- `extraKnownMarketplaces.goofyball-mods.source.path` — папка `.claude/mods` этого клона, иначе мод `manager` не загрузится.
+
 Код выхода: `0` — всё хорошо, `1` — проверка не прошла или ошибка, `2` — неверные аргументы.
 Утилита, которая что-то меняет, печатает каждую команду (`> ...`) и умеет `--dry-run`.
 

@@ -43,9 +43,11 @@ async function findRoot($: EngineInterface, start: string): Promise<string> {
 type Ran = { code: number; answer: any; lines: string[]; command: string }
 
 async function util($: EngineInterface, name: string, args: string[], timeoutMs = 60000): Promise<Ran> {
+  // GOOFY_PYTHON: this machine's Python 3 when `python` on PATH is another one (.claude/settings.local.json → env).
+  const python = (await $.env.get('GOOFY_PYTHON')) || 'python'
   const command = ['python', `.claude/utils/${name}`, ...args].join(' ')
   try {
-    const ran = await $.process.run(['python', `${root}\\.claude\\utils\\${name}`, ...args, '--json'], {
+    const ran = await $.process.run([python, `${root}\\.claude\\utils\\${name}`, ...args, '--json'], {
       cwd: root, timeoutMs, env: { PYTHONIOENCODING: 'utf-8' },
     })
     const out = ran.stdout.split(/\r?\n/).filter(line => line.trim() !== '')

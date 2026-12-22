@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const PANE = {
   plugin: 'manager',
@@ -15,6 +15,7 @@ const PANE = {
 } as const
 
 test('the pane lists running clients from run_clients.py, on every surface', async ($, on) => {
+  mock.env(on, {})
   on('command.register', () => ({ value: { command: 'manager' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('fs.stat', () => ({ value: { kind: 'file' } }))
@@ -39,6 +40,7 @@ test('the pane lists running clients from run_clients.py, on every surface', asy
 })
 
 test('deploy asks once more before it runs', async ($, on) => {
+  mock.env(on, {})
   on('process.run', () => ({ value: { exitCode: 0, stdout: '{"ok": true, "clients": []}', stderr: '' } }))
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.press({ key: 'deploy' })
