@@ -39,6 +39,9 @@ async function findRoot($: EngineInterface, start: string): Promise<string> {
   return start
 }
 
+/** The longest run $.process.run allows (timeoutMs is 1..600000). */
+const MAX_RUN_MS = 600000
+
 /** A finished utility call: exit code, its JSON answer (stdout), progress lines (stderr), the call as logged. */
 type Ran = { code: number; answer: any; lines: string[]; command: string }
 
@@ -118,7 +121,7 @@ async function setCount($: EngineInterface, count: number): Promise<void> {
 async function runTests($: EngineInterface): Promise<void> {
   if ((await read($, view)).busy) return
   await update($, view, (v): Manager => ({ ...v, tests: 'running' }))
-  const ran = await act($, 'Юнит-тесты', 'run_tests.py', [], 900000)
+  const ran = await act($, 'Юнит-тесты', 'run_tests.py', [], MAX_RUN_MS)
   if (!ran) return
   const a = ran.answer
   const ok = ran.code === 0
@@ -164,7 +167,7 @@ async function deploy($: EngineInterface, dryRun: boolean): Promise<void> {
   const v = await read($, view)
   if (v.busy) return
   await update($, view, (x): Manager => ({ ...x, deploy: 'running', deploySummary: '' }))
-  const ran = await act($, dryRun ? 'Dry run деплоя' : 'Деплой на хост', 'deploy_host.py', deployArgs(v, dryRun), 1200000)
+  const ran = await act($, dryRun ? 'Dry run деплоя' : 'Деплой на хост', 'deploy_host.py', deployArgs(v, dryRun), MAX_RUN_MS)
   if (!ran) return
   const a = ran.answer
   const ok = ran.code === 0

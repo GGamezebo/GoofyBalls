@@ -37,6 +37,32 @@ python .claude/utils/<имя>.py <аргументы> --json   # вывод дл
 
 Web-сборке нужны шаблоны экспорта Godot той же версии (`%APPDATA%\Godot\export_templates\4.8.stable\web_nothreads_*.zip`) и `online_local.tres` с `host = "goofy-ball.duckdns.org"`, `port = 443`, `use_ssl = true` — `deploy_host.py` проверяет и то, и другое.
 
+## Второй человек: мод, деплой, доступ к хосту
+Через git приезжает всё, кроме доступа к хосту и локальных файлов: мод `manager`, утилиты, субагенты. Путь к моду в `.claude/settings.json` — `./.claude/mods`, Claude Code считает его от корня проекта, так что папка клона может быть любой.
+
+Что нужно на его машине:
+1. Claude desktop app (вкладка Code): открыть клон и доверить папку — Claude Code подключит маркетплейс `goofyball-mods` и мод `manager` (`/manager`). Панель пока работает только на Windows (путь к утилитам собирается через `\`), утилиты и субагенты — везде.
+2. Python 3.13, Godot 4.8 (если не в `D:\Godot\…` — переменная `GODOT` или `--godot <exe>`), шаблоны экспорта `4.8.stable`.
+3. `online_local.tres` из `online_local.tres.example` (как в разделе «Хост»); `server_key` = `NAKAMA_SERVER_KEY` из `/opt/goofyball/server/.env` на хосте. Передать лично, не через git.
+4. Свой SSH-ключ. Общий ключ владельца никому не отдаём.
+   ```powershell
+   ssh-keygen -t ed25519 -f $HOME\.ssh\goofyball_host
+   ```
+   Владельцу хоста он присылает только `goofyball_host.pub`. Владелец открывает `python .claude/utils/host_access.py --shell` и там: `echo '<строка из .pub>' >> ~/.ssh/authorized_keys`.
+5. Ключ в Windows ssh-agent. Утилиты ходят с `BatchMode=yes`: пароль ключа не спрашивают и незнакомый хост не принимают, поэтому один раз зайти руками.
+   ```powershell
+   Get-Service ssh-agent | Set-Service -StartupType Automatic   # PowerShell от администратора
+   Start-Service ssh-agent
+   ssh-add $HOME\.ssh\goofyball_host
+   ssh root@62.83.121.142 exit
+   ```
+6. Проверка, хост не меняется: `python .claude/utils/check_host.py`, затем `python .claude/utils/deploy_host.py --dry-run`.
+
+Важно:
+- Такой ключ — root на весь VPS: Goofy Ball, BluffCards, Goofy Party, Caddy, базы. Если человеку нужен только деплой, лучше деплой из GitHub Actions по кнопке с ключом в секретах репозитория (пока не сделан).
+- Отозвать доступ — удалить его строку из `/root/.ssh/authorized_keys` на хосте.
+- Деплоить по договорённости: деплой заменяет сборку целиком, бэкапов сборки — 3 последних.
+
 ## Новая утилита
 1. Скопировать `_template.py` в `<глагол>_<объект>.py` и заменить пример своей задачей (помощники для хоста и Godot — в `_lib.py`).
 2. Соблюдать правило `.claude/rules/utils.md`.
