@@ -3,7 +3,7 @@
     "goofyball-mods": {
       "source": {
         "source": "directory",
-        "path": "D:\\Godot\\MyProjects\\GoofyBalls\\.claude\\mods"
+        "path": "./.claude/mods"
       }
     }
   },

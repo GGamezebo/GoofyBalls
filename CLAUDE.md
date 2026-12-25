@@ -32,7 +32,7 @@ Godot 4.8 (CI pins `4.8-stable`). Locally `godot` = `D:\Godot\Godot_v4.8-stable_
 ## Agent workspace (`.claude/`)
 - `roadmap/` development plan: `roadmap.md` (state, iteration list) + `i<N>-<slug>.md` per iteration · `plans/<feature>/` plan of a feature in progress, deleted when done (`rules/planning.md`; the `new-feature` skill's `.claude/plan/` = `.claude/plans/` here).
 - `agents/` project subagents (`deploy-host`, `host-check`, `run-tests`) · `utils/` Python CLI utilities for agents, the mod and people (`deploy_host`, `check_host`, `host_access`, `run_clients`, `run_tests`) · before adding one, read `rules/agents.md` / `rules/utils.md`.
-- `mods/` Claude app mods, enabled in `.claude/settings.json` (`manager`).
+- `mods/` Claude app mods, enabled in `.claude/settings.json` (`manager`; marketplace path `./.claude/mods` resolves from the project root, never an absolute path). Setting up a second person (mod, deploy, own SSH key to the host) → `utils/README.md`.
 
 ## Server address in builds
 `OnlineConfig` (`src/features/nakama_room/online_config.gd`): defaults → `res://online_local.tres` (git-ignored, the developer's server host/port/`server_key`, baked into every build; template `online_local.tres.example`) = the build's address. Release builds use only that. Debug builds also apply `user://online.cfg` (written by the debug panel «Сервер» tab) and then env `GOOFY_NAKAMA_HOST` / `_PORT` / `_KEY`. `server_key` must equal `NAKAMA_SERVER_KEY` in the server's `.env`.
