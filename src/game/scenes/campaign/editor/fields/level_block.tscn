@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/ui/components/resource_inspector/resource_inspector_block.tscn" id="1_b"]
+
+[node name="LevelBlock" instance=ExtResource("1_b")]
+
+[node name="Head" parent="." index="0"]
+custom_minimum_size = Vector2(0, 88)
+
+[node name="Title" parent="Head" index="0"]
+theme_override_font_sizes/font_size = 30
+
+[node name="Type" parent="Head" index="1"]
+custom_minimum_size = Vector2(420, 88)
+theme_override_font_sizes/font_size = 26
+
+[node name="Up" parent="Head" index="2"]
+custom_minimum_size = Vector2(88, 88)
+theme_override_font_sizes/font_size = 36
+
+[node name="Down" parent="Head" index="3"]
+custom_minimum_size = Vector2(88, 88)
+theme_override_font_sizes/font_size = 36
+
+[node name="Delete" parent="Head" index="4"]
+custom_minimum_size = Vector2(88, 88)
+theme_override_font_sizes/font_size = 36
+
+[node name="Body" parent="." index="1"]
+theme_override_constants/margin_left = 36

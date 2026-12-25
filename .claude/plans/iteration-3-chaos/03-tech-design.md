@@ -167,9 +167,9 @@ SimSystem                   tick(sys) / on_rally_end(sys) / on_serve(sys) ← д
 ## Панель отладки: бафы видны и меняются
 Весь код — в `debug_panel/` (игра о панели не знает, `architecture.md`).
 
-- **`ResourceInspector`** (`debug_panel/widgets/resource_inspector/`): строит строки из `get_property_list()` любого Resource — float / int / bool (как сейчас `ConfigFieldRow`), enum (`OptionButton` из `hint_string`), строка-параметр (выпадающий список ключей physics / arena / rules — инспектору передают `string_options`), ссылка на `BuffDef` / `HazardDef` (выпадающий список из каталога), вложенный Resource (свёрнутая группа + «сменить тип»), массив Resource (элементы с «+», «✕», «↑», «↓»; «+» предлагает типы из списка блоков, подходящие по базовому классу). Шлёт `ev_changed(resource)`.
+- **`ResourceInspector`** (`src/ui/components/resource_inspector/`): строит строки из `get_property_list()` любого Resource — float / int / bool (как сейчас `ConfigFieldRow`), enum (`OptionButton` из `hint_string`), строка-параметр (выпадающий список ключей physics / arena / rules — инспектору передают `string_options`), ссылка на `BuffDef` / `HazardDef` (выпадающий список из каталога), вложенный Resource (свёрнутая группа + «сменить тип»), массив Resource (элементы с «+», «✕», «↑», «↓»; «+» предлагает типы из списка блоков, подходящие по базовому классу). Шлёт `ev_changed(resource)`.
 - **«Конфиги» переезжают на `ResourceInspector`** (второе применение — один редактор вместо двух); заодно у пресетов начинают правиться enum-поля.
-- **Список типов блоков** `debug_panel/panels/buffs_debug/buff_block_types.tres` (`Array[Script]`); тест падает, если скрипт из `buffs/{effects,placements,motions,selectors,systems}` в него не попал.
+- **Список типов блоков** `volley_sim/buffs/buff_block_types.tres` (`Array[Script]`); тест падает, если скрипт из `buffs/{effects,placements,motions,selectors,systems}` в него не попал.
 - **`BuffsDebugTab`** (`always_open`): три части из `02-design.md`. Живое состояние читает `sim.state` раз в 0,1 с, строки — шаблон `.tscn` + `instantiate()`. Действия зовут действия `BuffSystem` между тиками (как вкладка «Способности» правит состояние). Переключатели пишут в `sim.cfg["rules"]` (`pickups_enabled`, `env_enabled`), «Событие сейчас» — `state.env_ticks = 0`. Онлайн — `accepts` пускает, но действия и сохранение неактивны.
 - **Правка на лету**: инспектор меняет загруженный `BuffDef` в памяти → вкладка зовёт `sim.buffs.mark_dirty()` → индекс модификаторов пересобирается на следующем тике.
 - **`BuffCatalogSaver`** (по образцу `GamePresetSaver`, только `OS.has_feature("editor")`): «Сохранить» — `ResourceSaver.save(def)` (блоки — встроенные под-ресурсы файла бафа), «Откатить» — `ResourceLoader.load(path, "", CACHE_MODE_REPLACE)`, «Клонировать» — `duplicate(true)` (свои блоки копируются, внешние `HazardDef` общие), новый id = max + 1, папка `defs/<name>/`, запись в каталог и его сохранение; «Удалить» — только бафы, созданные клонированием (метка в `BuffDef`), и только если на них никто не ссылается.
@@ -192,8 +192,8 @@ SimSystem                   tick(sys) / on_rally_end(sys) / on_serve(sys) ← д
 | `src/ui/components/character_chip/` | Чип персонажа (3 окна) |
 | `src/game/scenes/menu/pre_battle_window.gd` (+ узлы в `menu.tscn`) | Окно «Против AI» / «Вдвоём»: чип на каждого локального человека + «Играть» |
 | `src/common/characters/character_choice.gd/.tres` | Выбор персонажей в сессии (Resource по `@export`, без синглтона) |
-| `src/game/scenes/debug_panel/panels/buffs_debug/` | Вкладка «Бафы» (`buffs_debug_tab.gd/.tscn`, `buffs_tab.tres`, шаблоны строк, `buff_block_types.tres`, `buff_catalog_saver.gd`) |
-| `src/game/scenes/debug_panel/widgets/resource_inspector/` | Общий инспектор Resource для «Бафы» и «Конфиги» |
+| `src/game/scenes/debug_panel/panels/buffs_debug/` | Вкладка «Бафы» (`buffs_debug_tab.gd/.tscn`, `buffs_tab.tres`, шаблоны строк, `buff_catalog_saver.gd`) |
+| `src/ui/components/resource_inspector/` | Общий инспектор Resource для «Бафы» и «Конфиги» |
 | `tests/cases/test_buffs.gd`, `tests/fixtures/number_only_buff.tres` | Тесты (только критичное — решение пользователя) |
 
 ### Изменяемые

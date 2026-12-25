@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_d7lsh"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_1bv5g"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_kyqiq"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_hduxi"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_2nipn"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_70n0y"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_33dh8"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_5c6wd"]
+
+[sub_resource type="Resource" id="Resource_d7lsh"]
+script = ExtResource("1_d7lsh")
+half_width = 10.0
+ceiling = 8.0
+
+[sub_resource type="Resource" id="Resource_1bv5g"]
+script = ExtResource("3_kyqiq")
+color = Color(0.12156863, 0.19607843, 0.34509805, 1)
+eye_scale = 1.3
+accessory = 6
+
+[sub_resource type="Resource" id="Resource_kyqiq"]
+script = ExtResource("2_1bv5g")
+name = "Пингвин"
+bot_level = 4
+look = SubResource("Resource_1bv5g")
+size = 1.1
+
+[sub_resource type="Resource" id="Resource_hduxi"]
+script = ExtResource("5_2nipn")
+blob_radius = 0.6
+move_speed = 8.5
+ground_accel = 36.0
+ground_decel = 16.0
+ground_friction = 3.0
+friction_always = true
+air_max_speed = 8.5
+air_accel = 75.0
+air_decel = 60.0
+jump_height = 3.5
+jump_velocity_initial = 1.0
+jump_speed_up_time = 0.2999999999999545
+jump_peak_time = 0.20000000000004547
+fall_gravity_mult = 1.3999999999999773
+fall_speed_max = 16.0
+jump_hang_speed_threshold = 1.5
+jump_hang_gravity_mult = 0.75
+jump_hang_accel_mult = 1.3
+jump_buffer_time = 0.10000000000002274
+wall_decel = 18.0
+wall_accel = 6.0
+wall_slide_max_speed = 1.0
+wall_jump_force_base_x = 20.0
+wall_jump_force_base_y = 10.0
+wall_jump_force_x = 3.0
+wall_jump_grace_time = 0.1
+hit_speed = 7.5
+hit_push = 0.5
+hit_push_increase = 0.02499999999997726
+hit_carry_x = 1.0
+hit_carry_y = 0.75
+hit_loft_min = 0.3
+hit_min_up = 5.5
+touch_cooldown_ticks = 25
+ball_gravity = 10.0
+ball_damp = 0.15
+ball_bounce = 1.0
+ball_max_speed = 32.0
+
+[sub_resource type="Resource" id="Resource_2nipn"]
+script = ExtResource("6_70n0y")
+win_score = 5
+max_touches = 6
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[resource]
+script = ExtResource("7_33dh8")
+id = "penguin_rink"
+title = "Пингвин на катке"
+description = "Пол изо льда: разгоняйся заранее и тормози об стенку."
+enemies = Array[ExtResource("2_1bv5g")]([SubResource("Resource_kyqiq")])
+physics = SubResource("Resource_hduxi")
+arena = SubResource("Resource_d7lsh")
+rules = SubResource("Resource_2nipn")

@@ -201,13 +201,15 @@ func _save() -> void:
 
 # --- live values ------------------------------------------------------------------------
 
-## Sim configs apply to any offline battle: its setup's config of the same kind (e.g. Classic
+## Sim configs apply to any offline battle that plays a preset (a battle whose physics has no file,
+## e.g. a campaign level, plays its own numbers): its setup's config of the same kind (e.g. Classic
 ## physics) is replaced by this one's values, so a debug preset can be played in the battle.
 func _applies_to_battle() -> bool:
 	if _def.sim_section.is_empty() or not is_instance_valid(_battle) or bool(_battle.get("_online")):
 		return false
 	var match_setup := _battle.get("_setup") as MatchSetup
-	return match_setup != null and match_setup.get(_def.sim_section) != null
+	return match_setup != null and match_setup.get(_def.sim_section) != null \
+		and match_setup.physics != null and not match_setup.physics.resource_path.is_empty()
 
 
 ## Plain configs: into the loaded Resource. Sim configs: into the battle's live sim config, then
@@ -246,7 +248,7 @@ func _refresh_labels() -> void:
 	elif bool(_battle.get("_online")):
 		status_label.text = "Онлайн-бой: значения к нему не применяются (иначе рассинхрон)."
 	elif not _applies_to_battle():
-		status_label.text = "В этом бою другой конфиг: значения к нему не применяются."
+		status_label.text = "В этом бою свои числа (уровень Sandbox): значения к нему не применяются."
 	else:
 		status_label.text = "Значения действуют в текущем бою." if enabled else "Включи, чтобы значения действовали в текущем бою."
 	var dirty: bool = _memory.get("values", {}) != _saved

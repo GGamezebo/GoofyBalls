@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="1_s"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_f"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/physics_goo.tres" id="3_ph"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/arena_goo.tres" id="4_ar"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/goo/rules_goo.tres" id="5_ru"]
+
+[sub_resource type="Resource" id="Resource_enemy"]
+script = ExtResource("2_f")
+
+[resource]
+script = ExtResource("1_s")
+id = "new_level"
+enemies = Array[ExtResource("2_f")]([SubResource("Resource_enemy")])
+physics = ExtResource("3_ph")
+arena = ExtResource("4_ar")
+rules = ExtResource("5_ru")

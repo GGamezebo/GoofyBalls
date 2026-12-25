@@ -1,0 +1,292 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/editor/campaign_editor.gd" id="1_s"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/store/campaign_store.tres" id="2_store"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/level/campaign_launcher.tres" id="3_launch"]
+[ext_resource type="Resource" path="res://src/game/scenes/app_root/root_events.tres" id="4_root"]
+[ext_resource type="Resource" path="res://src/common/log/log_settings.tres" id="5_log"]
+[ext_resource type="Resource" path="res://src/common/presets/presets/game_presets.tres" id="6_pres"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres" id="7_cat"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_block_types.tres" id="8_types"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/editor/fields/field_titles.tres" id="9_titles"]
+[ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="10_th"]
+[ext_resource type="PackedScene" path="res://src/ui/backgrounds/neon_background/neon_background.tscn" id="11_bg"]
+[ext_resource type="PackedScene" path="res://src/ui/components/resource_inspector/resource_inspector.tscn" id="12_insp"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/fields/level_field_row.tscn" id="i_row"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/fields/level_block.tscn" id="i_block"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/fields/level_add.tscn" id="i_add"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/buffs/buff_ref_row.tscn" id="i_ref"]
+[ext_resource type="Theme" path="res://src/game/scenes/campaign/editor/fields/touch_menus.tres" id="i_menus"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/buffs/buff_picker.tscn" id="13_pick"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/fighters/fighter_strip.tscn" id="14_strip"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/preview/level_preview.tscn" id="15_prev"]
+
+[node name="CampaignEditor" type="Control" node_paths=PackedStringArray("close_button", "play_button", "share_button", "title_label", "status_label", "tab_buttons", "fighters", "scroll", "inspector", "preset_row", "preset_pick", "preset_button", "all_fields_toggle", "own_buff_box", "own_buff_row", "own_buff_button", "own_buff_inspector", "preview", "buff_picker", "save_timer")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("10_th")
+script = ExtResource("1_s")
+store = ExtResource("2_store")
+launcher = ExtResource("3_launch")
+root_events = ExtResource("4_root")
+log_settings = ExtResource("5_log")
+presets = ExtResource("6_pres")
+buff_catalog = ExtResource("7_cat")
+block_types = ExtResource("8_types")
+field_titles = ExtResource("9_titles")
+close_button = NodePath("Box/Header/Close")
+play_button = NodePath("Box/Header/Play")
+share_button = NodePath("Box/Header/Share")
+title_label = NodePath("Box/Header/Title")
+status_label = NodePath("Box/Header/Status")
+tab_buttons = [NodePath("Box/Body/Tabs/Level"), NodePath("Box/Body/Tabs/Fighters"), NodePath("Box/Body/Tabs/Physics"), NodePath("Box/Body/Tabs/Arena"), NodePath("Box/Body/Tabs/Rules"), NodePath("Box/Body/Tabs/Buffs")]
+fighters = NodePath("Box/Body/Panel/Main/Fighters")
+scroll = NodePath("Box/Body/Panel/Main/Scroll")
+inspector = NodePath("Box/Body/Panel/Main/Scroll/Content/Inspector")
+preset_row = NodePath("Box/Body/Panel/Main/Scroll/Content/Preset")
+preset_pick = NodePath("Box/Body/Panel/Main/Scroll/Content/Preset/Pick")
+preset_button = NodePath("Box/Body/Panel/Main/Scroll/Content/Preset/Take")
+all_fields_toggle = NodePath("Box/Body/Panel/Main/Scroll/Content/Preset/AllFields")
+own_buff_box = NodePath("Box/Body/Panel/Main/Scroll/Content/OwnBuff")
+own_buff_row = NodePath("Box/Body/Panel/Main/Scroll/Content/OwnBuff/Pick")
+own_buff_button = NodePath("Box/Body/Panel/Main/Scroll/Content/OwnBuff/Toggle")
+own_buff_inspector = NodePath("Box/Body/Panel/Main/Scroll/Content/OwnBuff/Inspector")
+preview = NodePath("Box/Body/Preview")
+buff_picker = NodePath("BuffPicker")
+save_timer = NodePath("SaveTimer")
+
+[node name="SaveTimer" type="Timer" parent="."]
+wait_time = 0.5
+one_shot = true
+
+[node name="Background" parent="." instance=ExtResource("11_bg")]
+layout_mode = 1
+mouse_filter = 0
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -32.0
+offset_bottom = -12.0
+theme_override_constants/separation = 20
+
+[node name="Header" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Close" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 56
+text = "‹"
+
+[node name="DebugGap" type="Control" parent="Box/Header"]
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Уровень"
+text_overrun_behavior = 3
+
+[node name="Status" type="Label" parent="Box/Header"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+
+[node name="Share" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"AccentButton"
+theme_override_font_sizes/font_size = 34
+text = "Поделиться"
+
+[node name="Play" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(240, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 38
+text = "Играть"
+
+[node name="Body" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Tabs" type="VBoxContainer" parent="Box/Body"]
+custom_minimum_size = Vector2(196, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Level" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Уровень"
+
+[node name="Fighters" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Игроки"
+
+[node name="Physics" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Физика"
+
+[node name="Arena" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Поле"
+
+[node name="Rules" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Правила"
+
+[node name="Buffs" type="Button" parent="Box/Body/Tabs"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 32
+toggle_mode = true
+text = "Бафы"
+
+[node name="Panel" type="PanelContainer" parent="Box/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("i_menus")
+theme_type_variation = &"CardPanel"
+
+[node name="Main" type="VBoxContainer" parent="Box/Body/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Fighters" parent="Box/Body/Panel/Main" instance=ExtResource("14_strip")]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Box/Body/Panel/Main"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Box/Body/Panel/Main/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_constants/separation = 16
+
+[node name="Preset" type="HBoxContainer" parent="Box/Body/Panel/Main/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Box/Body/Panel/Main/Scroll/Content/Preset"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Пресет"
+
+[node name="Pick" type="OptionButton" parent="Box/Body/Panel/Main/Scroll/Content/Preset"]
+custom_minimum_size = Vector2(200, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Take" type="Button" parent="Box/Body/Panel/Main/Scroll/Content/Preset"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 28
+text = "Взять"
+
+[node name="AllFields" type="Button" parent="Box/Body/Panel/Main/Scroll/Content/Preset"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PickButton"
+theme_override_font_sizes/font_size = 28
+toggle_mode = true
+text = "Все поля"
+
+[node name="Inspector" parent="Box/Body/Panel/Main/Scroll/Content" instance=ExtResource("12_insp")]
+layout_mode = 2
+row_template = ExtResource("i_row")
+block_template = ExtResource("i_block")
+add_template = ExtResource("i_add")
+ref_template = ExtResource("i_ref")
+
+[node name="OwnBuff" type="VBoxContainer" parent="Box/Body/Panel/Main/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Box/Body/Panel/Main/Scroll/Content/OwnBuff"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Числа бафов только для этого уровня"
+
+[node name="Pick" parent="Box/Body/Panel/Main/Scroll/Content/OwnBuff" instance=ExtResource("i_ref")]
+layout_mode = 2
+
+[node name="Toggle" type="Button" parent="Box/Body/Panel/Main/Scroll/Content/OwnBuff"]
+custom_minimum_size = Vector2(420, 88)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 28
+text = "Настроить"
+
+[node name="Inspector" parent="Box/Body/Panel/Main/Scroll/Content/OwnBuff" instance=ExtResource("12_insp")]
+layout_mode = 2
+row_template = ExtResource("i_row")
+block_template = ExtResource("i_block")
+add_template = ExtResource("i_add")
+ref_template = ExtResource("i_ref")
+
+[node name="Preview" parent="Box/Body" instance=ExtResource("15_prev")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+
+[node name="BuffPicker" parent="." instance=ExtResource("13_pick")]
+visible = false
+layout_mode = 1

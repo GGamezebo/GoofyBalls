@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_yqi8i"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_23o27"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_65hky"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_rilyv"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_to3s7"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_en85b"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_bhiid"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_flkqh"]
+
+[sub_resource type="Resource" id="Resource_yqi8i"]
+script = ExtResource("1_yqi8i")
+half_width = 6.5
+net_height = 0.4
+
+[sub_resource type="Resource" id="Resource_23o27"]
+script = ExtResource("3_65hky")
+color = Color(0.16862746, 0.1764706, 0.21176471, 1)
+accessory = 5
+
+[sub_resource type="Resource" id="Resource_65hky"]
+script = ExtResource("2_23o27")
+name = "Вор"
+character_id = 1
+look = SubResource("Resource_23o27")
+size = 0.95
+speed = 1.1
+
+[sub_resource type="Resource" id="Resource_rilyv"]
+script = ExtResource("5_to3s7")
+soft_body = false
+blob_radius = 0.55
+move_speed = 9.5
+ground_accel = 170.0
+ground_decel = 160.0
+ground_friction = 80.0
+friction_always = true
+air_max_speed = 9.5
+air_accel = 100.0
+air_decel = 90.0
+air_friction = 30.0
+jump_height = 3.0
+jump_velocity_initial = 11.0
+jump_speed_up_time = 0.1
+jump_peak_time = 0.04
+gravity = 32.0
+fall_gravity_mult = 1.6
+fall_speed_max = 20.0
+jump_hang_speed_threshold = 1.0
+jump_hang_gravity_mult = 0.6
+jump_hang_accel_mult = 1.2
+jump_buffer_time = 0.07
+wall_decel = 45.0
+wall_hang_time = 0.12
+wall_accel = 10.0
+wall_slide_max_speed = 3.0
+wall_jump_force_base_x = 7.0
+wall_jump_force_base_y = 12.0
+wall_jump_force_x = 4.0
+wall_jump_grace_time = 0.1
+hit_speed = 10.5
+hit_min_up = 6.5
+touch_cooldown_ticks = 10
+ball_gravity = 10.0
+ball_max_speed = 42.0
+
+[sub_resource type="Resource" id="Resource_to3s7"]
+script = ExtResource("6_en85b")
+win_score = 5
+serve_delay_ticks = 36
+point_pause_ticks = 40
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[resource]
+script = ExtResource("7_bhiid")
+id = "stolen_net"
+title = "Сетку украли"
+description = "Вчера ещё висела. Подозреваемый в тёмных очках стоит напротив."
+enemies = Array[ExtResource("2_23o27")]([SubResource("Resource_65hky")])
+physics = SubResource("Resource_rilyv")
+arena = SubResource("Resource_yqi8i")
+rules = SubResource("Resource_to3s7")

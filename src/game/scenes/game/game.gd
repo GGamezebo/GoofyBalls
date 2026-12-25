@@ -23,6 +23,8 @@ extends IScene
 @export var abort_delay_sec: float = 2.0
 
 var _setup: MatchSetup
+## The start payload as it came (the result carries it on, so a rematch starts the same match).
+var _start: Dictionary = {}
 var _sim := VolleySim.new()
 var _session: MatchSession
 var _inputs: MatchInputs
@@ -46,7 +48,11 @@ var _ready_shown: Array = []
 
 func initialize(data: Dictionary) -> void:
 	_log = LogChannel.new("match", log_settings)
+	_start = data
 	var payload_setup := data.get("match_setup") as MatchSetup
+	# A mode may play with its own version of the buffs.
+	if data.get("buff_catalog") is BuffCatalog:
+		buff_catalog = data["buff_catalog"]
 	_setup = payload_setup if payload_setup != null else default_setup.duplicate(true)
 	if payload_setup == null:
 		_setup.match_seed = randi()
@@ -172,7 +178,9 @@ func _update_env() -> void:
 		var event := _sim.buffs.active_event()
 		if event != null:
 			var def := buff_catalog.buff(event.def)
-			text = "%s %s · %d с" % [def.letter, def.title, ceili(float(event.left) / float(VolleySim.TICK_RATE))]
+			text = "%s %s" % [def.letter, def.title]
+			if event.left >= 0: # -1 = the whole match
+				text += " · %d с" % ceili(float(event.left) / float(VolleySim.TICK_RATE))
 			color = def.color
 			share = _share_left(event)
 	var shown := [text, roundi(share * 100.0)]
@@ -296,6 +304,8 @@ static func _number_text(value: float) -> String:
 
 
 static func _share_left(buff: SimBuff) -> float:
+	if buff.left < 0:
+		return 0.0
 	var total := buff.age + buff.left
 	return float(buff.left) / float(total) if total > 0 else 0.0
 
@@ -393,6 +403,7 @@ func _on_exit_requested() -> void:
 func _build_result(aborted: bool, reason: MatchSession.AbortReason) -> Dictionary:
 	return {
 		"match_setup": _setup,
+		"start": _start,
 		"scores": _sim.state.scores.duplicate(),
 		"winner_team": _sim.state.winner_team,
 		"local_teams": _local_teams(_inputs.local_slots()),

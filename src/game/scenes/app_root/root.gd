@@ -7,8 +7,12 @@ extends IScene
 @export var platform_caps: PlatformCaps
 @export var log_settings: LogSettings
 
+const MENU_EVENT := "ev.open_menu"
+
 var _listener := EventListener.new()
 var _log: LogChannel
+## Where `ev_return_to_menu` leads from the running match (`back_event` of its payload).
+var _back_event := MENU_EVENT
 
 
 func initialize(_data: Dictionary) -> void:
@@ -45,6 +49,7 @@ func on_event(event_name: String, _data: Dictionary) -> void:
 
 func _on_start_game(data: Dictionary) -> void:
 	_log.info("start_game")
+	_back_event = str(data.get("back_event", MENU_EVENT))
 	add_event("ev.start_game", data.duplicate())
 
 
@@ -54,5 +59,7 @@ func _on_exit_game(data: Dictionary) -> void:
 
 
 func _on_return_to_menu(data: Dictionary) -> void:
-	_log.info("return_to_menu")
-	add_event("ev.open_menu", data)
+	var event := _back_event
+	_back_event = MENU_EVENT
+	_log.info("return_to_menu", {"event": event})
+	add_event(event, data)

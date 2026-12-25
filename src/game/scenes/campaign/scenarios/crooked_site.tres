@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_y4e8a"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_hk3w0"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_q1ysg"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_f2p8b"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_17th7"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_pk02a"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_41jr3"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_0qpn1"]
+
+[sub_resource type="Resource" id="Resource_y4e8a"]
+script = ExtResource("1_y4e8a")
+half_width = 6.2
+view_angle = -7.0
+gravity_tilt = -0.2
+
+[sub_resource type="Resource" id="Resource_hk3w0"]
+script = ExtResource("3_q1ysg")
+color = Color(1, 0.6039216, 0.12156863, 1)
+accessory = 3
+
+[sub_resource type="Resource" id="Resource_q1ysg"]
+script = ExtResource("2_hk3w0")
+name = "Прораб"
+character_id = 2
+bot_level = 7
+look = SubResource("Resource_hk3w0")
+size = 1.15
+speed = 0.95
+
+[sub_resource type="Resource" id="Resource_f2p8b"]
+script = ExtResource("5_17th7")
+blob_radius = 0.6
+move_speed = 8.5
+ground_accel = 130.0
+ground_decel = 110.0
+friction_always = true
+air_max_speed = 8.5
+air_accel = 75.0
+air_decel = 60.0
+jump_height = 3.58
+jump_velocity_initial = 7.5
+jump_speed_up_time = 0.3
+jump_peak_time = 0.08
+fall_gravity_mult = 1.8
+fall_speed_max = 18.0
+jump_hang_speed_threshold = 1.5
+jump_hang_gravity_mult = 0.5
+jump_hang_accel_mult = 1.3
+jump_buffer_time = 0.07
+wall_decel = 18.0
+wall_hang_time = 0.5
+wall_accel = 6.0
+wall_slide_max_speed = 2.0
+wall_jump_force_x = 3.0
+wall_jump_grace_time = 0.1
+hit_min_up = 5.5
+ball_gravity = 5.5
+ball_max_speed = 32.0
+
+[sub_resource type="Resource" id="Resource_17th7"]
+script = ExtResource("6_pk02a")
+win_score = 5
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[resource]
+script = ExtResource("7_41jr3")
+id = "crooked_site"
+title = "Кривая стройка"
+description = "Строили строго по уровню. Уровень был кривой, и мяч катится к тебе."
+enemies = Array[ExtResource("2_hk3w0")]([SubResource("Resource_q1ysg")])
+physics = SubResource("Resource_f2p8b")
+arena = SubResource("Resource_y4e8a")
+rules = SubResource("Resource_17th7")

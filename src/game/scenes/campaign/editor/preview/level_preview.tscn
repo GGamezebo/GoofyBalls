@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/editor/preview/level_preview.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/fighters/fighter_stage.tscn" id="2_stage"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/editor/preview/court_preview.tscn" id="3_court"]
+
+[node name="LevelPreview" type="VBoxContainer" node_paths=PackedStringArray("stage", "name_label", "court", "court_timer")]
+custom_minimum_size = Vector2(480, 0)
+theme_override_constants/separation = 16
+script = ExtResource("1_s")
+stage = NodePath("Fighter/Box/Stage")
+name_label = NodePath("Fighter/Box/Name")
+court = NodePath("Court/Box/Court")
+court_timer = NodePath("CourtTimer")
+
+[node name="CourtTimer" type="Timer" parent="."]
+wait_time = 0.15
+one_shot = true
+
+[node name="Fighter" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"CardPanel"
+
+[node name="Box" type="VBoxContainer" parent="Fighter"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="Fighter/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Бот"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Stage" parent="Fighter/Box" instance=ExtResource("2_stage")]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+size_flags_vertical = 3
+blob_radius_px = 90.0
+outline_points = 64
+
+[node name="Court" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Box" type="VBoxContainer" parent="Court"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Court" parent="Court/Box" instance=ExtResource("3_court")]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Court/Box"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 22
+text = "Полоска над блобом — высота прыжка"
+horizontal_alignment = 1

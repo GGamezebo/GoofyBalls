@@ -4,7 +4,7 @@
 
 **Статус:** сделано в коде (ветка `feature/iteration-3-chaos`), осталась ручная проверка на PC ↔ Android. План, решения и итог — [`../plans/iteration-3-chaos/`](../plans/iteration-3-chaos/README.md).
 
-**В работе:** выбор события после гола и уровни событий — [`../plans/event-pick/`](../plans/event-pick/README.md); сложность бота 1–10 (перенесена из И6, чтобы проще проверять игру) — [`../plans/bot-difficulty/`](../plans/bot-difficulty/README.md).
+**В работе:** выбор события после гола и уровни событий — [`../plans/event-pick/`](../plans/event-pick/README.md); сложность бота 1–10 (перенесена из И6, чтобы проще проверять игру) — [`../plans/bot-difficulty/`](../plans/bot-difficulty/README.md); песочница уровней «Sandbox» с редактором в игре (задел И12) — [`../plans/campaign-sandbox/`](../plans/campaign-sandbox/README.md).
 
 **Что получилось** (отличия от плана ниже):
 - Бафы — рецепты из блоков (`BuffDef` + `ModifierDef` + `HookBinding` → эффекты, размещения, движения, селекторы, директоры) в `buff_catalog.tres`; вместо `Modifier[]` / `pickups[]` / `state.view` в состоянии — `buffs[]` (`SimBuff`) и `hazards[]` (`SimHazard`), модификаторы выводятся из бафов, камера — параметр `view_angle`.

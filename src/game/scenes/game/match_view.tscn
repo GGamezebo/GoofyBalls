@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://sfgo7sr8r0jm" path="res://src/game/scenes/game/match_view.gd" id="1_mv"]
+[ext_resource type="PackedScene" path="res://src/features/court_view/court_view.tscn" id="2_court"]
+[ext_resource type="PackedScene" path="res://src/features/buff_fx/buff_fx.tscn" id="3_fx"]
+[ext_resource type="PackedScene" uid="uid://c4cktmay0md8q" path="res://src/entities/ball/ball_view.tscn" id="4_ball"]
+[ext_resource type="PackedScene" uid="uid://dpumtuyf8ke7q" path="res://src/entities/blob/blob_view.tscn" id="5_blob"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="6_jelly"]
+[ext_resource type="Resource" path="res://src/common/palette/team_palette.tres" id="7_pal"]
+[ext_resource type="Resource" path="res://src/common/log/log_settings.tres" id="8_log"]
+
+[node name="MatchView" type="Node2D" node_paths=PackedStringArray("court_view", "ball_view", "blobs_parent", "buff_fx")]
+script = ExtResource("1_mv")
+court_view = NodePath("CourtView")
+ball_view = NodePath("BallView")
+blobs_parent = NodePath("Blobs")
+blob_template = ExtResource("5_blob")
+buff_fx = NodePath("BuffFx")
+palette = ExtResource("7_pal")
+blob_jellies = ExtResource("6_jelly")
+log_settings = ExtResource("8_log")
+
+[node name="CourtView" parent="." instance=ExtResource("2_court")]
+
+[node name="BuffFx" parent="." instance=ExtResource("3_fx")]
+
+[node name="Blobs" type="Node2D" parent="."]
+
+[node name="BallView" parent="." instance=ExtResource("4_ball")]

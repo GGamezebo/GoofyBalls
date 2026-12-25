@@ -13,5 +13,7 @@ extends Resource
 @export var is_bot: bool = false
 ## Bot difficulty of this scenario: 1 = weakest … 10 = strongest (`ai_levels.tres`), 0 = its default.
 @export_range(0, 10) var bot_level: int = 0
+## Colors, eyes and accessory (view only); empty = the character's own look.
+@export var look: BlobLook
 @export var peer_id: int = 0
 @export var local_input: StringName = &""

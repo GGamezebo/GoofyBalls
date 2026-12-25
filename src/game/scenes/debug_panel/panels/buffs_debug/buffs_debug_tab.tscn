@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_tab.gd" id="1_tab"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buffs_debug_row.tscn" id="2_row"]
 [ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_catalog.tres" id="3_catalog"]
-[ext_resource type="Resource" path="res://src/game/scenes/debug_panel/panels/buffs_debug/buff_block_types.tres" id="4_types"]
-[ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/widgets/resource_inspector/resource_inspector.tscn" id="5_insp"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/buff_block_types.tres" id="4_types"]
+[ext_resource type="PackedScene" path="res://src/ui/components/resource_inspector/resource_inspector.tscn" id="5_insp"]
 
 [node name="BuffsDebugTab" type="VBoxContainer" node_paths=PackedStringArray("status_label", "pickups_label", "live_box", "who_picker", "actions_box", "all_toggle", "pickups_toggle", "pickup_now_button", "clear_button", "online_note", "env_label", "env_toggle", "event_now_button", "editor_pick", "save_button", "revert_button", "clone_button", "delete_button", "editor_status", "unsaved_warning", "inspector")]
 theme_override_constants/separation = 8

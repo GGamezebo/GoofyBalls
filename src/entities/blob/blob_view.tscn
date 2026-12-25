@@ -39,7 +39,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="BlobView" type="Node2D" unique_id=370568195 node_paths=PackedStringArray("art", "goo", "halo_outer", "halo_inner", "skin", "light", "outline", "shine", "sparkle", "eyes", "pupils", "shadow", "tinted", "tinted_light", "tinted_body", "name_label")]
+[node name="BlobView" type="Node2D" unique_id=370568195 node_paths=PackedStringArray("art", "goo", "halo_outer", "halo_inner", "skin", "light", "outline", "shine", "sparkle", "eyes", "pupils", "eye_whites", "accessories", "shadow", "tinted", "tinted_light", "tinted_body", "name_label")]
 script = ExtResource("1_blob")
 jelly = ExtResource("3_ring")
 art = NodePath("Art")
@@ -53,6 +53,8 @@ shine = NodePath("Art/Shine")
 sparkle = NodePath("Art/Sparkle")
 eyes = [NodePath("Art/EyeLeft"), NodePath("Art/EyeRight")]
 pupils = [NodePath("Art/EyeLeft/Pupil"), NodePath("Art/EyeRight/Pupil")]
+eye_whites = [NodePath("Art/EyeLeft/White"), NodePath("Art/EyeRight/White")]
+accessories = [NodePath("Art/Accessories/Crown"), NodePath("Art/Accessories/Horns"), NodePath("Art/Accessories/Moustache"), NodePath("Art/Accessories/Brows"), NodePath("Art/Accessories/Glasses"), NodePath("Art/Accessories/TopHat")]
 shadow = NodePath("Shadow")
 tinted = [NodePath("Art/HaloOuter"), NodePath("Art/HaloInner")]
 tinted_light = [NodePath("Art/Outline")]
@@ -155,6 +157,117 @@ texture = SubResource("GradientTexture2D_circle")
 self_modulate = Color(0.0392, 0.0588, 0.1451, 1)
 scale = Vector2(0.09, 0.09)
 texture = SubResource("GradientTexture2D_circle")
+
+[node name="Accessories" type="Node2D" parent="Art"]
+
+[node name="Crown" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, -112)
+
+[node name="Gold" type="Polygon2D" parent="Art/Accessories/Crown"]
+color = Color(1, 0.8235, 0.0392, 1)
+polygon = PackedVector2Array(-62, 16, -74, -52, -36, -20, 0, -72, 36, -20, 74, -52, 62, 16, 0, 26)
+antialiased = true
+
+[node name="Band" type="Polygon2D" parent="Art/Accessories/Crown"]
+color = Color(0.85, 0.55, 0.02, 1)
+polygon = PackedVector2Array(-62, 16, -64, 2, 0, 12, 64, 2, 62, 16, 0, 26)
+antialiased = true
+
+[node name="Gem" type="Polygon2D" parent="Art/Accessories/Crown"]
+color = Color(1, 0.0196, 0.6784, 1)
+polygon = PackedVector2Array(-9, -14, 0, -26, 9, -14, 0, -2)
+antialiased = true
+
+[node name="Horns" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, -90)
+
+[node name="Left" type="Polygon2D" parent="Art/Accessories/Horns"]
+color = Color(0.86, 0.12, 0.16, 1)
+polygon = PackedVector2Array(-82, 30, -112, 2, -122, -36, -108, -78, -94, -40, -74, -14, -46, 2)
+antialiased = true
+
+[node name="Right" type="Polygon2D" parent="Art/Accessories/Horns"]
+color = Color(0.86, 0.12, 0.16, 1)
+polygon = PackedVector2Array(82, 30, 112, 2, 122, -36, 108, -78, 94, -40, 74, -14, 46, 2)
+antialiased = true
+
+[node name="Moustache" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, 34)
+
+[node name="Left" type="Polygon2D" parent="Art/Accessories/Moustache"]
+color = Color(0.16, 0.09, 0.07, 1)
+polygon = PackedVector2Array(0, -6, -24, -16, -52, -6, -78, -26, -90, -20, -72, 14, -38, 24, 0, 10)
+antialiased = true
+
+[node name="Right" type="Polygon2D" parent="Art/Accessories/Moustache"]
+color = Color(0.16, 0.09, 0.07, 1)
+polygon = PackedVector2Array(0, -6, 24, -16, 52, -6, 78, -26, 90, -20, 72, 14, 38, 24, 0, 10)
+antialiased = true
+
+[node name="Brows" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, -52)
+
+[node name="Left" type="Polygon2D" parent="Art/Accessories/Brows"]
+color = Color(0.05, 0.05, 0.1, 1)
+polygon = PackedVector2Array(-76, -26, -14, 0, -14, 18, -80, -6)
+antialiased = true
+
+[node name="Right" type="Polygon2D" parent="Art/Accessories/Brows"]
+color = Color(0.05, 0.05, 0.1, 1)
+polygon = PackedVector2Array(76, -26, 14, 0, 14, 18, 80, -6)
+antialiased = true
+
+[node name="Glasses" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, -14)
+
+[node name="Left" type="Polygon2D" parent="Art/Accessories/Glasses"]
+color = Color(0.02, 0.02, 0.05, 1)
+polygon = PackedVector2Array(-80, -24, -8, -24, -12, 8, -26, 24, -58, 24, -74, 8)
+antialiased = true
+
+[node name="Right" type="Polygon2D" parent="Art/Accessories/Glasses"]
+color = Color(0.02, 0.02, 0.05, 1)
+polygon = PackedVector2Array(80, -24, 8, -24, 12, 8, 26, 24, 58, 24, 74, 8)
+antialiased = true
+
+[node name="Bridge" type="Polygon2D" parent="Art/Accessories/Glasses"]
+color = Color(0.02, 0.02, 0.05, 1)
+polygon = PackedVector2Array(-12, -24, 12, -24, 12, -12, -12, -12)
+antialiased = true
+
+[node name="GlintLeft" type="Polygon2D" parent="Art/Accessories/Glasses"]
+color = Color(1, 1, 1, 0.45)
+polygon = PackedVector2Array(-68, -16, -50, -16, -62, 4, -68, 4)
+antialiased = true
+
+[node name="GlintRight" type="Polygon2D" parent="Art/Accessories/Glasses"]
+color = Color(1, 1, 1, 0.45)
+polygon = PackedVector2Array(20, -16, 38, -16, 26, 4, 20, 4)
+antialiased = true
+
+[node name="TopHat" type="Node2D" parent="Art/Accessories"]
+visible = false
+position = Vector2(0, -104)
+
+[node name="Body" type="Polygon2D" parent="Art/Accessories/TopHat"]
+color = Color(0.09, 0.09, 0.16, 1)
+polygon = PackedVector2Array(-54, -4, -62, -100, 62, -100, 54, -4)
+antialiased = true
+
+[node name="Ribbon" type="Polygon2D" parent="Art/Accessories/TopHat"]
+color = Color(0.86, 0.12, 0.3, 1)
+polygon = PackedVector2Array(-54, -4, -56, -28, 56, -28, 54, -4)
+antialiased = true
+
+[node name="Brim" type="Polygon2D" parent="Art/Accessories/TopHat"]
+color = Color(0.13, 0.13, 0.22, 1)
+polygon = PackedVector2Array(-90, -6, 90, -6, 84, 12, 0, 18, -84, 12)
+antialiased = true
 
 [node name="NameLabel" type="Label" parent="." unique_id=1782491833]
 offset_left = -120.0

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CampaignLevelList" format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="1_s4k5m"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/tiny_gang.tres" id="2_jp8ui"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/king_fatty.tres" id="3_cm3ux"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/moon_base.tres" id="4_m36ah"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/upside_down_flood.tres" id="5_u6q53"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/rubber_hell.tres" id="6_lywc3"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level_list.gd" id="7_3ex4q"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/penguin_rink.tres" id="7_4sjgt"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/giraffe_fence.tres" id="8_e512d"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/magician.tres" id="9_ew6dl"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/corrida.tres" id="10_tgsxu"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/family_business.tres" id="11_uwos7"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/stolen_net.tres" id="12_1t4ww"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/elephant_and_fleas.tres" id="13_4sjgt"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/matryoshka.tres" id="14_hvw1q"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/crooked_site.tres" id="15_hvfoe"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/scenarios/melon_season.tres" id="16_froav"]
+
+[resource]
+script = ExtResource("7_3ex4q")
+levels = Array[ExtResource("1_s4k5m")]([ExtResource("2_jp8ui"), ExtResource("3_cm3ux"), ExtResource("4_m36ah"), ExtResource("5_u6q53"), ExtResource("6_lywc3"), ExtResource("7_4sjgt"), ExtResource("8_e512d"), ExtResource("9_ew6dl"), ExtResource("10_tgsxu"), ExtResource("11_uwos7"), ExtResource("12_1t4ww"), ExtResource("13_4sjgt"), ExtResource("14_hvw1q"), ExtResource("15_hvfoe"), ExtResource("16_froav")])

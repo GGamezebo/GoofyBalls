@@ -397,7 +397,7 @@ static func _mod(param: String, op: ModifierDef.Op, value: float) -> ModifierDef
 
 
 func test_editor_lists_every_block() -> void:
-	var types := load("res://src/game/scenes/debug_panel/panels/buffs_debug/buff_block_types.tres") as BuffBlockTypes
+	var types := load("res://src/game/scenes/game/volley_sim/buffs/buff_block_types.tres") as BuffBlockTypes
 	var listed := {}
 	for script in types.scripts:
 		listed[script.resource_path] = true

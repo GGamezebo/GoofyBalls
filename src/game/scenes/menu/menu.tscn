@@ -21,8 +21,10 @@
 [ext_resource type="Resource" path="res://src/common/characters/character_choice.tres" id="32_choice"]
 [ext_resource type="Resource" path="res://src/common/setups/buffs_switch.tres" id="34_buffs"]
 [ext_resource type="Resource" path="res://src/common/setups/bot_level_choice.tres" id="36_level"]
+[ext_resource type="Resource" path="res://src/common/menu_modes/menu_modes.tres" id="37_modes"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/menu/mode_button.tscn" id="38_mode"]
 
-[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint", "buffs_toggle")]
+[node name="Menu" type="Control" unique_id=810117836 node_paths=PackedStringArray("vs_ai_button", "local_2p_button", "friend_window", "hero_blob", "prev_character_button", "next_character_button", "character_name", "character_hint", "buffs_toggle", "modes_box")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,6 +50,9 @@ character_choice = ExtResource("32_choice")
 buffs_switch = ExtResource("34_buffs")
 buffs_toggle = NodePath("Windows/MainWindow/LaunchBlock/BuffsOn")
 bot_level_choice = ExtResource("36_level")
+menu_modes = ExtResource("37_modes")
+modes_box = NodePath("Windows/MainWindow/LaunchBlock/Modes")
+mode_button = ExtResource("38_mode")
 prev_character_button = NodePath("Windows/MainWindow/HeroAnchor/PrevCharacter")
 next_character_button = NodePath("Windows/MainWindow/HeroAnchor/NextCharacter")
 character_name = NodePath("Windows/MainWindow/HeroAnchor/CharacterName")
@@ -196,6 +201,11 @@ layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 58
 text = "С другом"
+
+[node name="Modes" type="VBoxContainer" parent="Windows/MainWindow/LaunchBlock"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 26
 
 [node name="Local2P" type="Button" parent="Windows/MainWindow/LaunchBlock" unique_id=480466365]
 custom_minimum_size = Vector2(0, 110)

@@ -10,6 +10,9 @@ extends Node
 @export_file("*.tscn") var menu: String = "res://src/game/scenes/menu/menu.tscn"
 @export_file("*.tscn") var game: String = "res://src/game/scenes/game/game.tscn"
 @export_file("*.tscn") var post_battle: String = "res://src/game/scenes/post_battle/post_battle.tscn"
+@export_file("*.tscn") var campaign: String = "res://src/game/scenes/campaign/campaign.tscn"
+@export_file("*.tscn") var campaign_levels: String = "res://src/game/scenes/campaign/levels/campaign_levels.tscn"
+@export_file("*.tscn") var campaign_editor: String = "res://src/game/scenes/campaign/editor/campaign_editor.tscn"
 @export_file("*.tscn") var debug_panel: String = "res://src/game/scenes/debug_panel/debug_panel.tscn"
 
 var SCENES: Dictionary = {}

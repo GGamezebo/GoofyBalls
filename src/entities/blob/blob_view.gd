@@ -19,6 +19,9 @@ extends Node2D
 ## How this blob feels as jelly (spring ring, squash, goo). `MatchView` passes the character's
 ## own config to `setup`; this one is the default (F6, menu hero). Empty = the class defaults.
 @export var jelly: BlobJellyConfig
+## Points of the view-only ring instead of the jelly's own number (a close-up needs a smoother
+## outline); 0 = the jelly's. Set before the blob enters the tree.
+@export var close_up_points: int = 0
 @export_group("Eyes")
 ## How far pupils move toward the ball, in scene pixels (design radius).
 @export var pupil_travel_px: float = 9.0
@@ -50,6 +53,11 @@ extends Node2D
 @export var sparkle: Node2D
 @export var eyes: Array[Node2D] = []
 @export var pupils: Array[Node2D] = []
+## White of each eye and its pupil, tinted by the look.
+@export var eye_whites: Array[CanvasItem] = []
+## Hats, moustaches…: `BlobLook.accessory` 1 = the first one. Each rides the body from its place in
+## the scene.
+@export var accessories: Array[Node2D] = []
 ## Fade and size by height are tuned on the node.
 @export var shadow: FloorShadow
 ## White parts that take the team color.
@@ -61,6 +69,7 @@ extends Node2D
 @export var name_label: Label
 
 var color: Color = Color("#03B8FF")
+var look: BlobLook
 var radius_px: float = 128.0:
 	set(value):
 		radius_px = value
@@ -68,6 +77,9 @@ var radius_px: float = 128.0:
 
 var _pupil_rest: Array[Vector2] = []
 var _eye_units: Array[Vector2] = []
+var _accessory_units: Array[Vector2] = []
+## How far the worn accessory sticks out above the body (design px): the name goes above it.
+var _hat_px: float = 0.0
 var _shine_unit := Vector2.ZERO
 var _sparkle_unit := Vector2.ZERO
 var _goo_lines: Array[Line2D] = []
@@ -91,6 +103,8 @@ func _ready() -> void:
 	# Face features sit where they are placed in the scene and ride the ring from there.
 	for eye in eyes:
 		_eye_units.append(eye.position / design_radius_px)
+	for accessory in accessories:
+		_accessory_units.append(accessory.position / design_radius_px)
 	_shine_unit = shine.position / design_radius_px
 	_sparkle_unit = sparkle.position / design_radius_px
 	for child in goo.get_children():
@@ -110,7 +124,41 @@ func set_out(out: bool) -> void:
 
 ## The body's color: the character's own, else the team color.
 func body_color() -> Color:
+	if look != null and look.own_color:
+		return look.color
 	return jelly.body_color if jelly != null and jelly.body_color.a > 0.0 else color
+
+
+## This blob's own look (null = the character's); call after `setup`.
+func set_look(p_look: BlobLook) -> void:
+	look = p_look
+	for part in tinted_body:
+		part.self_modulate = Color(body_color(), part.self_modulate.a)
+	var shown := look if look != null else BlobLook.new()
+	for white in eye_whites:
+		white.self_modulate = shown.eye_color
+	for pupil in pupils:
+		pupil.self_modulate = shown.pupil_color
+	for eye in eyes:
+		eye.scale = Vector2.ONE * shown.eye_scale
+	_hat_px = 0.0
+	for k in accessories.size():
+		accessories[k].visible = k + 1 == shown.accessory
+		if accessories[k].visible:
+			_hat_px = maxf(0.0, -_top_of(accessories[k]) - design_radius_px)
+	_apply_size()
+
+
+## Highest point of an accessory's shapes (design px, y down).
+static func _top_of(accessory: Node2D) -> float:
+	var top := 0.0
+	for child in accessory.get_children():
+		var shape := child as Polygon2D
+		if shape == null:
+			continue
+		for point in shape.polygon:
+			top = minf(top, (accessory.transform * shape.transform * point).y)
+	return top
 
 
 ## `p_jelly` = this character's jelly feel (null keeps the scene's `jelly`).
@@ -175,8 +223,8 @@ func set_body(offsets: PackedFloat32Array) -> void:
 
 
 ## A new ring for `jelly` (its point count is fixed per ring; the other numbers are read live).
-## `points` > 0 overrides the jelly's point count (to match the sim's soft body).
-func _build_ring(points: int = 0) -> void:
+## `points` > 0 overrides the jelly's point count (to match the sim's soft body, or a close-up).
+func _build_ring(points: int = close_up_points) -> void:
 	var config: SoftRingConfig = jelly
 	if points > 0 and points != jelly.ring_points:
 		config = jelly.duplicate() as SoftRingConfig
@@ -256,6 +304,9 @@ func _update_nodes() -> void:
 	for side in eyes.size():
 		eyes[side].position = _warp(_eye_units[side])
 		pupils[side].position = _pupil_rest[side] + _look * pupil_travel_px
+	for k in accessories.size():
+		if accessories[k].visible:
+			accessories[k].position = _warp(_accessory_units[k])
 	_update_goo()
 
 
@@ -279,7 +330,12 @@ func _apply_size() -> void:
 	var k := _size_factor()
 	art.scale = Vector2(k, k)
 	if name_label != null:
-		name_label.position = Vector2(-name_label.size.x * 0.5, -radius_px - name_gap_px - name_label.size.y)
+		name_label.position = Vector2(-name_label.size.x * 0.5, -reach_up_px() - name_gap_px - name_label.size.y)
+
+
+## How far the round body and what it wears reach above its center (px).
+func reach_up_px() -> float:
+	return radius_px + _hat_px * _size_factor()
 
 
 func _size_factor() -> float:

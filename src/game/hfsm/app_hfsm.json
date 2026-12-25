@@ -25,17 +25,33 @@
 			"Menu": {
 				"scene": { "id": "menu", "loading_screen": true, "preload": ["game"] },
 				"enter": ["ev.open_menu"],
-				"leave": ["ev.start_game"]
+				"leave": ["ev.start_game", "ev.open_campaign"]
 			},
 			"Battle": {
 				"scene": { "id": "game", "loading_screen": true, "keep_loaded": true, "preload": ["post_battle"] },
 				"enter": ["ev.start_game"],
-				"leave": ["ev.exit_game", "ev.start_game", "ev.open_menu"]
+				"leave": ["ev.exit_game", "ev.start_game", "ev.open_menu", "ev.open_campaign", "ev.open_campaign_editor"]
 			},
 			"PostBattle": {
 				"scene": { "id": "post_battle", "async_loading": false, "keep_loaded": true },
 				"enter": ["ev.exit_game"],
-				"leave": ["ev.open_menu", "ev.start_game"]
+				"leave": ["ev.open_menu", "ev.start_game", "ev.open_campaign", "ev.open_campaign_editor"]
+			},
+			"Campaign": {
+				"scene": { "id": "campaign", "async_loading": false },
+				"enter": ["ev.open_menu"],
+				"states": {
+					"CampaignLevels": {
+						"scene": { "id": "campaign_levels", "async_loading": false },
+						"enter": ["ev.open_campaign"],
+						"leave": ["ev.open_menu", "ev.start_game"]
+					},
+					"CampaignEditor": {
+						"scene": { "id": "campaign_editor", "async_loading": false },
+						"enter": ["ev.open_campaign_editor"],
+						"leave": ["ev.open_campaign", "ev.open_menu", "ev.start_game"]
+					}
+				}
 			},
 			"Debug": {
 				"scene": { "id": "debug_panel", "async_loading": false },

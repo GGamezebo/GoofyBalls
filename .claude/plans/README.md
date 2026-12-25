@@ -27,4 +27,5 @@
 |---|---|---|
 | [`iteration-3-chaos`](iteration-3-chaos/README.md) | [И3. Хаос](../roadmap/i3-chaos.md) | review: ручной плейтест PC ↔ Android |
 | [`event-pick`](event-pick/README.md) | [И3. Хаос](../roadmap/i3-chaos.md) | in-progress: выбор события после гола, уровни событий |
+| [`campaign-sandbox`](campaign-sandbox/README.md) | [И3. Хаос](../roadmap/i3-chaos.md) | review: сыграть уровни и собрать свой с телефона |
 | [`bot-difficulty`](bot-difficulty/README.md) | [И3. Хаос](../roadmap/i3-chaos.md) | review: сыграть руками на разных уровнях |

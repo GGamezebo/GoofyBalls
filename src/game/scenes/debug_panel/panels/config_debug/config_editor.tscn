@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/game/scenes/debug_panel/panels/config_debug/config_editor.gd" id="1_ed"]
-[ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/widgets/field_row/field_row.tscn" id="2_row"]
+[ext_resource type="PackedScene" path="res://src/ui/components/field_row/field_row.tscn" id="2_row"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/panels/config_debug/config_group_label.tscn" id="3_group"]
 [ext_resource type="PackedScene" path="res://src/game/scenes/debug_panel/widgets/debug_header/debug_header.tscn" id="4_hd"]
 

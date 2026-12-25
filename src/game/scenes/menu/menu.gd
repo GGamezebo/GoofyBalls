@@ -6,6 +6,7 @@ extends IScene
 ## Character pick: ◀ ▶ around the hero blob, its name and passive below; the hero takes that
 ## character's look. The pick lives in the shared `character_choice` (also the online pick);
 ## opponents (bot, P2 on the same screen) get a random character per match.
+## Other modes (campaign…) offer themselves in `menu_modes`: one more launch button each.
 ## «Против AI» plays at the shared `bot_level_choice` (picked on the results screen).
 
 @export var root_events: RootEvents
@@ -35,6 +36,10 @@ extends IScene
 @export var buffs_toggle: CheckButton
 ## Bot difficulty of «Против AI».
 @export var bot_level_choice: BotLevelChoice
+## Modes offered by their own HFSM states.
+@export var menu_modes: MenuModes
+@export var modes_box: Container
+@export var mode_button: PackedScene
 
 var _listener := EventListener.new()
 var _log: LogChannel
@@ -52,6 +57,8 @@ func initialize(_data: Dictionary) -> void:
 	buffs_toggle.set_pressed_no_signal(buffs_switch.on)
 	_listener.add(buffs_toggle.toggled, _set_buffs)
 	_refresh_caps()
+	_listener.add(menu_modes.changed, _show_modes)
+	_show_modes()
 	friend_window.initialize()
 	_hop = BlobIdle.new(hero_idle)
 	_show_character()
@@ -77,6 +84,18 @@ func _process(delta: float) -> void:
 
 func _refresh_caps() -> void:
 	local_2p_button.visible = platform_caps.local_multiplayer
+
+
+func _show_modes() -> void:
+	for child in modes_box.get_children():
+		modes_box.remove_child(child)
+		child.queue_free()
+	for id in menu_modes.modes:
+		var button := mode_button.instantiate() as Button
+		button.text = menu_modes.modes[id]
+		button.pressed.connect(menu_modes.ev_picked.emit.bind(id))
+		modes_box.add_child(button)
+	modes_box.visible = modes_box.get_child_count() > 0
 
 
 func _step_character(step: int) -> void:

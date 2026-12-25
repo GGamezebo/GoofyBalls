@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_yy4pa"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_i80xa"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_oaltr"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_w68r6"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_41xjv"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_k8d4a"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_y6ql8"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_f2yke"]
+
+[sub_resource type="Resource" id="Resource_yy4pa"]
+script = ExtResource("1_yy4pa")
+half_width = 6.5
+
+[sub_resource type="Resource" id="Resource_i80xa"]
+script = ExtResource("3_oaltr")
+color = Color(0.8862745, 0.23137255, 0.23137255, 1)
+eye_scale = 1.2
+accessory = 1
+
+[sub_resource type="Resource" id="Resource_oaltr"]
+script = ExtResource("2_i80xa")
+name = "Матрёна"
+bot_level = 3
+look = SubResource("Resource_i80xa")
+size = 1.6
+speed = 0.8
+
+[sub_resource type="Resource" id="Resource_w68r6"]
+script = ExtResource("3_oaltr")
+color = Color(0.8862745, 0.23137255, 0.23137255, 1)
+eye_scale = 1.2
+accessory = 1
+
+[sub_resource type="Resource" id="Resource_41xjv"]
+script = ExtResource("2_i80xa")
+name = "Матрёша"
+bot_level = 3
+look = SubResource("Resource_w68r6")
+
+[sub_resource type="Resource" id="Resource_k8d4a"]
+script = ExtResource("3_oaltr")
+color = Color(0.8862745, 0.23137255, 0.23137255, 1)
+eye_scale = 1.2
+accessory = 1
+
+[sub_resource type="Resource" id="Resource_y6ql8"]
+script = ExtResource("2_i80xa")
+name = "Мотя"
+bot_level = 4
+look = SubResource("Resource_k8d4a")
+size = 0.55
+speed = 1.15
+
+[sub_resource type="Resource" id="Resource_f2yke"]
+script = ExtResource("5_41xjv")
+soft_body = false
+blob_radius = 0.55
+move_speed = 9.5
+ground_accel = 170.0
+ground_decel = 160.0
+ground_friction = 80.0
+friction_always = true
+air_max_speed = 9.5
+air_accel = 100.0
+air_decel = 90.0
+air_friction = 30.0
+jump_height = 3.0
+jump_velocity_initial = 11.0
+jump_speed_up_time = 0.1
+jump_peak_time = 0.04
+gravity = 32.0
+fall_gravity_mult = 1.6
+fall_speed_max = 20.0
+jump_hang_speed_threshold = 1.0
+jump_hang_gravity_mult = 0.6
+jump_hang_accel_mult = 1.2
+jump_buffer_time = 0.07
+wall_decel = 45.0
+wall_hang_time = 0.12
+wall_accel = 10.0
+wall_slide_max_speed = 3.0
+wall_jump_force_base_x = 7.0
+wall_jump_force_base_y = 12.0
+wall_jump_force_x = 4.0
+wall_jump_grace_time = 0.1
+hit_speed = 10.5
+hit_min_up = 6.5
+touch_cooldown_ticks = 10
+ball_gravity = 10.0
+ball_max_speed = 42.0
+
+[sub_resource type="Resource" id="Resource_6wmi5"]
+script = ExtResource("6_k8d4a")
+win_score = 5
+serve_delay_ticks = 36
+point_pause_ticks = 40
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[resource]
+script = ExtResource("7_y6ql8")
+id = "matryoshka"
+title = "Матрёшка"
+description = "Обыграешь одну, а за ней ещё одна. И ещё одна, совсем мелкая."
+enemies = Array[ExtResource("2_i80xa")]([SubResource("Resource_oaltr"), SubResource("Resource_41xjv"), SubResource("Resource_y6ql8")])
+physics = SubResource("Resource_f2yke")
+arena = SubResource("Resource_yy4pa")
+rules = SubResource("Resource_6wmi5")

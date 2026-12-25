@@ -114,7 +114,9 @@ func _on_rematch() -> void:
 	if next.bot_level_open:
 		next.set_bot_level(bot_level_choice.level)
 	_log.info("rematch_local")
-	root_events.ev_start_game.emit({"match_setup": next})
+	var payload := (_result.get("start", {}) as Dictionary).duplicate()
+	payload["match_setup"] = next
+	root_events.ev_start_game.emit(payload)
 
 
 func _played_setup() -> MatchSetup:

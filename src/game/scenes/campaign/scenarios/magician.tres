@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_m2k6s"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_fpood"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_mbl3a"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_86xrn"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_74ksx"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_de4tv"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_l8yd6"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_ri26j"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/portal/portal.tres" id="9_v8uht"]
+
+[sub_resource type="Resource" id="Resource_m2k6s"]
+script = ExtResource("1_m2k6s")
+half_width = 10.0
+ceiling = 8.0
+
+[sub_resource type="Resource" id="Resource_fpood"]
+script = ExtResource("3_mbl3a")
+color = Color(0.41568628, 0.18431373, 0.76862746, 1)
+eye_color = Color(1, 0.9529412, 0.6901961, 1)
+eye_scale = 1.1
+accessory = 6
+
+[sub_resource type="Resource" id="Resource_mbl3a"]
+script = ExtResource("2_fpood")
+name = "Фокусник"
+bot_level = 4
+look = SubResource("Resource_fpood")
+
+[sub_resource type="Resource" id="Resource_86xrn"]
+script = ExtResource("5_74ksx")
+blob_radius = 0.6
+move_speed = 8.5
+ground_accel = 120.0
+ground_decel = 60.0
+ground_friction = 20.0
+friction_always = true
+air_max_speed = 8.5
+air_accel = 75.0
+air_decel = 60.0
+jump_height = 3.5
+jump_velocity_initial = 1.0
+jump_speed_up_time = 0.2999999999999545
+jump_peak_time = 0.20000000000004547
+fall_gravity_mult = 1.3999999999999773
+fall_speed_max = 16.0
+jump_hang_speed_threshold = 1.5
+jump_hang_gravity_mult = 0.75
+jump_hang_accel_mult = 1.3
+jump_buffer_time = 0.10000000000002274
+wall_decel = 18.0
+wall_accel = 6.0
+wall_slide_max_speed = 1.0
+wall_jump_force_base_x = 20.0
+wall_jump_force_base_y = 10.0
+wall_jump_force_x = 3.0
+wall_jump_grace_time = 0.1
+hit_speed = 7.5
+hit_push = 0.5
+hit_push_increase = 0.02499999999997726
+hit_carry_x = 1.0
+hit_carry_y = 0.75
+hit_loft_min = 0.3
+hit_min_up = 5.5
+touch_cooldown_ticks = 25
+ball_gravity = 10.0
+ball_damp = 0.15
+ball_bounce = 1.0
+ball_max_speed = 32.0
+
+[sub_resource type="Resource" id="Resource_74ksx"]
+script = ExtResource("6_de4tv")
+win_score = 5
+max_touches = 6
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[sub_resource type="Resource" id="Resource_de4tv"]
+script = ExtResource("8_ri26j")
+buff = ExtResource("9_v8uht")
+how = 1
+
+[resource]
+script = ExtResource("7_l8yd6")
+id = "magician"
+title = "Фокусник"
+description = "На каждой подаче у обоих портал. Мяч был тут, а теперь не тут."
+enemies = Array[ExtResource("2_fpood")]([SubResource("Resource_mbl3a")])
+physics = SubResource("Resource_86xrn")
+arena = SubResource("Resource_m2k6s")
+rules = SubResource("Resource_74ksx")
+start_buffs = Array[ExtResource("8_ri26j")]([SubResource("Resource_de4tv")])

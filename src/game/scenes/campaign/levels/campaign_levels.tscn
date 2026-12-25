@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/levels/campaign_levels.gd" id="1_s"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/store/campaign_store.tres" id="2_store"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/level/campaign_launcher.tres" id="3_launch"]
+[ext_resource type="Resource" path="res://src/game/scenes/app_root/root_events.tres" id="4_root"]
+[ext_resource type="Resource" path="res://src/common/log/log_settings.tres" id="5_log"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/levels/level_card.tscn" id="6_card"]
+[ext_resource type="Theme" path="res://src/ui/theme/goofy_theme.tres" id="7_th"]
+[ext_resource type="PackedScene" path="res://src/ui/backgrounds/neon_background/neon_background.tscn" id="8_bg"]
+
+[node name="CampaignLevels" type="Control" node_paths=PackedStringArray("back_button", "scroll", "cards", "status_label", "paste_button", "add_button", "restore_button", "confirm", "confirm_label", "confirm_yes", "confirm_no")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("7_th")
+script = ExtResource("1_s")
+store = ExtResource("2_store")
+launcher = ExtResource("3_launch")
+root_events = ExtResource("4_root")
+log_settings = ExtResource("5_log")
+card_template = ExtResource("6_card")
+back_button = NodePath("Box/Header/Back")
+scroll = NodePath("Box/Scroll")
+cards = NodePath("Box/Scroll/Cards")
+status_label = NodePath("Box/Header/Status")
+paste_button = NodePath("Box/Header/Paste")
+add_button = NodePath("Box/Header/Add")
+restore_button = NodePath("Box/Header/Restore")
+confirm = NodePath("Confirm")
+confirm_label = NodePath("Confirm/Panel/Box/Text")
+confirm_yes = NodePath("Confirm/Panel/Box/Row/Yes")
+confirm_no = NodePath("Confirm/Panel/Box/Row/No")
+
+[node name="Background" parent="." instance=ExtResource("8_bg")]
+layout_mode = 1
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -32.0
+offset_bottom = -12.0
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 56
+text = "‹"
+
+[node name="DebugGap" type="Control" parent="Box/Header"]
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Box/Header"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Sandbox"
+
+[node name="Status" type="Label" parent="Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+horizontal_alignment = 2
+text_overrun_behavior = 3
+
+[node name="Paste" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 28
+text = "Вставить уровень"
+
+[node name="Restore" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 28
+text = "Вернуть исходные"
+
+[node name="Add" type="Button" parent="Box/Header"]
+custom_minimum_size = Vector2(280, 96)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"AccentButton"
+theme_override_font_sizes/font_size = 34
+text = "+ Добавить"
+
+[node name="Scroll" type="ScrollContainer" parent="Box"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Cards" type="GridContainer" parent="Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 20
+columns = 3
+
+[node name="Confirm" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Panel" type="PanelContainer" parent="Confirm"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -160.0
+offset_right = 380.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"CardPanel"
+
+[node name="Box" type="VBoxContainer" parent="Confirm/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Text" type="Label" parent="Confirm/Panel/Box"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="Confirm/Panel/Box"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="No" type="Button" parent="Confirm/Panel/Box/Row"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Нет"
+
+[node name="Yes" type="Button" parent="Confirm/Panel/Box/Row"]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 36
+size_flags_horizontal = 3
+text = "Да"

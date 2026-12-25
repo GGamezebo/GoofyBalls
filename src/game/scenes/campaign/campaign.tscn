@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/campaign.gd" id="1_c"]
+[ext_resource type="Resource" path="res://src/common/menu_modes/menu_modes.tres" id="2_modes"]
+
+[node name="Campaign" type="Node"]
+script = ExtResource("1_c")
+menu_modes = ExtResource("2_modes")

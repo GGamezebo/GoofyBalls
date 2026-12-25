@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/editor/preview/court_mark.gd" id="1_s"]
+
+[node name="CourtMark" type="Node2D" node_paths=PackedStringArray("line", "label")]
+script = ExtResource("1_s")
+line = NodePath("Line")
+label = NodePath("Label")
+
+[node name="Line" type="Line2D" parent="."]
+points = PackedVector2Array(0, -5, 0, 5, 0, 0, 100, 0, 100, -5, 100, 5)
+width = 2.0
+default_color = Color(0.7843, 0.9412, 1, 0.75)
+antialiased = true
+
+[node name="Label" type="Label" parent="."]
+offset_left = 0.0
+offset_top = 6.0
+offset_right = 100.0
+offset_bottom = 34.0
+theme_override_colors/font_outline_color = Color(0.03, 0.04, 0.12, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "12,4 м"
+horizontal_alignment = 1
+vertical_alignment = 1

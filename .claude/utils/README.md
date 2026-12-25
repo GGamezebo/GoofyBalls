@@ -28,6 +28,7 @@ python .claude/utils/<имя>.py <аргументы> --json   # вывод дл
 | `run_clients.py` | запустить N клиентов рядом, каждый под своим гостем (`--profile=pN`), `--list`, `--close` | `python .claude/utils/run_clients.py --count 2` |
 | `run_tests.py` | юнит-тесты headless с проверкой лога как в CI, полный лог в `bin/test.log` | `python .claude/utils/run_tests.py` |
 | `measure_bots.py` | матчи бот против бота headless на всех пресетах: кто сильнее и насколько; `--ladder` — каждый уровень против 5-го | `python .claude/utils/measure_bots.py --ladder --preset goo` |
+| `import_level.py` | уровень «Sandbox», присланный с телефона сообщением («Поделиться» в редакторе), → в проект: файл в `campaign/scenarios/` и строка в списке; уже существующий меняет только с `--replace` | `python .claude/utils/import_level.py message.txt --dry-run` |
 
 `_lib.py` — общие помощники (корень проекта, Godot, ssh/scp к хосту, общий `main`), не утилита. `_template.py` — образец новой утилиты.
 

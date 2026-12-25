@@ -92,6 +92,7 @@ func setup(sim: VolleySim, match_setup: MatchSetup, local_slots: Array[int]) -> 
 				_log.warn("jelly_missing", {"character": character, "slot": i})
 			jelly = blob_jellies.for_character(character)
 		_blobs[i].setup(palette.color(team), sim.param("blob_radius") * px_per_m, display_name, local_slots.has(i), jelly)
+		_blobs[i].set_look(slots[i].look if i < slots.size() else null)
 	ball_view.setup(sim.param("ball_radius") * px_per_m)
 	_seen_touch = sim.state.touch_serial
 	_seen_point = sim.state.point_serial

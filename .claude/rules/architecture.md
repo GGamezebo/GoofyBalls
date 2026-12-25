@@ -5,7 +5,7 @@ Layers (code split by layer; deps point down only):
 HFSM:
 - HFSM creates states, mounts their scenes, drives all transitions between app phases/scenes.
 - Each large context = own HFSM state + scene: phases, platforms, onboarding/tutorial, server-driven features. Host scenes expose only passive hooks (Resource `ev_*`).
-- Platform code lives only in platform HFSM contexts (`App/Platform` → `WEB`/`Android`/`Desktop`/…); parent checks `OS.has_feature` once and opens only the running platform's branch. Game/features stay platform-agnostic, talk to platform via Resource events.
+- Platform code lives only in platform HFSM contexts (`App/Platform` → `WEB`/`Android`/`Desktop`/…); parent checks `OS.has_feature` once and opens only the running platform's branch. Game/features stay platform-agnostic, talk to platform via Resource events (`RootEvents.ev_share_text` → the phone's «share» window).
 Context scene:
 - Every scene runs standalone (F6), without HFSM/parent/siblings: defaults = `@export` `.tres` (data + events); empty payload never crashes.
 - In app: HFSM activates state → `initialize(data)` → `ResourceUtils.update_resource(live, data)` overrides defaults.
@@ -13,7 +13,7 @@ Context scene:
 UI:
 - Static UI (all elements known upfront) = nodes in `.tscn` built in editor; script only sets state/text/visibility, connects signals.
 - Only dynamic UI in code, via editor-made template `.tscn` + `instantiate()`; never `Control.new()` trees.
-- Debug UI = tabs of the `DebugPanel` context (HFSM `App/Debug`, opened by AppRoot only when `OS.is_debug_build()`). All debug code lives in `debug_panel/`; game code never references it and gets no debug exports, events, getters or hooks. The panel watches the tree: a scene from a tab's `DebugTabDef.target_scene` enters (e.g. the battle) → it creates the tab and hands it that scene; the scene leaves → tab freed (`always_open` tabs stay and only hear `on_target_changed`). Tabs may read and change their target's private fields (the one exception to encapsulation and "no direct refs"). A tab = `debug_panel/panels/{name}/` (`DebugTab` scene + `DebugTabDef`, listed in `debug_panel.tscn`). No debug widgets in HUD/screens.
+- Debug UI = tabs of the `DebugPanel` context (HFSM `App/Debug`, opened by AppRoot only when `OS.is_debug_build()`). All debug code lives in `debug_panel/`; game code never references it and gets no debug exports, events, getters or hooks. The panel watches the tree: a scene from a tab's `DebugTabDef.target_scene` enters (e.g. the battle) → it creates the tab and hands it that scene; the scene leaves → tab freed (`always_open` tabs stay and only hear `on_target_changed`). Tabs may read and change their target's private fields (the one exception to encapsulation and "no direct refs"). A tab = `debug_panel/panels/{name}/` (`DebugTab` scene + `DebugTabDef`, listed in `debug_panel.tscn`). No debug widgets in HUD/screens. Exception: the campaign level editor is part of the campaign context (`scenes/campaign/editor`, shown only when `OS.is_debug_build()`).
 - Game entities with visuals (blob, ball, court, pickups, FX): at least a node skeleton in `.tscn`, editable in the editor; script only drives it, no `_draw()` art (`view.md`).
 No singletons:
 - No autoloads, static global state, or self-registering instances. Only third-party plugins may bring one (rollback `SyncManager`).

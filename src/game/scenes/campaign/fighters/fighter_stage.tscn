@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/fighters/fighter_stage.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://src/entities/blob/blob_view.tscn" id="2_blob"]
+[ext_resource type="Resource" path="res://src/common/palette/team_palette.tres" id="3_pal"]
+[ext_resource type="Resource" path="res://src/entities/blob/jelly/blob_jelly_set.tres" id="4_jel"]
+[ext_resource type="Resource" path="res://src/game/scenes/campaign/fighters/stage_idle.tres" id="5_idle"]
+
+[node name="FighterStage" type="Control" node_paths=PackedStringArray("floor_line")]
+custom_minimum_size = Vector2(120, 150)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 400.0
+offset_bottom = 150.0
+mouse_filter = 1
+script = ExtResource("1_s")
+floor_line = NodePath("Floor")
+blob_scene = ExtResource("2_blob")
+palette = ExtResource("3_pal")
+blob_jellies = ExtResource("4_jel")
+idle = ExtResource("5_idle")
+
+[node name="Floor" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -8.0
+offset_right = -16.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(1, 0.0196, 0.6784, 0.9)

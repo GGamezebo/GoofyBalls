@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="CampaignLevel" format=3]
+
+[ext_resource type="Script" path="res://src/common/presets/arena_preset.gd" id="1_i4pii"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/level_fighter.gd" id="2_5t7jo"]
+[ext_resource type="Script" path="res://src/common/characters/blob_look.gd" id="3_y613s"]
+[ext_resource type="Script" path="res://src/game/scenes/game/volley_sim/buffs/core/buff_def.gd" id="4_0wnr4"]
+[ext_resource type="Script" path="res://src/common/presets/physics_preset.gd" id="5_n44sf"]
+[ext_resource type="Script" path="res://src/common/presets/rule_set.gd" id="6_3t3ty"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/campaign_level.gd" id="7_fnu0v"]
+[ext_resource type="Script" path="res://src/game/scenes/campaign/level/start_buff.gd" id="8_7y08a"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/moon/moon.tres" id="9_ytauf"]
+[ext_resource type="Resource" path="res://src/game/scenes/game/volley_sim/buffs/defs/ufo/ufo.tres" id="10_cgg0y"]
+
+[sub_resource type="Resource" id="Resource_d8te4"]
+script = ExtResource("1_i4pii")
+half_width = 6.2
+ceiling = 8.0
+
+[sub_resource type="Resource" id="Resource_cpamo"]
+script = ExtResource("3_y613s")
+own_color = true
+color = Color(0.3019608, 1, 0.53333336, 1)
+eye_color = Color(0.9137255, 1, 0.6901961, 1)
+eye_scale = 1.7
+
+[sub_resource type="Resource" id="Resource_4oywy"]
+script = ExtResource("2_5t7jo")
+name = "Зог"
+character_id = 1
+look = SubResource("Resource_cpamo")
+size = 0.9
+
+[sub_resource type="Resource" id="Resource_0g7qo"]
+script = ExtResource("5_n44sf")
+blob_radius = 0.6
+move_speed = 8.5
+ground_accel = 130.0
+ground_decel = 110.0
+friction_always = true
+air_max_speed = 8.5
+air_accel = 75.0
+air_decel = 60.0
+jump_height = 3.58
+jump_velocity_initial = 7.5
+jump_speed_up_time = 0.3
+jump_peak_time = 0.08
+fall_gravity_mult = 1.8
+fall_speed_max = 18.0
+jump_hang_speed_threshold = 1.5
+jump_hang_gravity_mult = 0.5
+jump_hang_accel_mult = 1.3
+jump_buffer_time = 0.07
+wall_decel = 18.0
+wall_hang_time = 0.5
+wall_accel = 6.0
+wall_slide_max_speed = 2.0
+wall_jump_force_x = 3.0
+wall_jump_grace_time = 0.1
+hit_min_up = 5.5
+ball_gravity = 5.5
+ball_max_speed = 32.0
+
+[sub_resource type="Resource" id="Resource_p5iaq"]
+script = ExtResource("6_3t3ty")
+win_score = 5
+pickups_enabled = false
+themes_enabled = false
+event_pick_enabled = false
+
+[sub_resource type="Resource" id="Resource_6erp1"]
+script = ExtResource("8_7y08a")
+buff = ExtResource("9_ytauf")
+
+[sub_resource type="Resource" id="Resource_7v2ds"]
+script = ExtResource("8_7y08a")
+buff = ExtResource("10_cgg0y")
+
+[resource]
+script = ExtResource("7_fnu0v")
+id = "moon_base"
+title = "Лунная база"
+description = "Всё летает медленно, а НЛО над полем стреляет по обоим."
+enemies = Array[ExtResource("2_5t7jo")]([SubResource("Resource_4oywy")])
+physics = SubResource("Resource_0g7qo")
+arena = SubResource("Resource_d8te4")
+rules = SubResource("Resource_p5iaq")
+start_buffs = Array[ExtResource("8_7y08a")]([SubResource("Resource_6erp1"), SubResource("Resource_7v2ds")])

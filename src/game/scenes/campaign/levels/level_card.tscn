@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/scenes/campaign/levels/level_card.gd" id="1_s"]
+[ext_resource type="PackedScene" path="res://src/game/scenes/campaign/fighters/fighter_stage.tscn" id="2_stage"]
+
+[node name="LevelCard" type="PanelContainer" node_paths=PackedStringArray("title_label", "description_label", "difficulty_label", "stage", "play_button", "edit_button", "edit_parts", "copy_button", "delete_button", "left_button", "right_button")]
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"CardPanel"
+script = ExtResource("1_s")
+title_label = NodePath("Box/Title")
+description_label = NodePath("Box/Description")
+difficulty_label = NodePath("Box/Difficulty")
+stage = NodePath("Box/Row/Stage")
+play_button = NodePath("Box/Main/Play")
+edit_button = NodePath("Box/Main/Edit")
+edit_parts = [NodePath("Box/Row/Left"), NodePath("Box/Row/Right"), NodePath("Box/Main/Edit"), NodePath("Box/Edit")]
+copy_button = NodePath("Box/Edit/Copy")
+delete_button = NodePath("Box/Edit/Delete")
+left_button = NodePath("Box/Row/Left")
+right_button = NodePath("Box/Row/Right")
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Уровень"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Row" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 4
+
+[node name="Left" type="Button" parent="Box/Row"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 48
+text = "‹"
+
+[node name="Stage" parent="Box/Row" instance=ExtResource("2_stage")]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Right" type="Button" parent="Box/Row"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 48
+text = "›"
+
+[node name="Description" type="Label" parent="Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"MutedLabel"
+text = "О чём уровень"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text_overrun_behavior = 3
+max_lines_visible = 3
+
+[node name="Difficulty" type="Label" parent="Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Сложность 5"
+horizontal_alignment = 1
+
+[node name="Main" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Play" type="Button" parent="Box/Main"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 40
+text = "Играть"
+
+[node name="Edit" type="Button" parent="Box/Main"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 28
+text = "Изменить"
+
+[node name="Edit" type="HBoxContainer" parent="Box"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="Copy" type="Button" parent="Box/Edit"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 26
+text = "Копия"
+
+[node name="Delete" type="Button" parent="Box/Edit"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 26
+text = "Удалить"
